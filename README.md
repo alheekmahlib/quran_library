@@ -1,10 +1,9 @@
-## Quran Library
+# Quran Library
+
 <p align="center">
 <img src="https://raw.githubusercontent.com/alheekmahlib/data/main/packages/quran_library/quran_library_banner.png" width="500"/>
 </p>
 
-
-<!-- الصف الأول -->
 <p align="center">
   <a href="https://pub.dev/packages/quran_library">
     <img alt="pub package" src="https://img.shields.io/pub/v/quran_library.svg?color=2cacbf&labelColor=145261" />
@@ -23,346 +22,364 @@
   </a>
 </p>
 
-<!-- الصف الثاني -->
 <p align="center">
-  <a href="https://flutter.dev/">
-    <img alt="Web" src="https://img.shields.io/badge/Web-145261?logo=google-chrome&logoColor=white" />
-  </a>
-  <a href="https://flutter.dev/">
-    <img alt="Windows" src="https://img.shields.io/badge/Windows-145261?logo=Windows&logoColor=white" />
-  </a>
-  <a href="https://flutter.dev/">
-    <img alt="macOS" src="https://img.shields.io/badge/macOS-145261?logo=apple&logoColor=white" />
-  </a>
-  <a href="https://flutter.dev/">
-    <img alt="Android" src="https://img.shields.io/badge/Android-145261?logo=android&logoColor=white" />
-  </a>
-  <a href="https://flutter.dev/">
-    <img alt="iOS" src="https://img.shields.io/badge/iOS-145261?logo=ios&logoStyle=bold&logoColor=white" />
-  </a>
+  <img alt="Android" src="https://img.shields.io/badge/Android-145261?logo=android&logoColor=white" />
+  <img alt="iOS" src="https://img.shields.io/badge/iOS-145261?logo=ios&logoColor=white" />
+  <img alt="Web" src="https://img.shields.io/badge/Web-145261?logo=google-chrome&logoColor=white" />
+  <img alt="macOS" src="https://img.shields.io/badge/macOS-145261?logo=apple&logoColor=white" />
+  <img alt="Windows" src="https://img.shields.io/badge/Windows-145261?logo=Windows&logoColor=white" />
+  <img alt="Linux" src="https://img.shields.io/badge/Linux-145261?logo=linux&logoColor=white" />
 </p>
 
-
-<p align="center"><strong>Choose your language for the documentation:</strong></p>
+<p align="center"><strong>Full documentation is also available in:</strong></p>
 
 <p align="center">
-  <a href="https://alheekmahlib.github.io/quran_library_web/#/ar" ><img alt="Arabic" src="https://img.shields.io/badge/Arabic-2cacbf?size-30" height="30" /></a>
-  <a href="https://alheekmahlib.github.io/quran_library_web/#/en" ><img alt="English" src="https://img.shields.io/badge/English-2cacbf?size-30" height="30" /></a>
-  <a href="https://alheekmahlib.github.io/quran_library_web/#/bn" ><img alt="bangla" src="https://img.shields.io/badge/bangla-2cacbf?size-30" height="30" /></a>
-  <a href="https://alheekmahlib.github.io/quran_library_web/#/id" ><img alt="Bahasa Indonesia" src="https://img.shields.io/badge/Bahasa Indonesia-2cacbf?size-30" height="30" /></a>
-  <a href="https://alheekmahlib.github.io/quran_library_web/#/ur" ><img alt="Urdu" src="https://img.shields.io/badge/Urdu-2cacbf?size-30" height="30" /></a>
-  <a href="https://alheekmahlib.github.io/quran_library_web/#/tr" ><img alt="Türkçe" src="https://img.shields.io/badge/Türkçe-2cacbf?size-30" height="30" /></a>
-  <a href="https://alheekmahlib.github.io/quran_library_web/#/ku" ><img alt="Kurdish" src="https://img.shields.io/badge/Kurdish-2cacbf?size-30" height="30" /></a>
-  <a href="https://alheekmahlib.github.io/quran_library_web/#/ms" ><img alt="Bahasa Malaysia" src="https://img.shields.io/badge/Bahasa Malaysia-2cacbf?size-30" height="30" /></a>
-  <a href="https://alheekmahlib.github.io/quran_library_web/#/es" ><img alt="Español" src="https://img.shields.io/badge/Español-2cacbf?size-30" height="30" /></a>
+  <a href="https://alheekmahlib.github.io/quran_library_web/#/ar"><img alt="Arabic" src="https://img.shields.io/badge/العربية-2cacbf" height="28" /></a>
+  <a href="https://alheekmahlib.github.io/quran_library_web/#/en"><img alt="English" src="https://img.shields.io/badge/English-2cacbf" height="28" /></a>
+  <a href="https://alheekmahlib.github.io/quran_library_web/#/bn"><img alt="Bangla" src="https://img.shields.io/badge/বাংলা-2cacbf" height="28" /></a>
+  <a href="https://alheekmahlib.github.io/quran_library_web/#/id"><img alt="Bahasa Indonesia" src="https://img.shields.io/badge/Bahasa_Indonesia-2cacbf" height="28" /></a>
+  <a href="https://alheekmahlib.github.io/quran_library_web/#/ur"><img alt="Urdu" src="https://img.shields.io/badge/اردو-2cacbf" height="28" /></a>
+  <a href="https://alheekmahlib.github.io/quran_library_web/#/tr"><img alt="Türkçe" src="https://img.shields.io/badge/Türkçe-2cacbf" height="28" /></a>
+  <a href="https://alheekmahlib.github.io/quran_library_web/#/ku"><img alt="Kurdish" src="https://img.shields.io/badge/Kurdî-2cacbf" height="28" /></a>
+  <a href="https://alheekmahlib.github.io/quran_library_web/#/ms"><img alt="Bahasa Malaysia" src="https://img.shields.io/badge/Bahasa_Malaysia-2cacbf" height="28" /></a>
+  <a href="https://alheekmahlib.github.io/quran_library_web/#/es"><img alt="Español" src="https://img.shields.io/badge/Español-2cacbf" height="28" /></a>
 </p>
 
+A complete Flutter package for displaying the Holy Qur'an, identical to the Madinah Mushaf (Hafs ʿan ʿĀṣim), with tafsir, translations, audio recitation, word-by-word analysis, and AI-powered recitation checking (tasmeeʿ).
 
-### Important note before starting to use: Please make:
-```dart
-  useMaterial3: false,
-```
-### In order not to cause any formation problems
+---
 
-#
+## Features
+
+| Area | What you get |
+| --- | --- |
+| **Mushaf** | All 604 pages rendered with the bundled QPC v4 fonts, with Tajweed colors. No font download needed. |
+| **Display modes** | Swipeable pages, a vertically scrolling page, two pages side by side, Qur'an + tafsir side panel, and ayahs with inline tafsir. |
+| **Auto-scroll** | Hands-free reading with adjustable speed. Stops at the next hizb, the next juzʾ, after N pages, or manually. |
+| **Ready-made screens** | `QuranLibraryScreen`, `QuranPagesScreen` (one page or a range), `SurahDisplayScreen`, `GetSingleAyah`, `SurahAudioScreen`. |
+| **Navigation & index** | Jump to any page, surah, juzʾ, hizb, ayah, or bookmark. Built-in index, search, and bookmarks tabs. |
+| **Search** | Ayah search and surah search (by name, number, or page). |
+| **Bookmarks** | Color-grouped bookmarks, stored automatically, with custom bookmark callbacks. |
+| **Tafsir & translation** | Downloadable tafsir and translation sources. Bottom sheet, side panel, or inline. |
+| **Word info** | Tap any word for recitations (qirāʾāt), morphology (taṣrīf), grammar (iʿrāb), and meanings, downloaded on demand. |
+| **Audio** | Ayah-by-ayah and full-surah playback, 12 ayah reciters and 22 surah reciters, offline downloads, background and lock-screen controls, and resume from the last position. |
+| **Word audio** | Play a single word, or every word of an ayah in order. |
+| **Tasmeeʿ (AI)** | Live recitation checking with tajweed, pronunciation, and tashkeel error detection. Works offline or with a server. |
+| **Theming** | Every surface has a style class with `.defaults(...)` and `.copyWith(...)`, plus dark mode. |
+
+---
 
 ## Table of Contents
 
-- [Getting started](#getting-started)
-- [Usage Example](#usage-example)
-  - [Basic Quran Screen](#basic-quran-screen)
-  - [Individual Surah Display](#individual-surah-display)
-  - [Single Ayah Display](#single-ayah-display)
-  - [Partial Pages (single or range) + Highlighting](#partial-pages-single-or-range--highlighting)
-- [Utils](#utils)
-  - [Getting all Quran's Jozzs, Hizbs, and Surahs](#getting-all-qurans-jozzs-hizbs-and-surahs)
-  - [to jump between pages, Surahs or Hizbs you can use](#to-jump-between-pages-surahs-or-hizbs-you-can-use)
-  - [Adding, setting, removing, getting and navigating to bookmarks](#adding-setting-removing-getting-and-navigating-to-bookmarks)
-  - [searching for any Ayah](#searching-for-any-ayah)
-- [Fonts Download](#fonts-download)
+- [Requirements](#requirements)
+- [Installation](#installation)
+- [Platform Setup](#platform-setup)
+- [Initialization](#initialization)
+- [Screens & Widgets](#screens--widgets)
+  - [QuranLibraryScreen — the full Mushaf](#quranlibraryscreen--the-full-mushaf)
+  - [QuranPagesScreen — one page or a range](#quranpagesscreen--one-page-or-a-range)
+  - [SurahDisplayScreen — a single surah](#surahdisplayscreen--a-single-surah)
+  - [GetSingleAyah — a single ayah](#getsingleayah--a-single-ayah)
+  - [SurahAudioScreen — surah player](#surahaudioscreen--surah-player)
+- [Display Modes](#display-modes)
+- [Auto-Scroll](#auto-scroll)
+- [Navigation](#navigation)
+- [Qur'an Data](#quran-data)
+- [Search](#search)
+- [Bookmarks](#bookmarks)
+- [Tafsir & Translation](#tafsir--translation)
+- [Word Info](#word-info)
 - [Word Audio (Word-by-Word)](#word-audio-word-by-word)
-- [Tafsir](#tafsir)
+- [Tajweed (Ayah-Level)](#tajweed-ayah-level)
 - [Audio Playback](#audio-playback)
-- [AI Recitation Checking (التسميع)](#ai-recitation-checking-التسميع)
+- [Fonts & Text Styles](#fonts--text-styles)
+- [Theming & Styles](#theming--styles)
+- [AI Recitation Checking (Tasmee)](#ai-recitation-checking-tasmee)
+- [Advanced](#advanced)
+- [Troubleshooting](#troubleshooting)
 - [Sources](#sources)
 - [License](#license)
 
-#
+---
 
-## Getting started
+## Requirements
 
-#### Android
-The required permissions for audio playback (`WAKE_LOCK`, and `FOREGROUND_SERVICE_MEDIA_PLAYBACK`) are automatically added by the package. You don't need to manually edit your AndroidManifest.xml.
+| | Minimum |
+| --- | --- |
+| Dart SDK | `>=3.3.0 <4.0.0` |
+| Flutter | `>=3.16.0` |
 
-Additionally, to enable system-integrated audio controls (notification/lockscreen) using `audio_service`, your app's MainActivity must extend `AudioServiceActivity`:
+The package supports Android, iOS, Web, macOS, Windows, and Linux. Its layout is optimized for phones. It adapts to tablets, landscape, and desktop through the dual-page and side-panel display modes.
 
-Kotlin:
+---
 
-```kotlin
-import com.ryanheise.audioservice.AudioServiceActivity
+## Installation
 
-class MainActivity: AudioServiceActivity()
-```
-
-Java:
-
-```java
-import com.ryanheise.audioservice.AudioServiceActivity;
-
-public class MainActivity extends AudioServiceActivity {}
-```
-
-If you don't apply this change, the audio will still work locally, but `AudioService.init()` may fail and system controls won't be available.
-
-#### iOS
-For background audio playback, you must add the following to your app's `Info.plist`:
-
-```xml
-<key>UIBackgroundModes</key>
-<array>
-  <string>audio</string>
-</array>
-```
-
-This allows audio playback to continue when the app is in the background.
-
-In the `pubspec.yaml` of your flutter project, add the following dependency:
+Add the dependency to your `pubspec.yaml`:
 
 ```yaml
 dependencies:
-  ...
-  quran_library: ^5.0.2
+  quran_library: ^5.1.1
 ```
 
-Import it:
+Then import it:
 
 ```dart
 import 'package:quran_library/quran_library.dart';
 ```
 
-Initialize it:
+> `quran_library` also re-exports `just_audio`, `audio_service`, and `just_audio_media_kit`, so you don't need to add them yourself.
+
+---
+
+## Platform Setup
+
+### Android
+
+The package adds the audio permissions (`WAKE_LOCK`, `FOREGROUND_SERVICE_MEDIA_PLAYBACK`) and the microphone permission (`RECORD_AUDIO`) for you. You don't need to edit `AndroidManifest.xml`.
+
+For system media controls (notification and lock screen), your `MainActivity` must extend `AudioServiceActivity`:
+
+```kotlin
+// Kotlin
+import com.ryanheise.audioservice.AudioServiceActivity
+
+class MainActivity : AudioServiceActivity()
+```
+
+```java
+// Java
+import com.ryanheise.audioservice.AudioServiceActivity;
+
+public class MainActivity extends AudioServiceActivity {}
+```
+
+> Without this change, audio still plays inside the app, but `AudioService.init()` may fail and the system controls won't appear.
+
+### iOS
+
+Add the following to `ios/Runner/Info.plist`:
+
+```xml
+<!-- Background audio playback -->
+<key>UIBackgroundModes</key>
+<array>
+  <string>audio</string>
+</array>
+
+<!-- Required only if you use Tasmeeʿ (recitation checking) -->
+<key>NSMicrophoneUsageDescription</key>
+<string>The app uses the microphone to record and check your recitation.</string>
+```
+
+### macOS
+
+Add the following to **both** `macos/Runner/DebugProfile.entitlements` and `macos/Runner/Release.entitlements`:
+
+```xml
+<!-- Network access (audio, tafsir, word info, Tasmeeʿ model download) -->
+<key>com.apple.security.network.client</key>
+<true/>
+
+<!-- Required only if you use Tasmeeʿ -->
+<key>com.apple.security.device.audio-input</key>
+<true/>
+```
+
+If you use Tasmeeʿ, also add `NSMicrophoneUsageDescription` to `macos/Runner/Info.plist`, as shown for iOS.
+
+### Web
+
+Everything works on the web except Tasmeeʿ: the offline engine needs `dart:ffi`. The Tasmeeʿ button is hidden automatically on the web.
+
+### Windows / Linux
+
+No extra setup is needed. On Windows, `QuranLibrary.init()` initializes the `just_audio_media_kit` backend for you.
+
+---
+
+## Initialization
+
+Call `QuranLibrary.init()` once, before `runApp`:
 
 ```dart
 Future<void> main() async {
-  await WidgetsFlutterBinding.ensureInitialized();
+  WidgetsFlutterBinding.ensureInitialized();
+
   await QuranLibrary.init();
-  runApp(
-    const MyApp(),
-  );
+
+  // Optional: enable word-by-word audio (call after init)
+  QuranLibrary.initWordAudio();
+
+  runApp(const MyApp());
 }
 ```
 
-## Usage Example
+`init` accepts these optional parameters:
 
-### Basic Quran Screen
+| Parameter | Type | Description |
+| --- | --- | --- |
+| `userBookmarks` | `Map<int, List<BookmarkModel>>?` | Initial bookmarks, grouped by color code (see [Bookmarks](#bookmarks)). |
+| `overwriteBookmarks` | `bool` (default `false`) | If `true`, replaces the saved bookmarks with `userBookmarks`. |
+| `numberConverter` | `NumberConverterCallback?` | A custom function that converts digits for display (see [Custom number conversion](#custom-number-conversion)). |
+
+`init` is idempotent. Calling it again has no effect.
+
+---
+
+## Screens & Widgets
+
+### QuranLibraryScreen — the full Mushaf
+
+The main widget. It includes the Mushaf, the top bar with the index, search, and bookmarks tabs, the audio player, tafsir, word info, display modes, auto-scroll, and Tasmeeʿ.
 
 ```dart
-/// You can just add it to your code like this:
 class MyQuranPage extends StatelessWidget {
-  
+  const MyQuranPage({super.key});
+
   @override
   Widget build(BuildContext context) {
     return QuranLibraryScreen(
-      parentContext: context, // Required 
+      parentContext: context, // required
     );
   }
 }
 ```
 
+#### Common parameters
 
-#### or give it some options:
+| Parameter | Default | Description |
+| --- | --- | --- |
+| `parentContext` | **required** | The parent `BuildContext`. Used internally for `MediaQuery`, `Theme`, and navigation. |
+| `isDark` | `false` | Dark mode. |
+| `appLanguageCode` | device locale | Language used for digits and labels (`'ar'`, `'en'`, …). |
+| `withPageView` | `true` | Show the swipeable `PageView`. If `false`, shows only the page at `pageIndex`. |
+| `pageIndex` | `0` | Page shown when `withPageView` is `false`. |
+| `useDefaultAppBar` | `true` | Show the built-in top bar. |
+| `appBar` | `null` | Custom app bar that replaces the default one. |
+| `isShowTabBar` | `true` | Show the index, search, and bookmarks tabs. |
+| `isShowAudioSlider` | `true` | Show the bottom audio player. |
+| `isShowDisplayModeBar` | `true` | Show the display-mode selector bar. |
+| `isShowTasmeeControl` | `true` | Show the built-in Tasmeeʿ control bar. Set it to `false` if you build your own. |
+| `enableWordSelection` | `true` | Tapping a word selects it and opens the word-info sheet. |
+| `showAyahBookmarkedIcon` | `true` | Show the bookmark icon next to bookmarked ayahs. |
+| `backgroundColor`, `textColor` | theme | Page background and Qur'an text color. |
+| `ayahSelectedBackgroundColor`, `ayahSelectedFontColor`, `ayahIconColor` | theme | Colors for selected ayahs. |
+| `bookmarksColor` | theme | Bookmark highlight color. |
+| `customBookmarksColor` | `null` | `Color? Function(AyahModel)`: a color for each ayah's bookmark. |
+| `ayahBookmarked` | `[]` | Unique ayah numbers to show as bookmarked. |
+| `isAyahBookmarked` | `null` | `bool Function(AyahModel)`: decides the bookmark state. Overrides `ayahBookmarked` and the internal bookmarks. |
+| `appIconPathForPlayAudioInBackground` | library logo | Icon shown in the system media notification (see [Notification icon](#notification-icon)). |
+| `circularProgressWidget` | `null` | Custom loading indicator. |
+
+#### Callbacks
+
+| Callback | Signature | Fired when |
+| --- | --- | --- |
+| `onPageChanged` | `Function(int pageNumber)` | The visible page changes. |
+| `onPagePress` | `VoidCallback` | The user taps the page. |
+| `onAyahLongPress` | `void Function(LongPressStartDetails, AyahModel)` | The user long-presses an ayah. Replaces the default ayah menu. |
+| `onSurahBannerPress` | `void Function(SurahNamesModel)` | The user taps a surah banner. |
+
+#### Fully customized example
+
+<details>
+<summary>Expand</summary>
 
 ```dart
 QuranLibraryScreen(
-            parentContext: context,
-            withPageView: true,
-            useDefaultAppBar: true,
-            isShowAudioSlider: true,
-            showAyahBookmarkedIcon: false,
-            isDark: isDark,
-            appLanguageCode: Get.locale!.languageCode,
-            backgroundColor: context.theme.colorScheme.surface,
-            textColor: context.textDarkColor,
-            ayahSelectedBackgroundColor:
-                context.theme.colorScheme.primary.withValues(alpha: .2),
-            ayahIconColor: context.theme.colorScheme.primary,
-            surahInfoStyle:
-                SurahInfoStyle.defaults(isDark: isDark, context: context)
-                    .copyWith(
-              ayahCount: 'aya_count'.tr,
-              firstTabText: 'surahNames'.tr,
-              secondTabText: 'aboutSurah'.tr,
-              bottomSheetWidth: 500,
-            ),
-            basmalaStyle: BasmalaStyle(
-              verticalPadding: 0.0,
-              basmalaColor: context.textDarkColor.withValues(alpha: .8),
-              basmalaFontSize: isLoadedFont ? 120.0 : 25.0,
-            ),
-            ayahStyle: AyahAudioStyle.defaults(isDark: isDark, context: context)
-                .copyWith(
-              dialogWidth: 300,
-              readersTabText: 'readers'.tr,
-            ),
-            topBarStyle:
-                QuranTopBarStyle.defaults(isDark: isDark, context: context)
-                    .copyWith(
-              showAudioButton: false,
-              showFontsButton: false,
-              tabIndexLabel: 'index'.tr,
-              tabBookmarksLabel: 'bookmarks'.tr,
-              tabSearchLabel: 'search'.tr,
-            ),
-            indexTabStyle:
-                IndexTabStyle.defaults(isDark: isDark, context: context)
-                    .copyWith(
-              tabSurahsLabel: 'surahs'.tr,
-              tabJozzLabel: 'juzz'.tr,
-            ),
-            searchTabStyle:
-                SearchTabStyle.defaults(isDark: isDark, context: context)
-                    .copyWith(
-              searchHintText: 'search'.tr,
-            ),
-            bookmarksTabStyle:
-                BookmarksTabStyle.defaults(isDark: isDark, context: context)
-                    .copyWith(
-              emptyStateText: 'no_bookmarks_yet'.tr,
-              greenGroupText: 'greenBookmarks'.tr,
-              yellowGroupText: 'yellowBookmarks'.tr,
-              redGroupText: 'redBookmarks'.tr,
-            ),
-            ayahMenuStyle:
-                AyahMenuStyle.defaults(isDark: isDark, context: context)
-                    .copyWith(
-              copySuccessMessage: 'ayah_copied'.tr,
-              showPlayAllButton: false,
-            ),
-            tafsirStyle:
-                TafsirStyle.defaults(isDark: isDark, context: context).copyWith(
-              widthOfBottomSheet: 500,
-              heightOfBottomSheet: MediaQuery.sizeOf(context).height * 0.9,
-              changeTafsirDialogHeight: MediaQuery.sizeOf(context).height * 0.9,
-              changeTafsirDialogWidth: 400,
-              tafsirNameWidget: customSvgWithCustomColor(
-                'assets/svg/tafseer_white.svg',
-                color: context.theme.colorScheme.primary,
-                height: 24,
-              ),
-              tafsirName: 'tafsir'.tr,
-              translateName: 'translate'.tr,
-              tafsirIsEmptyNote: 'tafsirIsEmptyNote'.tr,
-              footnotesName: 'footnotes'.tr,
-            ),
-            topBottomQuranStyle: TopBottomQuranStyle.defaults(
-              isDark: isDark,
-              context: context,
-            ).copyWith(
-              hizbName: 'hizb'.tr,
-              juzName: 'juz'.tr,
-              sajdaName: 'sajda'.tr,
-            ),
-          ),
-```
+  parentContext: context,
+  isDark: isDark,
+  appLanguageCode: 'ar',
+  withPageView: true,
+  useDefaultAppBar: true,
+  isShowAudioSlider: true,
+  showAyahBookmarkedIcon: false,
+  backgroundColor: Theme.of(context).colorScheme.surface,
+  textColor: isDark ? Colors.white : Colors.black,
+  ayahSelectedBackgroundColor:
+      Theme.of(context).colorScheme.primary.withValues(alpha: .2),
+  ayahIconColor: Theme.of(context).colorScheme.primary,
+  onPageChanged: (page) => debugPrint('Page: $page'),
 
-### Individual Surah Display
-
-<details>
-<summary>Expand section</summary>
-
-
-```dart
-/// For displaying a single surah with custom pagination
-SurahDisplayScreen(
-  /// [surahNumber] The surah number to display
-  surahNumber: 1, // For Al-Fatihah
-  /// [onPageChanged] if provided it will be called when a surah page changed
-  onPageChanged: (int pageIndex) => print("Surah page changed: $pageIndex"),
-  /// [isDark] enable or disable dark mode
-  isDark: false,
-  /// [basmalaStyle] Change the style of Basmala
-  basmalaStyle: BasmalaStyle.defaults(
-              isDark: isDark,
-              context: context,
-            ).copyWith(
-    basmalaColor: Colors.black,
-    basmalaWidth: 160.0,
-    basmalaHeight: 30.0,
+  basmalaStyle: BasmalaStyle(
+    verticalPadding: 0.0,
+    basmalaColor: isDark ? Colors.white70 : Colors.black87,
   ),
-  /// [bannerStyle] Change the style of banner
-  bannerStyle: BannerStyle.defaults(
-              isDark: isDark,
-              context: context,
-            ).copyWith(
-    isImage: false,
-    bannerSvgHeight: 40.0,
-    bannerSvgWidth: 150.0,
+  surahInfoStyle: SurahInfoStyle.defaults(isDark: isDark, context: context)
+      .copyWith(
+    ayahCount: 'Ayahs',
+    firstTabText: 'Surah names',
+    secondTabText: 'About the surah',
+    bottomSheetWidth: 500,
   ),
-  /// and more options...
-),
+  ayahStyle: AyahAudioStyle.defaults(isDark: isDark, context: context)
+      .copyWith(
+    dialogWidth: 300,
+    readersTabText: 'Reciters',
+  ),
+  topBarStyle: QuranTopBarStyle.defaults(isDark: isDark, context: context)
+      .copyWith(
+    showAudioButton: true,
+    showFontsButton: false,
+    tabIndexLabel: 'Index',
+    tabBookmarksLabel: 'Bookmarks',
+    tabSearchLabel: 'Search',
+  ),
+  indexTabStyle: IndexTabStyle.defaults(isDark: isDark, context: context)
+      .copyWith(
+    tabSurahsLabel: 'Surahs',
+    tabJozzLabel: 'Juz',
+  ),
+  searchTabStyle: SearchTabStyle.defaults(isDark: isDark, context: context)
+      .copyWith(searchHintText: 'Search'),
+  bookmarksTabStyle:
+      BookmarksTabStyle.defaults(isDark: isDark, context: context).copyWith(
+    emptyStateText: 'No bookmarks yet',
+    greenGroupText: 'Green',
+    yellowGroupText: 'Yellow',
+    redGroupText: 'Red',
+  ),
+  ayahMenuStyle: AyahMenuStyle.defaults(isDark: isDark, context: context)
+      .copyWith(
+    copySuccessMessage: 'Ayah copied',
+    showPlayAllButton: false,
+  ),
+  tafsirStyle: TafsirStyle.defaults(isDark: isDark, context: context).copyWith(
+    widthOfBottomSheet: 500,
+    heightOfBottomSheet: MediaQuery.sizeOf(context).height * 0.9,
+    changeTafsirDialogHeight: MediaQuery.sizeOf(context).height * 0.9,
+    changeTafsirDialogWidth: 400,
+    tafsirName: 'Tafsir',
+    translateName: 'Translation',
+    tafsirIsEmptyNote: 'Download the tafsir first',
+    footnotesName: 'Footnotes',
+  ),
+  topBottomQuranStyle:
+      TopBottomQuranStyle.defaults(isDark: isDark, context: context).copyWith(
+    hizbName: 'Hizb',
+    juzName: 'Juz',
+    sajdaName: 'Sajda',
+  ),
+)
 ```
 
 </details>
 
-### Single Ayah Display
+---
 
-<details>
-<summary>Expand section</summary>
+### QuranPagesScreen — one page or a range
 
-
-```dart
-/// For displaying a single ayah from any surah
-GetSingleAyah(
-  /// [surahNumber] - must be between 1 and 114
-  surahNumber: 1, // Surah number
-    
-  /// [ayahNumber] - ayah number within the surah
-  ayahNumber: 2, // Ayah number
-    
-  /// [textColor] - optional text color
-  textColor: Colors.black,
-    
-  /// [isDark] - optional, default is false
-  isDark: false,
-    
-  /// [fontSize] - optional, default is 22
-  fontSize: 24.0,
-    
-  /// [isBold] - optional, default is true
-  isBold: true,
-),
-```
-
-</details>
-
-### Partial Pages (single or range) + Highlighting
-
-<details>
-<summary>Expand section</summary>
-
-You can display just one specific page or a range of pages using `QuranPagesScreen`.
-
-Requirements:
-- Pass the parent widget context via `parentContext`.
-- Choose either a single `page` or a range using `startPage` and `endPage`.
-
-Basic examples:
+Shows a single page or an inclusive range of pages. Pass either `page`, or `startPage` + `endPage`.
 
 ```dart
-// Single page
-QuranPagesScreen(
-  parentContext: context,
-  page: 6,
-)
+// A single page
+QuranPagesScreen(parentContext: context, page: 6)
 
-// Range of pages (inclusive)
-QuranPagesScreen(
-  parentContext: context,
-  startPage: 6,
-  endPage: 11,
-)
+// A range of pages (inclusive)
+QuranPagesScreen(parentContext: context, startPage: 6, endPage: 11)
 
-// Optional: disable page view if you want a static view
+// A static view, without PageView
 QuranPagesScreen(
   parentContext: context,
   startPage: 6,
@@ -371,112 +388,132 @@ QuranPagesScreen(
 )
 ```
 
-Programmatic highlighting (by surah/ayah numbers):
+#### Programmatic highlighting
+
+You can combine all of these inputs. They are merged internally and don't replace the user's manual selection.
 
 ```dart
-// Highlight by Surah and Ayah numbers
-QuranPagesScreen(
-  parentContext: context,
-  page: 6,
-  highlightedAyahNumbersBySurah: {
-    18: [1, 5, 10], // Surah Al-Kahf: ayahs 1,5,10
-    36: [3],        // Surah Ya-Sin: ayah 3
-  },
-)
-
-// Highlight by page range + ayah numbers (within those pages)
 QuranPagesScreen(
   parentContext: context,
   startPage: 6,
   endPage: 11,
+
+  // By surah → ayah numbers
+  highlightedAyahNumbersBySurah: {
+    18: [1, 5, 10], // Al-Kahf: ayahs 1, 5, 10
+    36: [3],        // Ya-Sin: ayah 3
+  },
+
+  // By page range → ayah numbers within those pages
   highlightedAyahNumbersInPages: [
     (start: 6, end: 11, ayahs: [1, 3, 5]),
   ],
-)
 
-// If you already have unique ayah numbers (UQ), you can still pass them directly
-QuranPagesScreen(
-  parentContext: context,
-  page: 6,
+  // By surah:ayah ranges (records)
+  highlightedRanges: [
+    (startSurah: 2, startAyah: 15, endSurah: 2, endAyah: 25),
+  ],
+
+  // By text ranges "surah:ayah-surah:ayah" (Arabic digits are accepted too)
+  highlightedRangesText: ['2:30-2:35'],
+
+  // By unique ayah numbers (1–6236)
   highlightedAyahs: [1023, 1024, 1025],
 )
 ```
 
-Optional multi-select mode (keeps multiple ayahs selected on long-press):
+Turn on multi-select so that long-pressing keeps several ayahs selected:
 
 ```dart
-QuranPagesScreen(
-  parentContext: context,
-  page: 6,
-  enableMultiSelect: true,
+QuranPagesScreen(parentContext: context, page: 6, enableMultiSelect: true)
+```
+
+`QuranPagesScreen` also accepts most of the styling and callback parameters of `QuranLibraryScreen`.
+
+---
+
+### SurahDisplayScreen — a single surah
+
+Shows one surah with its own pagination.
+
+```dart
+SurahDisplayScreen(
+  parentContext: context, // required
+  surahNumber: 1,         // required: 1–114
+  isDark: false,
+  onPageChanged: (pageIndex) => debugPrint('Surah page: $pageIndex'),
+  basmalaStyle: BasmalaStyle(
+    basmalaColor: Colors.black,
+    basmalaFontSize: 24,
+  ),
+  bannerStyle: BannerStyle.defaults(isDark: false).copyWith(
+    isImage: false,
+    bannerSvgHeight: 40.0,
+    bannerSvgWidth: 150.0,
+  ),
 )
 ```
 
-Notes:
-- `QuranPagesScreen` is a StatelessWidget.
-- Highlighting is applied programmatically and does not replace manual selection.
-- You can combine multiple highlighting inputs; they’ll be merged internally.
+---
 
-</details>
+### GetSingleAyah — a single ayah
 
-#### Using GetSingleAyah in a list:
+Renders one ayah with the Mushaf font. You can embed it anywhere: cards, lists, or daily-ayah widgets.
+
+```dart
+GetSingleAyah(
+  surahNumber: 2,   // 1–114
+  ayahNumber: 255,  // Ayat al-Kursi
+  fontSize: 22,
+  textColor: Colors.brown,
+  isDark: false,
+)
+```
+
+| Parameter | Default | Description |
+| --- | --- | --- |
+| `surahNumber`, `ayahNumber` | **required** | The ayah to render. |
+| `fontSize` | auto | Font size. |
+| `textColor` | theme | Text color. |
+| `isDark` | `false` | Dark mode. |
+| `isBold` | `true` | Bold text. |
+| `textAlign` | center | Text alignment. |
+| `textHeight` | auto | Line height. |
+| `showAyahNumber` | `true` | Show the ayah-end number ornament. |
+| `enabledTajweed` | current setting | Force Tajweed colors on or off. |
+| `enableWordSelection` | `false` | Make the words tappable. |
+| `onWordTap` | `null` | `Function(WordRef)`: called when a word is tapped. |
+| `selectedWordColor` | theme | Highlight color for a selected word. |
+| `externalSelectedWordRef` | `null` | Selects a word from outside the widget. |
+| `selectedWordsRange` | `null` | `({int fromWord, int toWord})`: highlights a range of words. |
+| `showAyahBookmarkedIcon` | `false` | Show the bookmark icon. |
+| `onAyahLongPress` | `null` | Long-press callback. |
 
 <details>
-<summary>Expand section</summary>
-
+<summary>Example: GetSingleAyah in a list</summary>
 
 ```dart
 class SingleAyahExample extends StatelessWidget {
+  const SingleAyahExample({super.key});
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: Text('Display Single Ayahs')),
+      appBar: AppBar(title: const Text('Selected Ayahs')),
       body: ListView(
-        padding: EdgeInsets.all(16),
+        padding: const EdgeInsets.all(16),
         children: [
-          // Ayat al-Kursi
           Card(
             child: Padding(
-              padding: EdgeInsets.all(16),
-              child: Column(
-                children: [
-                  Text('Ayat al-Kursi', style: TextStyle(fontWeight: FontWeight.bold)),
-                  SizedBox(height: 10),
-                  GetSingleAyah(
-                    surahNumber: 2, // Al-Baqarah
-                    ayahNumber: 255, // Ayat al-Kursi
-                    fontSize: 20,
-                    textColor: Colors.brown,
-                  ),
-                ],
-              ),
+              padding: const EdgeInsets.all(16),
+              child: GetSingleAyah(surahNumber: 2, ayahNumber: 255, fontSize: 20),
             ),
           ),
-          
-          SizedBox(height: 16),
-          
-          // Complete Al-Fatihah
-          Card(
-            child: Padding(
-              padding: EdgeInsets.all(16),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  Text('Surah Al-Fatihah', style: TextStyle(fontWeight: FontWeight.bold)),
-                  SizedBox(height: 10),
-                  // Display all ayahs of Al-Fatihah
-                  ...List.generate(7, (index) => Padding(
-                    padding: EdgeInsets.symmetric(vertical: 4),
-                    child: GetSingleAyah(
-                      surahNumber: 1,
-                      ayahNumber: index + 1,
-                      fontSize: 18,
-                      isDark: false,
-                    ),
-                  )),
-                ],
-              ),
-            ),
+          const SizedBox(height: 16),
+          // The whole of Al-Fatihah
+          ...List.generate(
+            7,
+            (i) => GetSingleAyah(surahNumber: 1, ayahNumber: i + 1, fontSize: 18),
           ),
         ],
       ),
@@ -487,72 +524,252 @@ class SingleAyahExample extends StatelessWidget {
 
 </details>
 
-## Utils
+---
 
-### The package provides a lot of utils like:
+### SurahAudioScreen — surah player
 
-* ### Getting all Quran's Jozzs, Hizbs, and Surahs
+A standalone, full-screen surah audio player with a surah list, reciter picker, downloads, repeat, and last-listened position.
 
 ```dart
-final jozzs = QuranLibrary.allJoz;
-final hizbs = QuranLibrary.allHizb;
-final surahs = QuranLibrary.getAllSurahs();
-final ayahsOnPage = QuranLibrary().getAyahsByPage();
-
-/// [getSurahInfo] let's you get a Surah with all its data when you pass Surah number
-final surah = QuranLibrary().getSurahInfo(1);
+Navigator.of(context).push(MaterialPageRoute(
+  builder: (_) => SurahAudioScreen(
+    isDark: false,
+    languageCode: 'ar',
+    style: SurahAudioStyle.defaults(isDark: false, context: context),
+  ),
+));
 ```
 
-* ### to jump between pages, Surahs or Hizbs you can use:
+<img src="https://raw.githubusercontent.com/alheekmahlib/thegarlanded/master/Photos/Packages/quran_library/play_surahs_screen.png" width="320"/>
+
+---
+
+## Display Modes
+
+`QuranLibraryScreen` supports five display modes. Users switch between them from the display-mode bar, and the last choice is saved.
+
+| `QuranDisplayMode` | Description | Orientation |
+| --- | --- | --- |
+| `defaultMode` | Swipeable pages (two pages on wide screens). | Any |
+| `singleScrollable` | One page that scrolls vertically; swipe sideways to change page. | Any |
+| `dualPage` | Two full pages side by side. | Landscape / large screens |
+| `quranWithTafsirSide` | Qur'an page next to a tafsir panel. | Landscape |
+| `ayahWithTafsirInline` | Each ayah followed by its tafsir. | Any |
+
+Switch modes from code:
+
 ```dart
-/// [jumpToAyah] let's you navigate to any ayah..
-/// It's better to call this method while Quran screen is displayed
-/// and if it's called and the Quran screen is not displayed, the next time you
-/// open quran screen it will start from this ayah's page
-QuranLibrary().jumpToAyah(AyahModel ayah);
-/// or you can use:
-/// jumpToPage, jumpToJoz, jumpToHizb, jumpToBookmark and jumpToSurah.
+QuranCtrl.instance.setDisplayMode(QuranDisplayMode.ayahWithTafsirInline);
+```
+
+Customize them with `displayModeBarStyle`, `quranTafsirSideStyle`, and `ayahTafsirInlineStyle`, or hide the bar with `isShowDisplayModeBar: false`.
+
+---
+
+## Auto-Scroll
+
+Hands-free reading that scrolls the Mushaf at an adjustable speed. Users start it from the top bar. You can also control it from code:
+
+```dart
+final autoScroll = AutoScrollCtrl.instance; // available after QuranLibrary.init()
+
+autoScroll.startAutoScroll(QuranLibrary().currentPageNumber);
+autoScroll.togglePause();          // pause / resume
+autoScroll.updateSpeed(0.5);       // minimum 0.05
+autoScroll.updateStopCondition(AutoScrollStopCondition.nextJuz);
+autoScroll.updateTargetPageCount(5); // used with AutoScrollStopCondition.pageCount
+autoScroll.stopAutoScroll();
+```
+
+`AutoScrollStopCondition` values: `nextHizb`, `nextJuz`, `pageCount`, `manual`.
+
+Customize the controls with `autoScrollStyle: AutoScrollStyle.defaults(isDark: isDark, context: context)`.
+
+---
+
+## Navigation
+
+All navigation methods take **numbers starting at 1, not indexes**. If you call them while no Qur'an screen is open, the next Qur'an screen opens at that position.
+
+```dart
+final quran = QuranLibrary();
+
+quran.jumpToPage(50);                 // page 1–604
+quran.jumpToSurah(18);                // surah 1–114
+quran.jumpToJoz(30);                  // juzʾ 1–30
+quran.jumpToHizb(10);                 // hizb 1–60
+quran.jumpToAyah(293, 2140);          // (pageNumber, ayahUniqueNumber): highlights it for 3 seconds
+quran.jumpToBookmark(bookmark);       // BookmarkModel
+
+int current = quran.currentPageNumber; // the page currently shown
 ```
 
 <img src="https://raw.githubusercontent.com/alheekmahlib/thegarlanded/master/Photos/Packages/quran_library/archive_screen.png" width="320"/>
 
-* ### Adding, setting, removing, getting and navigating to bookmarks:
+---
+
+## Qur'an Data
 
 ```dart
-// In init function
-QuranLibrary().init(userBookmarks: [Bookmark(id: 0, colorCode: Colors.red.value, name: "Red Bookmark")]);
-final usedBookmarks = QuranLibrary().getUsedBookmarks();
-QuranLibrary().setBookmark(surahName: 'Al-Fatihah', ayahNumber: 5, ayahId: 5, page: 1, bookmarkId: 0);
-QuranLibrary().removeBookmark(bookmarkId: 0);
-QuranLibrary().jumpToBookmark(BookmarkModel bookmark);
+final quran = QuranLibrary();
+
+// Lists of names
+final List<String> joz    = QuranLibrary.allJoz;   // "الجزء 1" … "الجزء 30"
+final List<String> hizbs  = QuranLibrary.allHizb;  // "الحزب 1" … "الحزب 60"
+final List<String> surahs = QuranLibrary.getAllSurahs();               // Arabic
+final List<String> surahsEn = QuranLibrary.getAllSurahs(isArabic: false); // English
+
+// Pages & ayahs
+List<AyahModel>  ayahs   = quran.getPageAyahsByPageNumber(pageNumber: 1);
+List<SurahModel> inPage  = quran.getAllSurahInPageByPageNumber(pageNumber: 2);
+SurahModel bySurahPage   = quran.getCurrentSurahDataByPageNumber(pageNumber: 2);
+SurahModel byAyah        = quran.getCurrentSurahDataByAyah(ayah: ayahs.first);
+SurahModel byUnique      = quran.getCurrentSurahDataByAyahUniqueNumber(ayahUniqueNumber: 8);
+AyahModel  juz           = quran.getJuzByPageNumber(pageNumber: 22);
+
+// Surah info (revelation type, ayah count, description …)
+SurahNamesModel info = quran.getSurahInfo(surahNumber: 1); // 1–114, RangeError otherwise
+quran.getSurahInfoBottomSheet(context: context, surahNumber: 1, isDark: false);
+
+// Calligraphic surah names (surah-name-v4 font)
+Widget name        = quran.getSurahArtPath(index: 0, fontSize: 38); // 0-based index
+List<Widget> names = quran.getAllSurahsArtPath(color: Colors.black);
+```
+
+---
+
+## Search
+
+```dart
+List<AyahModel>  ayahs  = QuranLibrary().search('الرحمن');   // by ayah text or page number
+List<SurahModel> surahs = QuranLibrary().surahSearch('الكهف'); // by surah name, number, or page
+```
+
+Both methods return an empty list for empty or whitespace-only input, so you don't need to check for blank queries yourself. Results are cached.
+
+```dart
+TextField(
+  decoration: const InputDecoration(hintText: 'Search'),
+  onChanged: (text) => setState(() => results = QuranLibrary().search(text)),
+)
+```
+
+<img src="https://raw.githubusercontent.com/alheekmahlib/thegarlanded/master/Photos/Packages/quran_library/search_screen.png" width="320"/>
+
+---
+
+## Bookmarks
+
+Bookmarks are **grouped by color code**. The defaults are yellow (`0xAAFFD354`), red (`0xAAF36077`), and green (`0xAA00CD00`). They are saved automatically.
+
+```dart
+final quran = QuranLibrary();
+
+// Add a bookmark to a color group
+quran.setBookmark(
+  surahName: 'الفاتحة',
+  ayahNumber: 5,
+  ayahId: 5,          // unique ayah number
+  page: 1,            // 1–604
+  bookmarkId: 0xAAFFD354, // the color code of the group
+);
+
+// Read bookmarks
+List<BookmarkModel> used = quran.usedBookmarks; // bookmarks placed on ayahs
+List<BookmarkModel> all  = quran.allBookmarks;
+
+// Remove one by its id (BookmarkModel.id)
+quran.removeBookmark(bookmarkId: used.first.id);
+
+// Navigate to it
+quran.jumpToBookmark(used.first);
+```
+
+To provide your own initial bookmarks, pass them to `init`:
+
+```dart
+await QuranLibrary.init(
+  userBookmarks: {
+    0xAAFFD354: [], // yellow group, empty
+    0xFF2196F3: [   // a custom blue group
+      BookmarkModel(id: 1, colorCode: 0xFF2196F3, name: 'البقرة', ayahId: 262, ayahNumber: 255, page: 42),
+    ],
+  },
+  overwriteBookmarks: true,
+);
 ```
 
 <img src="https://raw.githubusercontent.com/alheekmahlib/thegarlanded/master/Photos/Packages/quran_library/bookmark_screen2.png" width="320"/> <img src="https://raw.githubusercontent.com/alheekmahlib/thegarlanded/master/Photos/Packages/quran_library/bookmark_screen.png" width="320"/>
 
-* ### searching for any Ayah
+---
+
+## Tafsir & Translation
+
+Tafsir is built into the ayah menu and the tafsir display modes. You can also use it from code:
+
 ```dart
-TextField(
-  onChanged: (txt) {
-    final _ayahs = QuranLibrary().search(txt);
-      setState(() {
-        ayahs = [..._ayahs];
-      });
-  },
-  decoration: InputDecoration(
-    border:  OutlineInputBorder(borderSide: BorderSide(color: Colors.black),),
-    hintText: 'Search',
-  ),
-),
+final quran = QuranLibrary();
+
+// Available sources
+List<TafsirNameModel> sources = quran.tafsirAndTraslationsCollection;
+int selected  = quran.selectedTafsirIndex;
+bool isTafsir = quran.isTafsir;        // or quran.isTtranslation
+
+// Download and select a source
+if (!quran.getTafsirDownloaded(2)) {
+  await quran.tafsirDownload(2);
+}
+quran.changeTafsirSwitch(2, pageNumber: 1);
+
+// Load data for a page
+await quran.fetchTafsir(pageNumber: 1);
+List<TafsirTableData> tafsir = quran.tafsirList;
+await quran.fetchTranslation();
+List<TranslationModel> translations = quran.translationList;
+
+// Query the currently selected source directly
+final pageTafsir = await quran.getTafsirOfPage(pageNumber: 1); // loads the page
+final ayahTafsir = await quran.getTafsirOfAyah(ayahUniqNumber: 1); // reads loaded data
+
+// Ready-made UI
+await quran.showTafsir(
+  context: context,
+  ayahNum: 1,
+  ayahNumber: 1,
+  ayahUQNum: 1,
+  pageIndex: 0,
+  ayahTextN: 'بِسۡمِ ٱللَّهِ ٱلرَّحۡمَٰنِ ٱلرَّحِيمِ',
+  isDark: false, // optional, defaults to false
+);
+Widget picker = quran.changeTafsirPopupMenu(
+  TafsirStyle.defaults(isDark: false, context: context),
+  pageNumber: 1,
+  isDark: false, // optional, defaults to false
+);
 ```
-> **Note:** `search()` and `surahSearch()` return an empty list for empty or whitespace-only input (e.g. `"   "`), so you don't need to guard against blank queries before calling them.
 
-<img src="https://raw.githubusercontent.com/alheekmahlib/thegarlanded/master/Photos/Packages/quran_library/search_screen.png" width="320"/>
+> Both `getTafsirOf*` methods read from the **currently selected** source (change it with `changeTafsirSwitch`). `getTafsirOfAyah` only searches tafsir that is already loaded, so call `fetchTafsir` or `getTafsirOfPage` for that page first.
 
-* ### Word Info (Recitations / Tasreef / Eerab)
+<img src="https://raw.githubusercontent.com/alheekmahlib/thegarlanded/master/Photos/Packages/quran_library/tafsir_screen.png" width="320"/>
+
+---
+
+## Word Info
+
+Tap any word in the Mushaf (when `enableWordSelection` is on) to open a bottom sheet with four tabs. Each tab's data is downloaded the first time it's needed.
+
+| `WordInfoKind` | Content |
+| --- | --- |
+| `recitations` | The ten qirāʾāt |
+| `tasreef` | Morphology (taṣrīf) |
+| `eerab` | Grammar (iʿrāb) |
+| `meaning` | Word meanings |
 
 ```dart
-/// Open Word Info bottom sheet (with on-demand download)
-await QuranLibrary().showWordInfoByNumbers(
+final quran = QuranLibrary();
+
+// Open the sheet
+await quran.showWordInfoByNumbers(
   context: context,
   surahNumber: 1,
   ayahNumber: 1,
@@ -560,308 +777,215 @@ await QuranLibrary().showWordInfoByNumbers(
   initialKind: WordInfoKind.recitations,
   isDark: true,
 );
-
-/// (Optional) download a specific kind programmatically
-if (!QuranLibrary().isWordInfoKindDownloaded(WordInfoKind.recitations)) {
-  await QuranLibrary().downloadWordInfoKind(kind: WordInfoKind.recitations);
-}
-```
-
-## Word Audio (Word-by-Word)
-
-### Enable word audio playback to hear individual words or all words of an ayah sequentially.
-
-```dart
-// Initialize word audio (call once after QuranLibrary.init())
-QuranLibrary.initWordAudio();
-```
-
-* ### Play a Single Word
-
-```dart
-// Play word audio using WordRef
-await QuranLibrary().playWordAudio(
+// or with a WordRef
+await quran.showWordInfo(
+  context: context,
   ref: const WordRef(surahNumber: 1, ayahNumber: 1, wordNumber: 1),
 );
 
-// Or using numbers directly
-await QuranLibrary().playWordAudioByNumbers(
-  surahNumber: 1,
-  ayahNumber: 1,
-  wordNumber: 1,
-);
-```
-
-* ### Play All Words of an Ayah
-
-```dart
-// Play all words of an ayah sequentially
-await QuranLibrary().playAyahWordsAudioByNumbers(
-  surahNumber: 1,
-  ayahNumber: 1,
-);
-```
-
-* ### Stop & State
-
-```dart
-// Stop playback
-await QuranLibrary().stopWordAudio();
-
-// Check state
-bool isPlaying = QuranLibrary().isWordAudioPlaying;
-bool isLoading = QuranLibrary().isWordAudioLoading;
-bool isAyahMode = QuranLibrary().isPlayingAyahWords;
-int wordCount = QuranLibrary().getAyahWordCount(surahNumber: 1, ayahNumber: 1);
-```
-
-> **Note:** Audio buttons also appear automatically inside the Word Info bottom sheet when word audio is initialized.
-
-## Fonts Download
-
-## To download Quran fonts, you have two options:
-* ### As for using the default dialog, you can modify the style in it.
-* ### Or you can create your own design using all the functions for downloading fonts.
-
-## macOS needs you to request a specific entitlement in order to access the network. 
-### To do that: open macos/Runner/DebugProfile.entitlements and add the following key-value pair.
-
-```xml
-<key>com.apple.security.network.client</key>
-<true/>
-```
-
-```dart
-///
-/// to get the fonts download dialog just call [getFontsDownloadDialog]
-///
-/// and pass the language code to translate the number if you want,
-/// the default language code is 'ar' [languageCode]
-/// and style [DownloadFontsDialogStyle] is optional.
-QuranLibrary().getFontsDownloadDialog(downloadFontsDialogStyle, languageCode);
-
-/// to get the fonts download widget just call [getFontsDownloadWidget]
-Widget getFontsDownloadWidget(context, {downloadFontsDialogStyle, languageCode});
-
-/// to get the fonts download method just call [fontsDownloadMethod]
-QuranLibrary().fontsDownloadMethod;
-```
-
-<img src="https://raw.githubusercontent.com/alheekmahlib/data/refs/heads/main/packages/quran_library/font_download_screen.png" width="320"/>
-
-## Tafsir
-
-* ### Usage Example
-
-```dart
-// get current list
-
-
-final all = TafsirController.instance.items; // includes defaults + customs
-
-// add a custom sql file (File is from file picker)
-
-final added = await TafsirController.instance.addCustomFromFile(
-
-  sourceFile: pickedFile,
-
-  displayName: 'My Custom Tafsir',
-
-  bookName: 'My Book',
-
-  type: TafsirFileType.json,
-
-);
-/// Show a popup menu to change the tafsir style.
-QuranLibrary().changeTafsirPopupMenu(TafsirStyle tafsirStyle, {int? pageNumber});
-
-/// Fetch tafsir for a specific page by its page number.
-QuranLibrary().fetchTafsir({required int pageNumber});
-
-/// Check if the tafsir is already downloaded.
-QuranLibrary().getTafsirDownloaded(int index);
-
-/// Get the list of tafsir and translation names.
-QuranLibrary().tafsirAndTraslationCollection;
-
-/// Change the selected tafsir when the switch button is pressed.
-QuranLibrary().changeTafsirSwitch(int index, {int? pageNumber});
-
-/// Get the list of available tafsir data.
-QuranLibrary().tafsirList;
-
-/// Get the list of available translations.
-QuranLibrary().translationList;
-
-/// Fetch translations from the source.
-QuranLibrary().fetchTranslation();
-
-/// Download the tafsir by the given index.
-QuranLibrary().tafsirDownload(int i);
-
-/// (Optional) Download Tajweed (ayah-level) data used inside the Tafsir bottom sheet
-if (!QuranLibrary().isTajweedAyahDownloaded) {
-  await QuranLibrary().downloadTajweedAyah();
+// Download ahead of time
+if (!quran.isWordInfoKindDownloaded(WordInfoKind.eerab)) {
+  await quran.downloadWordInfoKind(kind: WordInfoKind.eerab);
 }
+
+// Download state
+quran.isPreparingDownloadWordInfo;
+quran.isDownloadingWordInfo;
+quran.downloadingWordInfoKind;   // WordInfoKind?
+quran.wordInfoDownloadProgress;  // 0.0 – 1.0
 ```
 
-<img src="https://raw.githubusercontent.com/alheekmahlib/thegarlanded/master/Photos/Packages/quran_library/tafsir_screen.png" width="320"/>
+Customize the sheet with `wordInfoBottomSheetStyle: WordInfoBottomSheetStyle.defaults(isDark: isDark, context: context)`.
+
+---
+
+## Word Audio (Word-by-Word)
+
+Call `QuranLibrary.initWordAudio()` once after `init()`. It uses a public CDN and needs no authentication. Once initialized, play buttons also appear in the word-info sheet.
+
+```dart
+final quran = QuranLibrary();
+
+// A single word (calling it again on the same word stops it)
+await quran.playWordAudioByNumbers(surahNumber: 1, ayahNumber: 1, wordNumber: 1);
+await quran.playWordAudio(ref: const WordRef(surahNumber: 1, ayahNumber: 1, wordNumber: 1));
+
+// Every word of an ayah, in order
+await quran.playAyahWordsAudioByNumbers(surahNumber: 1, ayahNumber: 1);
+
+// Stop
+await quran.stopWordAudio();
+
+// State
+quran.isWordAudioInitialized;
+quran.isWordAudioPlaying;
+quran.isWordAudioLoading;
+quran.isPlayingAyahWords;
+quran.currentPlayingWordRef;  // WordRef?
+quran.getAyahWordCount(surahNumber: 1, ayahNumber: 1);
+```
+
+---
+
+## Tajweed (Ayah-Level)
+
+Tajweed rulings for each ayah appear as an optional tab in the tafsir bottom sheet. The data is downloaded on demand:
+
+```dart
+final quran = QuranLibrary();
+
+if (!quran.isTajweedAyahDownloaded) {
+  await quran.downloadTajweedAyah();
+}
+
+quran.isPreparingDownloadTajweedAyah;
+quran.isDownloadingTajweedAyah;
+quran.tajweedAyahDownloadProgress; // 0.0 – 1.0
+```
+
+The Tajweed colors on the Mushaf page come from the bundled fonts. Users can toggle them from the top bar, and `tajweedMenuStyle` styles the Tajweed rules menu.
+
+---
 
 ## Audio Playback
 
-### This section provides comprehensive capabilities for audio playback of the Holy Quran with background playback support and advanced audio file management.
+Playback runs in the background with system media controls (see [Platform Setup](#platform-setup)).
 
-* ### Verse Audio Playback
+### Ayah playback
 
 ```dart
-/// Play a verse or group of verses starting from a specific verse
-await QuranLibrary().playAyah(
+final quran = QuranLibrary();
+
+await quran.playAyah(
   context: context,
-  currentAyahUniqueNumber: 1, // Unique ayah number
-  playSingleAyah: true, // true for single ayah, false to continue
+  currentAyahUniqueNumber: 1,
+  playSingleAyah: true,   // false = keep playing the following ayahs
 );
 
-/// Move to next verse and play it
-await QuranLibrary().seekNextAyah(
-  context: context,
-  currentAyahUniqueNumber: 5,
-);
-
-/// Move to previous verse and play it
-await QuranLibrary().seekPreviousAyah(
-  context: context,
-  currentAyahUniqueNumber: 10,
-);
+await quran.seekNextAyah(context: context, currentAyahUniqueNumber: 5);
+await quran.seekPreviousAyah(context: context, currentAyahUniqueNumber: 10);
 ```
 
-* ### Surah Audio Playback
+### Surah playback
 
 ```dart
-/// Play a complete surah from beginning to end
-await QuranLibrary().playSurah(surahNumber: 1); // Al-Fatihah
-await QuranLibrary().playSurah(surahNumber: 2); // Al-Baqarah
-
-/// Move to next surah and play it
-await QuranLibrary().seekToNextSurah();
-
-/// Move to previous surah and play it
-await QuranLibrary().seekToPreviousSurah();
+await quran.playSurah(context: context, surahNumber: 18);
+await quran.seekToNextSurah();      // after An-Nas, wraps around to Al-Fatihah
+await quran.seekToPreviousSurah();  // before Al-Fatihah, wraps around to An-Nas
 ```
 
-<img src="https://raw.githubusercontent.com/alheekmahlib/thegarlanded/master/Photos/Packages/quran_library/play_surahs_screen.png" width="320"/>
-
-* ### Download Management
+### Offline downloads
 
 ```dart
-/// Start downloading a surah for offline playback
-await QuranLibrary().startDownloadSurah(surahNumber: 1);
-
-/// Cancel ongoing download
-QuranLibrary().cancelDownloadSurah();
+await quran.startDownloadSurah(surahNumber: 2); // plays it instead if already downloaded
+quran.cancelDownloadSurah();                    // deletes the partial files
 ```
 
-* ### Position Control & Resume
+### Resume
+
+The last position is saved automatically.
 
 ```dart
-/// Get current/last surah number
-int currentSurah = QuranLibrary().currentAndLastSurahNumber;
-
-/// Get last position as formatted text (like "05:23")
-String lastTimeText = QuranLibrary().formatLastPositionToTime;
-
-/// Get last position as Duration object for programming operations
-Duration lastDuration = QuranLibrary().formatLastPositionToDuration;
-
-/// Play from the last position where user stopped
-await QuranLibrary().playLastPosition();
+int surah        = quran.currentAndLastSurahNumber;
+String asText    = quran.formatLastPositionToTime;      // "05:23"
+Duration asTime  = quran.formatLastPositionToDuration;
+await quran.playLastPosition();
 ```
 
-* ### Complete Audio Example
+### Reciters
+
+| Ayah-by-ayah (12) | Full surah (22) |
+| --- | --- |
+| Abdul Basit, Al-Minshawi, Al-Husary, Ahmed Al-Ajmi, Maher Al-Muaiqly, Saud Al-Shuraim, Abdullah Al-Juhany, Fares Abbad, Muhammad Ayyub, Maher Al-Muaiqly (Mujawwad), Yasser Al-Dosari (Mujawwad), Ali Jaber | All ayah reciters, plus Saad Al-Ghamdi, Mustafa Al-Azzawi, Nasser Al-Qatami, Qader Al-Kurdi, Shirzad Taher, Abdulrahman Al-Ousi, Wadee Al-Yamani, Yasser Al-Dosari, Ahmed Al-Nufais (Mujawwad), Badr Al-Turki |
+
+Users pick a reciter from the audio player. To use your own list, set it **before** opening any Qur'an screen:
 
 ```dart
-class AudioControlExample extends StatefulWidget {
-  @override
-  _AudioControlExampleState createState() => _AudioControlExampleState();
-}
+ReadersConstants.customAyahReaders = [
+  const ReaderInfo(
+    index: 0,
+    name: 'My Reciter',
+    readerNamePath: 'Reciter_Folder_128kbps', // path segment appended to url
+    url: 'https://everyayah.com/data/',
+  ),
+];
+ReadersConstants.customSurahReaders = [ /* … */ ];
+```
 
-class _AudioControlExampleState extends State<AudioControlExample> {
+### Notification icon
+
+The background-playback notification (Android, iOS, macOS) shows the package logo by default. It is bundled, so it works offline. To show your own icon, pass it to the screen: `appIconPathForPlayAudioInBackground` on `QuranLibraryScreen`, or `appIconUrlForPlayAudioInBackground` on `QuranPagesScreen` and `SurahDisplayScreen`. You can also set it from code:
+
+```dart
+await AudioCtrl.instance.updateAppIconUrl('assets/images/app_icon.png');
+await AudioCtrl.instance.resetAppIconToDefault();
+```
+
+Accepted values:
+
+| Form | Example |
+| --- | --- |
+| Any asset declared in your `pubspec.yaml` | `assets/images/app_icon.png`, `images/logo.png`, `packages/my_pkg/icon.png` |
+| `http(s)` URL (needs internet) | `https://example.com/icon.png` |
+| `file://` URI or absolute file path | `/data/user/0/…/icon.png` |
+
+If the icon can't be loaded, the package logo is used. Calling `updateAppIconUrl` again with the same value does nothing.
+
+### Audio styles
+
+- `ayahStyle: AyahAudioStyle.defaults(...)`: the ayah player bar and reciter dialog.
+- `surahStyle: SurahAudioStyle.defaults(...)`: the surah player.
+- `ayahDownloadManagerStyle: AyahDownloadManagerStyle.defaults(...)`: the ayah download manager sheet.
+
+### Complete example
+
+<details>
+<summary>Expand</summary>
+
+```dart
+class AudioControlExample extends StatelessWidget {
+  const AudioControlExample({super.key});
+
   @override
   Widget build(BuildContext context) {
+    final quran = QuranLibrary();
     return Scaffold(
-      appBar: AppBar(title: Text('Quran Audio Player')),
+      appBar: AppBar(title: const Text('Qur\'an Audio')),
       body: Column(
         children: [
-          // Display current surah
-          Text('Current Surah: ${QuranLibrary().currentAndLastSurahNumber}'),
-          
-          // Display last position
-          Text('Last Position: ${QuranLibrary().formatLastPositionToTime}'),
-          
-          // Control buttons
+          Text('Last surah: ${quran.currentAndLastSurahNumber}'),
+          Text('Last position: ${quran.formatLastPositionToTime}'),
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceEvenly,
             children: [
-              // Play from last position
-              ElevatedButton(
-                onPressed: () => QuranLibrary().playLastPosition(),
-                child: Text('Resume from where you left'),
+              IconButton(
+                icon: const Icon(Icons.skip_previous),
+                onPressed: quran.seekToPreviousSurah,
               ),
-              
-              // Play Al-Fatihah
               ElevatedButton(
-                onPressed: () => QuranLibrary().playSurah(surahNumber: 1),
-                child: Text('Surah Al-Fatihah'),
+                onPressed: quran.playLastPosition,
+                child: const Text('Resume'),
+              ),
+              ElevatedButton(
+                onPressed: () => quran.playSurah(context: context, surahNumber: 1),
+                child: const Text('Al-Fatihah'),
+              ),
+              IconButton(
+                icon: const Icon(Icons.skip_next),
+                onPressed: quran.seekToNextSurah,
               ),
             ],
           ),
-          
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-            children: [
-              // Previous surah
-              IconButton(
-                onPressed: () => QuranLibrary().seekToPreviousSurah(),
-                icon: Icon(Icons.skip_previous),
-              ),
-              
-              // Previous ayah
-              IconButton(
-                onPressed: () => QuranLibrary().seekPreviousAyah(
-                  context: context,
-                  currentAyahUniqueNumber: 10,
-                ),
-                icon: Icon(Icons.fast_rewind),
-              ),
-              
-              // Next ayah
-              IconButton(
-                onPressed: () => QuranLibrary().seekNextAyah(
-                  context: context,
-                  currentAyahUniqueNumber: 5,
-                ),
-                icon: Icon(Icons.fast_forward),
-              ),
-              
-              // Next surah
-              IconButton(
-                onPressed: () => QuranLibrary().seekToNextSurah(),
-                icon: Icon(Icons.skip_next),
-              ),
-            ],
-          ),
-          
-          // Download buttons
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceEvenly,
             children: [
               ElevatedButton(
-                onPressed: () => QuranLibrary().startDownloadSurah(surahNumber: 2),
-                child: Text('Download Surah Al-Baqarah'),
+                onPressed: () => quran.startDownloadSurah(surahNumber: 2),
+                child: const Text('Download Al-Baqarah'),
               ),
-              
               ElevatedButton(
-                onPressed: () => QuranLibrary().cancelDownloadSurah(),
-                child: Text('Cancel Download'),
+                onPressed: quran.cancelDownloadSurah,
+                child: const Text('Cancel'),
               ),
             ],
           ),
@@ -872,286 +996,339 @@ class _AudioControlExampleState extends State<AudioControlExample> {
 }
 ```
 
-* ### You can also use the default Quran font or Naskh font
-```dart
-/// [hafsStyle] is the default style for Quran so all special characters will be rendered correctly
-QuranLibrary().hafsStyle;
+</details>
 
-/// [naskhStyle] is the default style for other text.
-QuranLibrary().naskhStyle;
+---
+
+## Fonts & Text Styles
+
+The Mushaf fonts (QPC v4 with Tajweed) are **bundled with the package**. Nothing needs to be downloaded, and the Mushaf works offline right away.
+
+```dart
+final quran = QuranLibrary();
+
+int selected = quran.currentFontsSelected;   // 0 = Hafs Mushaf (QPC v4 + Tajweed)
+await quran.switchFontType(fontIndex: 0);
+quran.isFontsDownloaded;                     // fonts are ready to render
 ```
 
-## AI Recitation Checking (التسميع)
+`getFontsDownloadMethod()` and `getDeleteFontsMethod()` are **deprecated** and do nothing. The font dialog and widget are still available if you want to show the font picker:
 
-AI-powered memorization checking: toggle tasmee mode from the Quran top bar (mic
-button) — the page's words are hidden (ayah-end numbers stay visible), audio and
-other controls step aside, and a record/stop bar takes over. While you recite,
-words are revealed progressively: the current word is highlighted, and each
-completed word is colored green (correct) or red (incorrect) after it is fully
-pronounced. Stopping opens a results bottom sheet listing tajweed / pronunciation
-/ tashkeel errors with expected vs recited phonemes.
+```dart
+Widget dialog = quran.getFontsDownloadDialog(
+  DownloadFontsDialogStyle.defaults(false, context), // (isDarkMode, context)
+  'ar',
+);
+Widget picker = quran.getFontsDownloadWidget(context, languageCode: 'ar');
+```
 
-Two engines are supported:
+Ready-made text styles that use the bundled fonts:
+
+```dart
+QuranLibrary().hafsStyle;   // Uthmanic Hafs: renders all Qur'anic marks correctly
+QuranLibrary().naskhStyle;  // Noto Naskh Arabic
+QuranLibrary().cairoStyle;  // Cairo
+```
+
+<img src="https://raw.githubusercontent.com/alheekmahlib/data/refs/heads/main/packages/quran_library/font_download_screen.png" width="320"/>
+
+---
+
+## Theming & Styles
+
+Every visual surface has its own style class. Each one offers `.defaults(isDark:, context:)`, which derives the style from your `Theme`, and `.copyWith(...)` for selective overrides:
+
+```dart
+topBarStyle: QuranTopBarStyle.defaults(isDark: isDark, context: context)
+    .copyWith(showTasmeeButton: true),
+```
+
+| Style class | `QuranLibraryScreen` parameter | Customizes |
+| --- | --- | --- |
+| `QuranTopBarStyle` | `topBarStyle` | Top bar, its buttons, and tab labels |
+| `IndexTabStyle` | `indexTabStyle` | Surahs / juzʾ index |
+| `SearchTabStyle` | `searchTabStyle` | Search tab |
+| `BookmarksTabStyle` | `bookmarksTabStyle` | Bookmarks tab |
+| `TopBottomQuranStyle` | `topBottomQuranStyle` | Page header and footer (juzʾ, hizb, sajda, page number) |
+| `BasmalaStyle` | `basmalaStyle` | Basmala |
+| `BannerStyle` | `bannerStyle` | Surah banner (SVG or image) |
+| `SurahNameStyle` | `surahNameStyle` | Surah name in the banner |
+| `SurahInfoStyle` | `surahInfoStyle` | Surah info bottom sheet |
+| `AyahMenuStyle` | `ayahMenuStyle` | Long-press ayah menu (with `customMenuItems`) |
+| `TafsirStyle` | `tafsirStyle` | Tafsir sheet and source picker |
+| `TajweedMenuStyle` | `tajweedMenuStyle` | Tajweed rules menu |
+| `WordInfoBottomSheetStyle` | `wordInfoBottomSheetStyle` | Word-info sheet |
+| `AyahAudioStyle` | `ayahStyle` | Ayah audio player |
+| `SurahAudioStyle` | `surahStyle` | Surah audio player |
+| `AyahDownloadManagerStyle` | `ayahDownloadManagerStyle` | Ayah download manager |
+| `DisplayModeBarStyle` | `displayModeBarStyle` | Display-mode bar |
+| `QuranTafsirSideStyle` | `quranTafsirSideStyle` | Qur'an + tafsir side panel |
+| `AyahTafsirInlineStyle` | `ayahTafsirInlineStyle` | Inline tafsir mode |
+| `AutoScrollStyle` | `autoScrollStyle` | Auto-scroll controls |
+| `SnackBarStyle` | `snackBarStyle` | Snack bars |
+| `DownloadFontsDialogStyle` | `downloadFontsDialogStyle` | Fonts dialog |
+| `TasmeeStyle` | via `TasmeeTheme` | Tasmeeʿ UI (see below) |
+
+> **Dynamic page header:** `TopBottomQuranStyle.customChildBuilder(BuildContext, int pageIndex)` lets you build your own top widget for each page.
+
+---
+
+## AI Recitation Checking (Tasmee)
+
+AI-powered memorization checking. Toggle Tasmeeʿ mode from the microphone button in the top bar. The page's words are hidden (the ayah-end numbers stay visible), the audio controls step aside, and a record/stop bar appears.
+
+While the user recites, the words are revealed one by one. The current word is highlighted, and each word turns green (correct) or red (incorrect) once it has been fully pronounced. Stopping opens a results sheet that lists tajweed, pronunciation, and tashkeel errors, with the expected and recited phonemes side by side.
+
+### Engines
 
 | Engine | Live word reveal | Internet |
 | --- | --- | --- |
-| **Offline (default)** — Quran-Lab zipformer v3.1 via `sherpa_onnx` | ✅ | Only once — a 73MB model is downloaded at first use (never bundled in assets), then tasmee works fully offline |
-| **Server** — [quran-muaalem](https://github.com/obadx/quran-muaalem) | ❌ (results after stop) | Required |
+| **Offline (default)**: Quran-Lab Zipformer v3.1 via `sherpa_onnx` | ✅ | Needed once, to download a 73 MB model on first use (never bundled). After that it works fully offline. |
+| **Server**: [quran-muaalem](https://github.com/obadx/quran-muaalem) | ❌ (results after stopping) | Always required |
 
-Engine choice, server URL, and model download are managed from the in-mode
-settings sheet (⚙) and persisted automatically. Server mode is batch-only by
-nature: words appear with the results after stopping.
+The engine choice, server URL, and model download are managed from the settings sheet (⚙) inside Tasmeeʿ mode and saved automatically.
 
-**Error-type underlines:** each revealed word gets a colored underline drawn by
-the text engine (works with the COLR mushaf fonts): green for correct words,
-and — while reciting — a live-classified color for mistakes: **purple for
-tajweed** (madd/shadda/qalqalah/ghunnah/ikhfaa), **red for pronunciation**
-(wrong/extra/missing letter), **orange for tashkeel**. The final evaluation
-after stopping is authoritative and refines the classification. All colors are
-themeable via `TasmeeStyle.correctColor`, `tajweedErrorColor`,
-`normalErrorColor`, and `tashkeelErrorColor`.
+### Error colors
 
-> **Note:** automatic correction can be wrong and does not replace a certified
-> teacher — accuracy is lower for children under 12. (Required by the
-> [Quran-Lab NPL-1.2](https://github.com/alheekmahlib/quran_audio) model license.)
+Each revealed word gets a colored underline drawn by the text engine:
 
-### Programmatic Control (TasmeeCtrl)
+- **Green**: correct.
+- **Purple**: tajweed error (madd, shadda, qalqalah, ghunnah, ikhfāʾ).
+- **Red**: pronunciation error (wrong, extra, or missing letter).
+- **Orange**: tashkeel error.
 
-Everything the tasmee UI does is available programmatically through
-`TasmeeCtrl.instance`:
+The colors are classified live during recitation. The final evaluation after stopping takes precedence and refines them.
 
-* ### Toggle Tasmee Mode
+> **Note:** automatic correction can be wrong and does not replace a qualified teacher. Accuracy is lower for children under 12. (This notice is required by the [Quran-Lab NPL-1.2](https://github.com/alheekmahlib/quran_audio) model license.)
+
+### Quick start
+
+Tasmeeʿ is built into `QuranLibraryScreen`. You only need the [platform permissions](#platform-setup).
+
+```dart
+QuranLibraryScreen(parentContext: context);
+
+// Optional: download the offline model ahead of first use
+if (!await TasmeeModelService().isModelReady()) {
+  await TasmeeModelService().downloadModel(onProgress: (p) => debugPrint('$p'));
+}
+```
+
+### Programmatic control (`TasmeeCtrl`)
 
 ```dart
 final tasmee = TasmeeCtrl.instance;
 
-// Enter tasmee mode (hides the current page's words, stops audio/auto-scroll)
-await tasmee.enterTasmeeMode();
-
-// Or toggle (enter if idle, exit if active)
+// Mode
+await tasmee.enterTasmeeMode();   // hides the words, stops audio and auto-scroll
 tasmee.toggleTasmeeMode();
-
-// Exit and restore the normal view
 tasmee.exitTasmeeMode();
-```
 
-* ### Record & Evaluate
+// Recording
+await tasmee.startRecording();    // prepares the engine, then starts live tracking
+await tasmee.stopRecording();     // evaluates and opens the results sheet
+await tasmee.retryTasmee();       // hides everything again and restarts on the same page
 
-```dart
-// Start recording (prepares the engine — downloads the model on first
-// offline use — then streams live word tracking)
-await tasmee.startRecording();
-
-// Stop, evaluate, and open the results bottom sheet
-await tasmee.stopRecording();
-
-// Re-hide everything and start over on the same page
-await tasmee.retryTasmee();
-```
-
-* ### Peek at the Page & State
-
-```dart
-// Temporarily show all words while staying in tasmee mode (the eye button)
+// Show all words temporarily without leaving the mode (the eye button)
 tasmee.toggleShowAllWords();
 
-// Read the reactive state (usable inside Obx)
-final s = tasmee.state;
-bool active = s.isTasmeeMode.value;          // tasmee mode on?
-bool recording = tasmee.isRecording;         // recording now?
-bool processing = tasmee.isProcessing;       // evaluating after stop?
-int done = s.completedWords.value;           // completed words so far
-int total = s.totalWords.value;              // words on the page
-RecitationResult? result = s.lastResult.value; // last evaluation
-String error = s.lastError.value;            // last error message
-bool modelReady = s.isModelReady.value;      // offline model on disk?
-double progress = s.modelDownloadProgress.value; // 0.0 – 1.0
-```
-
-* ### Word Status Lookup
-
-Each word's tasmee status is keyed by `'$ayahUq:$wordNumber'` (wordNumber is
-1-based, matching `WordRef`/`QpcV4WordSegment`):
-
-```dart
-final status = tasmee.wordStatusOf('$12:3');
-// TasmeeWordStatus.hidden | current | correct | incorrect
-```
-
-* ### Engine Settings
-
-```dart
-// Choose the engine (persisted via GetStorage)
-tasmee.setEngineMode(TasmeeEngineMode.offline); // zipformer (default)
-tasmee.setEngineMode(TasmeeEngineMode.online);  // quran-muaalem server
-
-// Server mode: set and verify the server URL
+// Engine settings (saved)
+tasmee.setEngineMode(TasmeeEngineMode.offline); // default
+tasmee.setEngineMode(TasmeeEngineMode.online);
 tasmee.setServerUrl('http://localhost:8001');
 final ok = await tasmee.testServerConnection();
+await tasmee.downloadModelIfNeeded(); // progress in state.modelDownloadProgress
+```
 
-// Pre-download the offline model ahead of first use
-final ready = await TasmeeModelService().isModelReady();
-if (!ready) {
-  await tasmee.downloadModelIfNeeded(); // progress in state.modelDownloadProgress
-  // or directly:
-  // await TasmeeModelService().downloadModel(onProgress: (p) => print(p));
+#### Reactive state (works inside `Obx`)
+
+```dart
+final s = tasmee.state;
+s.isTasmeeMode.value;          // bool
+tasmee.isRecording;            // bool
+tasmee.isProcessing;           // bool: evaluating after stop
+s.completedWords.value;        // int
+s.totalWords.value;            // int
+s.lastResult.value;            // RecitationResult?
+s.lastError.value;             // String
+s.isModelReady.value;          // bool
+s.modelDownloadProgress.value; // 0.0 – 1.0
+
+// The status of each word, keyed by '$ayahUq:$wordNumber' (wordNumber starts at 1)
+final status = tasmee.wordStatusOf('12:3'); // hidden | current | correct | incorrect
+```
+
+### Reading the result
+
+```dart
+final RecitationResult? result = tasmee.state.lastResult.value;
+
+result?.hasMatch;          // was a match found in the Qur'an?
+result?.isFullyCorrect;    // no errors at all?
+result?.start;             // SurahAyahPosition (suraIdx / ayaIdx)
+result?.errors;            // List<RecitationError>
+result?.tajweedErrors;
+result?.normalErrors;      // wrong-letter pronunciation
+result?.tashkeelErrors;
+result?.predictedPhonemes; // what was actually recited
+
+for (final e in result?.errors ?? const <RecitationError>[]) {
+  e.description;  // a ready-to-show Arabic description
+  e.wordText;     // the affected word (or null)
+  e.expectedPh;   // expected phoneme
+  e.predictedPh;  // recited phoneme
+  e.suraIdx; e.ayaIdx;
+  e.wordIdx;      // index of the word within the ayah, starting at 0
 }
 ```
 
-### Low-Level Engine API
-
-For custom integrations (no UI), the ported engine can be used directly:
+### UI surfaces & theming
 
 ```dart
-// ── Offline (default) ─────────────────────────────────────────
-await Recitation.initZipformer(); // model auto-resolved/downloaded separately
+// Control bar (replaces the ayah audio bar in Tasmeeʿ mode)
+TasmeeControlWidget(isDark: false);
 
-// ── Or online (quran-muaalem server) ──────────────────────────
+// Sheets (they also open automatically)
+await showTasmeeResultSheet(context: context, isDark: false);
+await showTasmeeSettingsSheet(context: context, isDark: false);
+
+// Top-bar entry point
+QuranTopBarStyle.defaults(isDark: false, context: context)
+    .copyWith(showTasmeeButton: true, tasmeeIconPath: 'assets/svg/mic.svg');
+```
+
+All Tasmeeʿ visuals (the control bar, the sheets, every label, the hidden-word color, and the verdict colors such as `correctColor`, `tajweedErrorColor`, `normalErrorColor`, and `tashkeelErrorColor`) come from `TasmeeStyle`. To provide one, wrap the screen in a `TasmeeTheme`:
+
+```dart
+TasmeeTheme(
+  // Start from TasmeeStyle.defaults(isDark: isDark, context: context),
+  // or build your own; any color left null falls back to the defaults.
+  style: const TasmeeStyle(
+    correctColor: Colors.teal,
+    tajweedErrorColor: Colors.purple,
+    normalErrorColor: Colors.red,
+    tashkeelErrorColor: Colors.orange,
+  ),
+  child: QuranLibraryScreen(parentContext: context),
+)
+```
+
+If you build your own Tasmeeʿ controls, pass `isShowTasmeeControl: false` to `QuranLibraryScreen`.
+
+<details>
+<summary><strong>Low-level engine API</strong> (custom integrations without the UI)</summary>
+
+```dart
+// ── Offline (default) ───────────────────────────
+await Recitation.initZipformer(); // the model is downloaded separately
+
+// ── Or online ───────────────────────────────────
 Recitation.init(serverUrl: 'http://localhost:8001');
 
-// Health & readiness
 final healthy = await Recitation.isEngineHealthy();
-final offline = Recitation.isOffline; // true for zipformer
+final offline = Recitation.isOffline;
 final url = Recitation.serverUrl;
 
-// ── Session: whole current page (what the UI uses) ────────────
+// ── Page session (live; offline engine only) ────
 final range = TasmeeReferenceStore.instance.buildRange([
   (suraIdx: 1, ayaIdx: 1),
   (suraIdx: 1, ayaIdx: 2),
 ]);
 final session = Recitation.createSession(range: range);
-
-// Live streaming (offline engine only): word-by-word callbacks
-session.onWordDone = (verseIdx, wordIdx, correct) {
-  // fired when a word is fully pronounced, with its verdict
+session.onWordDone = (verseIdx, wordIdx, kind, mistake) {
+  // kind: TasmeeErrorKind verdict, mistake: TasmeeWordMistake? detail
 };
-session.onRangeComplete = () => print('page completed');
+session.onRangeComplete = () => debugPrint('Range completed');
 await session.startLive();
-// ... user recites; session.currentVerseIdx / currentWordIdx update live
 final result = await session.stopLive();
 
-// ── Session: single ayah (batch — works on both engines) ──────
+// ── Single-ayah session (batch; both engines) ───
 final s2 = Recitation.createSession(suraIdx: 1, ayaIdx: 1);
-await s2.start();            // records WAV then evaluates on stop
+await s2.start();
 final r2 = await s2.stop();
-print(r2?.errors);           // List<RecitationError>
-```
 
-* ### Reading the Result
-
-```dart
-final result = session.result.value; // RecitationResult?
-
-result?.hasMatch;        // was a match found in the Quran?
-result?.isFullyCorrect;  // no errors at all?
-result?.start;           // SurahAyahPosition (suraIdx/ayaIdx)
-result?.errors;          // all RecitationError items
-result?.tajweedErrors;   // tajweed-only
-result?.normalErrors;    // wrong-letter pronunciation
-result?.tashkeelErrors;  // haraka mistakes
-result?.predictedPhonemes; // what the user actually recited
-
-// Each error:
-for (final e in result?.errors ?? <RecitationError>[]) {
-  e.description;   // ready-to-show Arabic description
-  e.wordText;      // the affected Quranic word (or null)
-  e.expectedPh;    // expected phoneme
-  e.predictedPh;   // recited phoneme
-  e.suraIdx;       // position (offline range mode)
-  e.ayaIdx;
-  e.wordIdx;       // 0-based word index within the ayah
-}
-```
-
-* ### Model & Reference Internals
-
-```dart
-// Model file management (73MB ONNX — runtime download, never bundled)
+// ── Model & reference ───────────────────────────
 final model = TasmeeModelService();
-await model.isModelReady();     // exists & valid (> 60MB)
+await model.isModelReady();   // exists and is valid (> 60 MB)
 await model.downloadModel(onProgress: (p) {});
 await model.deleteModel();
-print(kZipformerModelUrl);      // the GitHub release URL
+debugPrint(kZipformerModelUrl);
 
-// Shared phoneme reference (used to build page ranges)
 final store = TasmeeReferenceStore.instance;
-await store.load();             // loads tokens + full-Quran reference once
-final verseText = store.reference?.getReference(suraIdx: 1, ayaIdx: 1)?.uthmani;
-final pageRange = store.buildRange([(suraIdx: 1, ayaIdx: 1)]);
+await store.load();
+final text = store.reference?.getReference(suraIdx: 1, ayaIdx: 1)?.uthmani;
 
-// Pure tracker (what powers the live word reveal) — testable standalone
+// The pure tracker behind the live word reveal (testable on its own)
 final tracker = RangeLiveTracker(
-  range: pageRange!,
-  onWordDone: (v, w, correct) {},
+  range: store.buildRange([(suraIdx: 1, ayaIdx: 1)])!,
+  onWordDone: (v, w, kind, mistake) {},
   onRangeComplete: () {},
 );
 ```
 
-### UI Surfaces & Theming
+</details>
+
+---
+
+## Advanced
+
+### Custom number conversion
+
+By default, digits are shown according to `appLanguageCode`. To use your own conversion:
 
 ```dart
-// Control bar (replaces the ayah audio bar inside tasmee mode)
-TasmeeControlWidget(isDark: false);
-
-// Bottom sheets (also open automatically after each evaluation)
-await showTasmeeResultSheet(context: context, isDark: false);
-await showTasmeeSettingsSheet(context: context, isDark: false);
-
-// Top bar entry point
-QuranTopBarStyle(showTasmeeButton: true, tasmeeIconPath: myMicSvg);
+await QuranLibrary.init(
+  numberConverter: (text, {languageCode}) => myConvert(text, languageCode),
+);
 ```
 
-Everything is themable via `TasmeeStyle` (control bar, results/settings
-sheets, every label for i18n, hide colour, verdict colours) injected through
-`QuranLibraryTheme(tasmeeStyle: ...)` or read from `TasmeeTheme.of(context)`.
+### Cache
 
-
-### Permissions required from the host app
-
-The package already merges `RECORD_AUDIO` into the Android manifest. iOS/macOS
-hosts must declare microphone usage themselves:
-
-`ios/Runner/Info.plist`:
-
-```xml
-<key>NSMicrophoneUsageDescription</key>
-<string>يستخدم التطبيق الميكروفون لتسجيل تسميعك والتحقق من قراءتك.</string>
-```
-
-`macos/Runner/DebugProfile.entitlements` and `Release.entitlements`:
-
-```xml
-<key>com.apple.security.device.audio-input</key>
-<true/>
-```
-
-### Quick Start
+`QuranLibrary` caches search results and name lists in memory:
 
 ```dart
-// The button lives in the default Quran top bar — nothing else to wire.
-QuranLibraryScreen(isDark: false);
-
-// Optional: pre-download the offline model ahead of first use.
-final ready = await TasmeeModelService().isModelReady();
-if (!ready) {
-  await TasmeeModelService().downloadModel();
-}
+QuranLibrary().clearCache();          // clear everything
+QuranLibrary().clearCache('allJoz');  // clear one key
 ```
 
-> The tasmee button is hidden automatically on web — the microphone and the
-> offline model are not supported there.
+### Controllers
+
+The package uses GetX internally. These singletons are public for advanced use cases:
+
+| Controller | Purpose |
+| --- | --- |
+| `QuranCtrl.instance` | Mushaf state, pages, display mode |
+| `AudioCtrl.instance` | Ayah and surah audio |
+| `AutoScrollCtrl.instance` | Auto-scroll |
+| `TafsirCtrl.instance` | Tafsir and translations |
+| `TasmeeCtrl.instance` | Tasmeeʿ |
+
+---
+
+## Troubleshooting
+
+| Problem | Solution |
+| --- | --- |
+| Layout looks off with Material 3 | Material 3 is supported since 3.2.0. If you still see spacing issues in your theme, try `ThemeData(useMaterial3: false)`, which the example app uses. |
+| No notification or lock-screen controls on Android | Make `MainActivity` extend `AudioServiceActivity` ([Android setup](#android)). |
+| Audio stops when the app goes to the background on iOS | Add `UIBackgroundModes → audio` to `Info.plist`. |
+| Network requests fail on macOS | Add `com.apple.security.network.client` to both entitlements files. |
+| The Tasmeeʿ button is missing | It is hidden on the web by design. On other platforms, check `QuranTopBarStyle.showTasmeeButton`. |
+| The microphone doesn't record | Add `NSMicrophoneUsageDescription` (iOS/macOS) and `com.apple.security.device.audio-input` (macOS). |
+| `jumpTo…` does nothing | These methods take numbers starting at 1. When no Qur'an screen is open, they take effect the next time one opens. |
+| `getTafsirOfAyah` returns an empty list | It only searches loaded tafsir. Call `fetchTafsir(pageNumber: …)` for that page first ([Tafsir](#tafsir--translation)). |
+
+---
 
 ## Sources
 
-- Quran text and metadata: King Fahd Glorious Quran Printing Complex — Quran Developer Portal
-  - https://qurancomplex.gov.sa/quran-dev/
-
-- Fonts, Tafsir, and Translations: Quranic Universal Library (QUL) by Tarteel
-  - https://qul.tarteel.ai/
+- **Qur'an text and metadata:** King Fahd Glorious Qur'an Printing Complex, Qur'an Developer Portal: https://qurancomplex.gov.sa/quran-dev/
+- **Fonts, tafsir, and translations:** Quranic Universal Library (QUL) by Tarteel: https://qul.tarteel.ai/
+- **Tasmeeʿ model:** Quran-Lab Zipformer v3.1 ([NPL-1.2](https://github.com/alheekmahlib/quran_audio))
+- **Server engine:** [quran-muaalem](https://github.com/obadx/quran-muaalem)
 
 ## License
-MIT for code. QCF fonts are provided via Quranic Universal Library (QUL). Ensure you comply with QUL terms (and any upstream KFGQPC terms) when distributing applications that include or bundle these assets.
 
-Read more about the license [here](LICENSE).
+The code is licensed under MIT. The QCF fonts are provided through the Quranic Universal Library (QUL). If you distribute an application that includes or bundles these assets, make sure you comply with the QUL terms and any upstream KFGQPC terms.
 
-For additional terms regarding QCF fonts and QUL resources, see [NOTICE](NOTICE).
+Read the full license in [LICENSE](LICENSE). For additional terms covering the QCF fonts and QUL resources, see [NOTICE](NOTICE).

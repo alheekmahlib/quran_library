@@ -507,73 +507,101 @@ class AudioCtrl extends GetxController {
     }
   }
 
+  /// يحوّل [SurahState.appIconUrl] إلى [SurahState.cachedArtUri] لإشعار الخلفية.
+  ///
+  /// الصيغ المقبولة: رابط http(s)، أو رابط file://، أو مسار ملف مطلق موجود،
+  /// أو أي مسار أصل (asset) مُعلن في pubspec مثل `assets/logo.png` أو
+  /// `images/logo.png` أو `packages/<pkg>/...`. عند الفشل يُستخدم شعار المكتبة.
+  ///
+  /// Resolves [SurahState.appIconUrl] into [SurahState.cachedArtUri] for the
+  /// background notification. Accepts an http(s) URL, a file:// URI, an
+  /// existing absolute file path, or any asset path declared in pubspec.
+  /// Falls back to the bundled library logo on failure.
   Future<void> setCachedArtUri() async {
+    final requestId = ++state.artRequestId;
     final iconRef = state.appIconUrl.value.trim();
     if (iconRef.isEmpty) {
-      await resetAppIconToDefault();
+      await _useDefaultArt(requestId);
       return;
     }
 
     final parsed = Uri.tryParse(iconRef);
     if (parsed != null &&
-        (parsed.scheme == 'http' || parsed.scheme == 'https')) {
-      state.cachedArtUri = parsed;
-      await _refreshCurrentMediaItemArt();
+        (parsed.scheme == 'http' ||
+            parsed.scheme == 'https' ||
+            parsed.scheme == 'file')) {
+      await _applyArtUri(requestId, parsed);
       return;
     }
 
-    if (iconRef.startsWith('assets/') || iconRef.startsWith('packages/')) {
-      await _setCachedArtUriFromAssetPath(iconRef);
-      return;
+    if (!kIsWeb) {
+      final file = File(iconRef);
+      if (isAbsolute(iconRef) && await file.exists()) {
+        await _applyArtUri(requestId, Uri.file(file.path));
+        return;
+      }
     }
 
-    if (kIsWeb) {
-      state.cachedArtUri = Uri.base.resolve(iconRef);
-      await _refreshCurrentMediaItemArt();
-      return;
-    }
-
-    final file = File(iconRef);
-    if (await file.exists()) {
-      state.cachedArtUri = Uri.file(file.path);
-      await _refreshCurrentMediaItemArt();
-      return;
-    }
-
-    await resetAppIconToDefault();
+    // أي مسار نسبي آخر يُعامل كأصل / Any other relative path is an asset.
+    await _setCachedArtUriFromAssetPath(iconRef, requestId: requestId);
   }
 
-  Future<void> setCachedArtUriFromAsset() async {
-    // ضمن نفس الحزمة يُفضّل استخدام مسار الأصل مباشرة كما هو مُعلن في pubspec.yaml
-    const assetPath =
-        'packages/quran_library/assets/images/quran_library_logo.png';
-    await _setCachedArtUriFromAssetPath(assetPath, fallbackToDefault: false);
+  Future<void> setCachedArtUriFromAsset() =>
+      _useDefaultArt(++state.artRequestId);
+
+  Future<void> _useDefaultArt(int requestId) => _setCachedArtUriFromAssetPath(
+        SurahState.defaultAppIcon,
+        requestId: requestId,
+        fallbackToDefault: false,
+      );
+
+  /// يطبّق [uri] فقط إن كان [requestId] هو أحدث طلب.
+  /// Applies [uri] only if [requestId] is still the latest request.
+  Future<void> _applyArtUri(int requestId, Uri uri) async {
+    if (requestId != state.artRequestId) return;
+    state.cachedArtUri = uri;
+    await _refreshCurrentMediaItemArt();
   }
+
+  /// اسم ملف مؤقت فريد مشتق من المسار كاملًا، كي لا يتشارك أصلان بالاسم نفسه
+  /// (مثل `a/icon.png` و `b/icon.png`) رابطًا واحدًا تخزّن صورته مؤقتًا.
+  ///
+  /// A unique temp file name derived from the full asset path, so two assets
+  /// with the same base name never share one (cached) artwork URI.
+  @visibleForTesting
+  static String artCacheFileNameFor(String assetPath) =>
+      'quran_library_art_${assetPath.replaceAll(RegExp(r'[^A-Za-z0-9._-]'), '_')}';
 
   Future<void> _setCachedArtUriFromAssetPath(
     String assetPath, {
+    required int requestId,
     bool fallbackToDefault = true,
   }) async {
     try {
       log('Setting cached art URI from asset: $assetPath', name: 'AudioCtrl');
 
       if (kIsWeb) {
-        state.cachedArtUri = Uri.base.resolve(assetPath);
-        await _refreshCurrentMediaItemArt();
+        await _applyArtUri(requestId, Uri.base.resolve('assets/$assetPath'));
         return;
       }
 
       final byteData = await rootBundle.load(assetPath);
+      if (requestId != state.artRequestId) return;
       final tempDir = await getTemporaryDirectory();
-      final file = File('${tempDir.path}/${assetPath.split('/').last}');
-
-      await file.writeAsBytes(byteData.buffer.asUint8List(), flush: true);
-      state.cachedArtUri = Uri.file(file.path);
-      await _refreshCurrentMediaItemArt();
+      final file =
+          File('${tempDir.path}/${artCacheFileNameFor(assetPath)}');
+      final bytes = byteData.buffer.asUint8List();
+      // لا نعيد الكتابة إن كان الملف نفسه موجودًا / Skip rewriting an identical file.
+      if (!await file.exists() ||
+          !listEquals(await file.readAsBytes(), bytes)) {
+        await file.writeAsBytes(bytes, flush: true);
+      }
+      await _applyArtUri(requestId, Uri.file(file.path));
     } catch (e) {
-      log('Exception in setCachedArtUri: $e', name: 'AudioCtrl');
-      if (fallbackToDefault) {
-        await setCachedArtUriFromAsset();
+      log('Could not load notification icon "$assetPath": $e',
+          name: 'AudioCtrl');
+      if (fallbackToDefault && requestId == state.artRequestId) {
+        await _useDefaultArt(requestId);
       }
     }
   }
@@ -619,11 +647,18 @@ class AudioCtrl extends GetxController {
 
   /// تحديث رابط أيقونة التطبيق / Update app icon URL
   /// [iconUrl] - الرابط الجديد لأيقونة التطبيق / New URL for app icon
+  /// تُستدعى من build() في الشاشات، لذا تتخطى العمل إن لم تتغير الأيقونة.
+  /// Called from screens' build(), so it is a no-op when nothing changed.
   Future<void> updateAppIconUrl(String iconUrl) async {
-    log('Updating app icon URL to: $iconUrl', name: 'AudioCtrl');
+    final trimmed = iconUrl.trim();
+    if (trimmed == state.appIconUrl.value.trim() &&
+        state.cachedArtUri != null) {
+      return;
+    }
+    log('Updating app icon URL to: $trimmed', name: 'AudioCtrl');
 
     // تحديث الرابط / Update the URL
-    state.appIconUrl.value = iconUrl;
+    state.appIconUrl.value = trimmed;
 
     // تحديث الأيقونة المخزنة مؤقتاً / Update cached icon
     await setCachedArtUri();
@@ -632,8 +667,9 @@ class AudioCtrl extends GetxController {
   /// الحصول على رابط أيقونة التطبيق الحالي / Get current app icon URL
   String get currentAppIconUrl => state.appIconUrl.value;
 
-  /// إعادة تعيين أيقونة التطبيق للرابط الافتراضي / Reset app icon to default URL
+  /// إعادة تعيين أيقونة التطبيق للشعار الافتراضي / Reset app icon to the default logo
   Future<void> resetAppIconToDefault() async {
+    state.appIconUrl.value = SurahState.defaultAppIcon;
     await setCachedArtUriFromAsset();
   }
 

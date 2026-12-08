@@ -321,41 +321,46 @@ class QuranLibrary {
   /// [getAllSurahsArtPath] returns list of widgets for all Quran surahs' name artistic manuscript path
   List<Widget> getAllSurahsArtPath(
       {Color? color, double? fontSize, bool? withSurahWord = false}) {
-    if (_cache.containsKey('allSurahsArtPath')) {
-      return _cache['allSurahsArtPath'] as List<Widget>;
+    // المفتاح يشمل المعاملات كي لا تُعاد قائمة بنمط مختلف عن المطلوب.
+    // The key includes the arguments so a differently styled list is not reused.
+    final cacheKey =
+        'allSurahsArtPath_${color?.toARGB32()}_${fontSize}_${withSurahWord ?? false}';
+    if (_cache.containsKey(cacheKey)) {
+      return _cache[cacheKey] as List<Widget>;
     }
-    final paths = List.generate(
-        quranCtrl.surahs.length,
-        (i) => Text(
-              withSurahWord!
-                  ? 'surah${(i + 1).toString().padLeft(3, '0')}surah-icon'
-                  : 'surah${(i + 1).toString().padLeft(3, '0')}',
-              style: TextStyle(
-                color: color ?? Colors.black,
-                fontFamily: "surah-name-v4",
-                fontSize: fontSize ?? 38,
-                package: "quran_library",
-              ),
-            ));
-    _cache['allSurahsArtPath'] = paths;
+    // عدد السور ثابت (114)، فلا نعتمد على بيانات قد لا تكون حُمِّلت بعد.
+    // The surah count is fixed, so this works before the Quran data loads.
+    final paths = List<Widget>.generate(
+      _surahsCount,
+      (i) => _surahArtText(i,
+          color: color, fontSize: fontSize, withSurahWord: withSurahWord),
+      growable: false,
+    );
+    _cache[cacheKey] = paths;
     return paths;
   }
 
   /// [getSurahArtPath] يعيد ويدجيت المخطوطة الخاصة بإسم السور.
+  /// [index] يبدأ من الصفر (0 = الفاتحة، 113 = الناس).
   ///
-  /// [getSurahArtPath] returns widget for Quran surah name artistic manuscript path
+  /// [getSurahArtPath] returns widget for Quran surah name artistic manuscript path.
+  /// [index] is zero-based (0 = Al-Fatihah, 113 = An-Nas).
   Widget getSurahArtPath(
-      {required int index,
-      Color? color,
-      double? fontSize,
-      bool? withSurahWord = false}) {
-    if (_cache.containsKey('allSurahsArtPath')) {
-      return _cache['allSurahsArtPath'] as Widget;
-    }
-    final paths = Text(
-      withSurahWord!
-          ? 'surah${(index + 1).toString().padLeft(3, '0')}surah-icon'
-          : 'surah${(index + 1).toString().padLeft(3, '0')}',
+          {required int index,
+          Color? color,
+          double? fontSize,
+          bool? withSurahWord = false}) =>
+      _surahArtText(index,
+          color: color, fontSize: fontSize, withSurahWord: withSurahWord);
+
+  static const int _surahsCount = 114;
+
+  static Widget _surahArtText(int index,
+      {Color? color, double? fontSize, bool? withSurahWord}) {
+    RangeError.checkValueInInterval(index, 0, _surahsCount - 1, 'index');
+    final code = 'surah${(index + 1).toString().padLeft(3, '0')}';
+    return Text(
+      (withSurahWord ?? false) ? '${code}surah-icon' : code,
       style: TextStyle(
         color: color ?? Colors.black,
         fontFamily: "surah-name-v4",
@@ -363,8 +368,6 @@ class QuranLibrary {
         package: "quran_library",
       ),
     );
-    _cache['allSurahsArtPath'] = paths;
-    return paths;
   }
 
   /// يعيد قائمة بجميع شارات المرجعية المحفوظة [allBookmarks].
@@ -423,9 +426,10 @@ class QuranLibrary {
   /// ملاحظة: تستقبل هذه الطريقة رقم السورة وليس فهرس السورة.
   ///
   /// [getSurahInfo] let's you get a Surah with all its data
-  /// Note it receives surah number not surah index
+  /// Note it receives surah number (1–114) not surah index.
+  /// Throws a [RangeError] for numbers outside 1–114.
   SurahNamesModel getSurahInfo({required int surahNumber}) =>
-      quranCtrl.surahsList[surahNumber];
+      quranCtrl.getSurahNamesByNumber(surahNumber);
 
   /// للحصول على نافذة حوار خاصة بتحميل الخطوط، قم فقط باستدعاء: [getFontsDownloadDialog].
   ///
@@ -624,7 +628,9 @@ class QuranLibrary {
   Widget changeTafsirPopupMenu(TafsirStyle tafsirStyle,
           {int? pageNumber, bool? isDark}) =>
       ChangeTafsirDialog(
-          tafsirStyle: tafsirStyle, pageNumber: pageNumber, isDark: isDark!);
+          tafsirStyle: tafsirStyle,
+          pageNumber: pageNumber,
+          isDark: isDark ?? false);
 
   /// التحقق إذا كان التفسير تم تحميله مسبقاً.
   /// Check if the tafsir is already downloaded.
@@ -701,9 +707,9 @@ class QuranLibrary {
         pageIndex: pageIndex,
         ayahUQNum: ayahUQNum,
         ayahNumber: ayahNumber,
-        isDark: isDark!,
+        isDark: isDark ?? false,
         externalTafsirStyle: tafsirStyle ??
-            TafsirStyle.defaults(isDark: isDark, context: context),
+            TafsirStyle.defaults(isDark: isDark ?? false, context: context),
       );
 
   /// للحصول على التفسير الخاص بالآية،
@@ -717,7 +723,7 @@ class QuranLibrary {
     // TafsirCtrl.instance.initializeDatabase();
     // await TafsirCtrl.instance.fetchData(pageIndex + 1);
     return await TafsirCtrl.instance
-        .fetchTafsirAyah(ayahUniqNumber, databaseName: databaseName!);
+        .fetchTafsirAyah(ayahUniqNumber, databaseName: databaseName);
   }
 
   /// للحصول على التفسير الخاص بايآت الصفحة،
@@ -729,7 +735,7 @@ class QuranLibrary {
   Future<List<TafsirTableData>> getTafsirOfPage(
           {required int pageNumber, String? databaseName}) async =>
       await TafsirCtrl.instance
-          .fetchTafsirPage(pageNumber, databaseName: databaseName!);
+          .fetchTafsirPage(pageNumber, databaseName: databaseName);
 
   //////////// [Word Info] ////////////
 

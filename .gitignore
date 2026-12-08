@@ -33,3 +33,6 @@ build/
 /android/app/build/
 /android/build/
 /android/local.properties
+# Local TajweedFormer probes (secrets + build output; source lives on tajweedformer-v4)
+tool/tajweedformer_apple_probe/
+tool/tajweedformer_web_probe/

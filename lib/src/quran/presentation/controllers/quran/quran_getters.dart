@@ -82,6 +82,22 @@ extension QuranGetters on QuranCtrl {
     }
   }
 
+  /// إرجاع بيانات السورة برقمها (1–114). القائمة تبدأ من الصفر، لذا يُطرح 1.
+  ///
+  /// Returns the surah data for [surahNumber] (1–114). [surahsList] is
+  /// zero-based, so the number is shifted by one.
+  SurahNamesModel getSurahNamesByNumber(int surahNumber) {
+    if (surahsList.isEmpty) {
+      throw StateError(
+          'Surah data is not loaded yet. Call QuranLibrary.init() first.');
+    }
+    if (surahNumber < 1 || surahNumber > surahsList.length) {
+      throw RangeError.range(
+          surahNumber, 1, surahsList.length, 'surahNumber');
+    }
+    return surahsList[surahNumber - 1];
+  }
+
   /// تبديل نوع الخط وتحميله إذا لم يكن محملاً من قبل
   ///
   /// Switch font type and download it if not already downloaded

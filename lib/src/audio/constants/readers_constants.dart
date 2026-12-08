@@ -10,6 +10,7 @@ class ReadersConstants {
   static const surahUrl4 = "https://server6.mp3quran.net/";
   static const surahUrl5 = "https://server11.mp3quran.net/";
   static const surahUrl6 = "https://audio-cdn.tarteel.ai/quran/surah/";
+  static const surahUrl7 = "https://cdn.mp3quran.net/audio/";
 
   /// قائمة القراء المخصصة (اختيارية) - يمكن للمستخدم تعيينها
   static List<ReaderInfo>? customAyahReaders;
@@ -224,6 +225,12 @@ class ReadersConstants {
       name: 'علي جابر',
       readerNamePath: 'ali_jaber/',
       url: surahUrl1,
+    ),
+    const ReaderInfo(
+      index: 21,
+      name: 'بدر التركي',
+      readerNamePath: 'badr-turki/r1/',
+      url: surahUrl7,
     ),
   ];
 }

@@ -88,10 +88,18 @@ class SurahState {
   /// false state is not ready.
   bool playSingleAyahOnly = false;
 
-  // App icon URL - يمكن للمستخدم تخصيصه / User can customize the app icon URL
-  RxString appIconUrl =
-      'https://raw.githubusercontent.com/alheekmahlib/thegarlanded/master/Photos/Packages/quran_library/quran_library_logo.jpg'
-          .obs;
+  /// أيقونة الإشعار الافتراضية: شعار المكتبة المضمّن (يعمل دون إنترنت).
+  /// Default notification icon: the bundled library logo (works offline).
+  static const String defaultAppIcon =
+      'packages/quran_library/assets/images/quran_library_logo.png';
+
+  // App icon - يمكن للمستخدم تخصيصه / User can customize the app icon
+  // (http(s) URL, asset path, or absolute file path).
+  RxString appIconUrl = defaultAppIcon.obs;
+
+  /// رقم آخر طلب لتحويل الأيقونة؛ يمنع نتيجة طلب أقدم من استبدال الأحدث.
+  /// Id of the latest icon resolution; stops an older one from overwriting it.
+  int artRequestId = 0;
   RxBool isSheetOpen = false.obs;
   RxInt get currentAudioListSurahNum => (selectedSurahIndex.value + 1).obs;
 

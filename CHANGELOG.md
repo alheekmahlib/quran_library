@@ -1,4 +1,23 @@
 
+## 5.1.1
+
+* **ADD:**
+  * Added reader Badr Al-Turki.
+
+* **FIX:**
+  * `getSurahInfo(surahNumber:)` returned the next surah (`1` gave Al-Baqarah) and threw for `114`, because the surah number was used as a zero-based index. It now returns the requested surah and throws a clear `RangeError` outside 1–114. The lookup is available as `QuranCtrl.getSurahNamesByNumber`.
+  * `getSurahArtPath` always returned the first surah it was called with, and calling it after `getAllSurahsArtPath` threw a type error, because both shared one cache key. `getSurahArtPath` now builds the requested surah every time, `getAllSurahsArtPath` caches per style (`color`, `fontSize`, `withSurahWord`) and no longer caches an empty list when called before `init`, and `withSurahWord: null` no longer crashes. Out-of-range indexes throw a `RangeError`.
+  * Background-playback notification icon (`appIconPathForPlayAudioInBackground` / `appIconUrlForPlayAudioInBackground` / `AudioCtrl.updateAppIconUrl`):
+    * No longer reloads the icon, rewrites the temp file, and re-broadcasts the notification on every screen rebuild; repeated calls with the same value are a no-op.
+    * Any asset path declared in `pubspec.yaml` now works (e.g. `images/logo.png`), not only paths starting with `assets/` or `packages/`. `file://` URIs are accepted too.
+    * The temp file name is derived from the full asset path, so two assets with the same file name no longer share one (cached) artwork.
+    * An older, slower icon load can no longer overwrite a newer one.
+    * The default icon is now the bundled package logo instead of a remote GitHub URL, so it shows without internet. `currentAppIconUrl` now returns the asset path by default, and `resetAppIconToDefault` also resets `currentAppIconUrl`.
+  * `getTafsirOfAyah` and `getTafsirOfPage` no longer crash when `databaseName` is omitted; `showTafsir` and `changeTafsirPopupMenu` no longer crash when `isDark` is omitted (it defaults to `false`).
+
+* **DOCS:**
+  * Rewrote the README: every documented API now matches the code, with new sections for display modes, auto-scroll, `SurahAudioScreen`, reciters, styles, and troubleshooting.
+
 ## 5.0.2
 
 * **FIX:**

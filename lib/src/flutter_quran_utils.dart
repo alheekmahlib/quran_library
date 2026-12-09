@@ -954,6 +954,30 @@ class QuranLibrary {
     return WordAudioService.instance.getAyahWordCount(surahNumber, ayahNumber);
   }
 
+  //////////// [Tajweed colors] ////////////
+
+  /// هل ألوان التجويد مفعّلة في صفحات المصحف؟
+  ///
+  /// Whether tajweed colors are shown on the Mushaf pages.
+  bool get isTajweedEnabled => quranCtrl.state.isTajweedEnabled.value;
+
+  /// يفعّل ألوان التجويد في صفحات المصحف أو يعطّلها، ويحفظ الاختيار كما يفعل زر التجويد
+  /// في الشريط العلوي.
+  ///
+  /// Turns tajweed colors on the Mushaf pages on or off, and saves the choice the same
+  /// way the tajweed button in the top bar does.
+  ///
+  /// Example:
+  /// ```dart
+  /// QuranLibrary().setTajweedEnabled(true);
+  /// ```
+  void setTajweedEnabled(bool enabled) {
+    if (quranCtrl.state.isTajweedEnabled.value == enabled) return;
+    quranCtrl.state.isTajweedEnabled.value = enabled;
+    GetStorage().write(_StorageConstants().isTajweed, enabled);
+    Get.forceAppUpdate();
+  }
+
   //////////// [Tajweed (Ayah)] ////////////
 
   /// التحقق مما إذا كانت بيانات أحكام التجويد (على مستوى الآية) مفعّلة/محمّلة.

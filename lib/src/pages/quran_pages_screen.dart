@@ -89,7 +89,10 @@ class QuranPagesScreen extends StatelessWidget {
   final DownloadFontsDialogStyle? downloadFontsDialogStyle;
   final bool isDark;
   final String? appLanguageCode;
-  final Function(int pageNumber)? onPageChanged;
+
+  /// يُستدعى عند تغيّر الصفحة بفهرس المصحف الذي يبدأ من صفر: الصفحة 50 تصل 49.
+  /// Called when the page changes, with the zero-based Mushaf index: page 50 arrives as 49.
+  final Function(int pageIndex)? onPageChanged;
   final VoidCallback? onPagePress;
   final void Function(LongPressStartDetails details, AyahModel ayah)?
       onAyahLongPress;
@@ -321,16 +324,8 @@ class QuranPagesScreen extends StatelessWidget {
                   // Explanation: Load surah when building screen
                   WidgetsBinding.instance.addPostFrameCallback((_) {
                     if (!context.mounted) return;
-                    // على الويب: لا تسرق التركيز من حقول الكتابة
-                    if (kIsWeb) {
-                      final pf = FocusManager.instance.primaryFocus;
-                      final isTextFieldFocused =
-                          pf?.context?.widget is EditableText;
-                      if (!isTextFieldFocused) {
-                        FocusScope.of(context)
-                            .requestFocus(quranCtrl.state.quranPageRLFocusNode);
-                      }
-                    }
+                    // على الويب: أعد التركيز لتقليب الصفحات بلوحة المفاتيح
+                    quranCtrl.requestPageFocusOnWeb(context);
                   });
                   Widget singlePage(int globalIndex) {
                     return InkWell(

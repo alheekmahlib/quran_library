@@ -129,48 +129,40 @@ extension AyahCtrlExtension on AudioCtrl {
           name: 'AudioTimer');
 
       // إنشاء مصادر الصوت / Create audio sources
-      final List<AudioSource> audioSources;
+      // نمط "نافذة صغيرة" يتوسع تدريجيًا حسب تقدّم التشغيل، على كل المنصات.
+      // على الويب كان بناء قائمة بكل آيات السورة دفعة واحدة (286 مصدرًا للبقرة) يجمّد الصفحة.
+      // A small window that grows as playback advances, on every platform. Building a
+      // playlist of the whole surah at once (286 sources for Al-Baqarah) froze the page on web.
+      final int totalAyahs = ayahsFilesNames.length;
+      const int windowSize = 4; // عدد الآيات المحمّلة في كل مرة
+
       // هذا الفهرس هو أول آية داخل قائمة التشغيل الفعلية (قد يكون 0 أو آية في منتصف السورة)
-      int playlistStartAyahIndex = 0;
-      if (kIsWeb) {
-        audioSources = List.generate(
-          ayahsFilesNames.length,
-          (i) => AudioSource.uri(
-            Uri.parse(selectedSurahAyahsUrls[i]),
-            tag: mediaItemsForCurrentSurah[i],
-          ),
-        );
-      } else {
-        // نمط "نافذة صغيرة" يتوسع تدريجيًا حسب تقدّم التشغيل
-        final int totalAyahs = ayahsFilesNames.length;
-        const int windowSize = 4; // عدد الآيات المحمّلة في كل مرة
+      final int playlistStartAyahIndex = initialIndex;
+      final int remainingAyahs = totalAyahs - initialIndex;
+      final int batchCount =
+          remainingAyahs < windowSize ? remainingAyahs : windowSize;
 
-        playlistStartAyahIndex = initialIndex;
-        final int remainingAyahs = totalAyahs - initialIndex;
-        final int batchCount =
-            remainingAyahs < windowSize ? remainingAyahs : windowSize;
+      final String? directoryPath = kIsWeb ? null : (await state.dir).path;
+      AudioSource sourceAt(int i) => kIsWeb
+          ? AudioSource.uri(
+              Uri.parse(selectedSurahAyahsUrls[i]),
+              tag: mediaItemsForCurrentSurah[i],
+            )
+          : AudioSource.file(
+              join(directoryPath!, ayahsFilesNames[i]),
+              tag: mediaItemsForCurrentSurah[i],
+            );
 
-        final directory = await state.dir;
-        audioSources = List<AudioSource>.generate(
-          batchCount,
-          (i) => AudioSource.file(
-            join(directory.path, ayahsFilesNames[initialIndex + i]),
-            tag: mediaItemsForCurrentSurah[initialIndex + i],
-          ),
-        );
+      final List<AudioSource> audioSources = List<AudioSource>.generate(
+        batchCount,
+        (i) => sourceAt(initialIndex + i),
+      );
 
-        log('Created initial window of $batchCount ayahs (from index $initialIndex) out of $totalAyahs for surah $currentSurahNumber.',
-            name: 'AudioController');
-      }
+      log('Created initial window of $batchCount ayahs (from index $initialIndex) out of $totalAyahs for surah $currentSurahNumber.',
+          name: 'AudioController');
 
       // تعيين مصدر الصوت مع الفهرس الصحيح باستخدام واجهة playlist الحديثة
-      final int playlistInitialIndex =
-          playlistStartAyahIndex > 0 ? 0 : initialIndex;
-
-      await state.audioPlayer.setAudioSources(
-        audioSources,
-        initialIndex: playlistInitialIndex,
-      );
+      await state.audioPlayer.setAudioSources(audioSources, initialIndex: 0);
 
       log('TIMER: after setAudioSources for surah $currentSurahNumber: ${sw.elapsedMilliseconds} ms',
           name: 'AudioTimer');
@@ -247,7 +239,7 @@ extension AyahCtrlExtension on AudioCtrl {
 
         // توسيع نافذة التشغيل تدريجيًا: إذا اقتربنا من نهاية القائمة الحالية
         // ولا تزال هناك آيات في السورة، أضف الآية التالية فقط
-        if (!kIsWeb) {
+        {
           final int lastPlaylistGlobalIndex =
               playlistStartAyahIndex + audioSources.length - 1;
           final int currentGlobalIndex = playlistStartAyahIndex + index;
@@ -260,12 +252,7 @@ extension AyahCtrlExtension on AudioCtrl {
             if (nextGlobalIndex >= 0 && nextGlobalIndex < totalAyahsCount) {
               Future(() async {
                 try {
-                  final dir = await state.dir;
-                  final source = AudioSource.file(
-                    join(
-                        dir.path, selectedSurahAyahsFileNames[nextGlobalIndex]),
-                    tag: mediaItemsForCurrentSurah[nextGlobalIndex],
-                  );
+                  final source = sourceAt(nextGlobalIndex);
                   await state.audioPlayer.addAudioSource(source);
                   audioSources.add(source);
                   log('Appended ayah at global index $nextGlobalIndex to playlist for surah $currentSurahNumber.',

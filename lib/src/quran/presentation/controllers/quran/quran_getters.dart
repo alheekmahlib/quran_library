@@ -92,8 +92,7 @@ extension QuranGetters on QuranCtrl {
           'Surah data is not loaded yet. Call QuranLibrary.init() first.');
     }
     if (surahNumber < 1 || surahNumber > surahsList.length) {
-      throw RangeError.range(
-          surahNumber, 1, surahsList.length, 'surahNumber');
+      throw RangeError.range(surahNumber, 1, surahsList.length, 'surahNumber');
     }
     return surahsList[surahNumber - 1];
   }
@@ -503,6 +502,42 @@ extension QuranGetters on QuranCtrl {
     }
   }
 
+  // -------- [Focus] ----------
+
+  /// على الويب: يعيد تركيز لوحة المفاتيح إلى عقدة تقليب الصفحات دون سرقته من حقول الكتابة.
+  /// On web: returns keyboard focus to the page-turning node without stealing it from text fields.
+  ///
+  /// كل شاشات المصحف تشترك في [QuranState.quranPageRLFocusNode]. عند الانتقال بين الشاشات
+  /// قد يبقى التركيز على عنصر أُزيل (وقراءة `widget` منه ترمي Null check)، وقد تكون العقدة
+  /// مرتبطة بشاشة أُزيلت أو بشاشة أخرى في مسار مختلف؛ في هذه الحالات لا نطلب التركيز.
+  /// All Quran screens share one node. After switching screens the focused element may be
+  /// unmounted (reading its `widget` throws), or the node may belong to a removed screen or
+  /// to a screen on another route; focus is not requested in those cases.
+  ///
+  /// ولا يُطلب التركيز إن كانت واجهة Flutter نفسها غير مركَّزة (نقل المستخدم التركيز إلى عنصر
+  /// آخر في الصفحة المضيفة، كما في iframe أو تضمين داخل موقع)، وإلا سحب المتصفح التركيز منه.
+  /// Nor is it requested while the Flutter view itself is unfocused (the user moved focus to
+  /// another element of the host page, e.g. an iframe or an embedded view), or the browser
+  /// would pull focus away from that element.
+  void requestPageFocusOnWeb(BuildContext context) {
+    if (!kIsWeb || !context.mounted) return;
+    final manager = FocusManager.instance;
+    final primary = manager.primaryFocus;
+    // عند فقد الواجهة للتركيز يركنه Flutter على rootScope
+    // Flutter parks focus on rootScope when the view loses focus
+    if (primary == manager.rootScope) return;
+    final node = state.quranPageRLFocusNode;
+    if (primary == node) return;
+    final focused = primary?.context;
+    if (focused != null && focused.mounted && focused.widget is EditableText) {
+      return;
+    }
+    final nodeContext = node.context;
+    if (nodeContext == null || !nodeContext.mounted) return;
+    if (ModalRoute.of(nodeContext) != ModalRoute.of(context)) return;
+    FocusScope.of(context).requestFocus(node);
+  }
+
   // -------- [Display Mode] ----------
 
   /// الوضع الحالي للعرض
@@ -543,6 +578,18 @@ extension QuranGetters on QuranCtrl {
     state.displayMode.value = mode;
     GetStorage().write(_StorageConstants().displayMode, mode.storageIndex);
     update(['display_mode', 'quran_display_content']);
+  }
+
+  /// يطبّق وضع العرض الذي طلبه التطبيق عند فتح الشاشة، متقدّمًا على المحفوظ ودون حفظه.
+  /// يُطبَّق مرة لكل قيمة، فاختيار المستخدم من شريط الأوضاع بعدها يبقى حتى تتغير القيمة.
+  ///
+  /// Applies the display mode the app requested when the screen opens, taking precedence
+  /// over the saved one without saving it. Applied once per value, so a mode the user picks
+  /// from the mode bar afterwards stays until the requested value changes.
+  void applyInitialDisplayMode(QuranDisplayMode mode) {
+    if (state.appliedInitialDisplayMode == mode) return;
+    state.appliedInitialDisplayMode = mode;
+    state.displayMode.value = mode;
   }
 
   /// تحميل آخر وضع عرض محفوظ من التخزين المحلي

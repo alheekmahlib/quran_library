@@ -1,0 +1,103 @@
+# يُخبر موقع التوثيق (alheekmahlib/quran_library_web) بأي تغيير يعنيه:
+#   library-release ← وسم إصدار جديد (v5.2.0) أو GitHub Release: يحدّث الموقع والعرض الحي إلى الإصدار المنشور على pub.dev
+#   library-readme  ← تعديل README.md على main: يحدّث نسخة "next" من التوثيق قبل النشر
+#
+# Tells the docs site about changes it cares about:
+#   library-release ← a version tag (v5.2.0) or a GitHub Release: rebuilds the site and live embed for the version on pub.dev
+#   library-readme  ← README.md changed on main: refreshes the "next" docs preview before release
+#
+# يتطلب سرًّا باسم SITE_DISPATCH_TOKEN: رمز fine-grained على المستودع quran_library_web بصلاحية Contents: Read and write.
+# Requires secret SITE_DISPATCH_TOKEN: a fine-grained token for quran_library_web with Contents: Read and write.
+name: Notify docs site
+
+on:
+  push:
+    branches: [main]
+    paths: [README.md]
+    tags: ['v*']
+  release:
+    types: [published]
+  workflow_dispatch:
+    inputs:
+      event:
+        description: نوع الحدث / Event type
+        type: choice
+        options: [library-release, library-readme]
+        default: library-readme
+      version:
+        description: الإصدار (لـ library-release فقط) / Version (library-release only), e.g. 5.2.0
+        required: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: notify-site-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  notify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: Decide event and version
+        id: what
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          REF_TYPE: ${{ github.ref_type }}
+          REF_NAME: ${{ github.ref_name }}
+          RELEASE_TAG: ${{ github.event.release.tag_name }}
+          INPUT_EVENT: ${{ inputs.event }}
+          INPUT_VERSION: ${{ inputs.version }}
+        run: |
+          set -euo pipefail
+          if [[ "$EVENT_NAME" == workflow_dispatch ]]; then
+            event="$INPUT_EVENT"; version="${INPUT_VERSION#v}"
+          elif [[ "$EVENT_NAME" == release ]]; then
+            event=library-release; version="${RELEASE_TAG#v}"
+          elif [[ "$REF_TYPE" == tag ]]; then
+            event=library-release; version="${REF_NAME#v}"
+          else
+            event=library-readme; version=""
+          fi
+          if [[ "$event" == library-release && ! "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+([-+].*)?$ ]]; then
+            echo "::error::إصدار غير صالح / invalid version: '$version'"; exit 1
+          fi
+          echo "event=$event" >> "$GITHUB_OUTPUT"
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+
+      # الوسم يُدفع غالبًا قبل اكتمال النشر على pub.dev أو بعده بقليل؛ الموقع يبني من pub.dev فننتظره.
+      # The tag is often pushed around the pub.dev publish; the site builds from pub.dev, so wait for it.
+      - name: Wait for the version on pub.dev
+        if: steps.what.outputs.event == 'library-release'
+        env:
+          VERSION: ${{ steps.what.outputs.version }}
+        run: |
+          set -euo pipefail
+          for i in $(seq 1 60); do
+            if curl -fsS "https://pub.dev/api/packages/quran_library/versions/$VERSION" > /dev/null 2>&1; then
+              echo "✓ quran_library $VERSION موجود على pub.dev"; exit 0
+            fi
+            echo "… ($i/60) لم يظهر $VERSION على pub.dev بعد"; sleep 30
+          done
+          echo "::error::لم يظهر $VERSION على pub.dev خلال 30 دقيقة. الفحص الليلي في الموقع سيلتقطه، أو شغّل هذا السير يدويًا."
+          exit 1
+
+      - name: Send repository_dispatch
+        env:
+          GH_TOKEN: ${{ secrets.SITE_DISPATCH_TOKEN }}
+          EVENT: ${{ steps.what.outputs.event }}
+          VERSION: ${{ steps.what.outputs.version }}
+        run: |
+          set -euo pipefail
+          if [[ -z "$GH_TOKEN" ]]; then
+            echo "::error::السر SITE_DISPATCH_TOKEN غير مضبوط / secret SITE_DISPATCH_TOKEN is not set"; exit 1
+          fi
+          jq -n --arg e "$EVENT" --arg v "$VERSION" \
+            '{event_type: $e, client_payload: (if $v == "" then {} else {version: $v} end)}' \
+            | gh api -X POST repos/alheekmahlib/quran_library_web/dispatches --input -
+          {
+            echo "### أُرسل \`$EVENT\` إلى quran_library_web"
+            [[ -n "$VERSION" ]] && echo "- الإصدار: $VERSION" || true
+            echo "- تابع النشر: https://github.com/alheekmahlib/quran_library_web/actions/workflows/deploy.yml"
+          } >> "$GITHUB_STEP_SUMMARY"

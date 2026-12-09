@@ -34,15 +34,15 @@
 <p align="center"><strong>Full documentation is also available in:</strong></p>
 
 <p align="center">
-  <a href="https://alheekmahlib.github.io/quran_library_web/#/ar"><img alt="Arabic" src="https://img.shields.io/badge/العربية-2cacbf" height="28" /></a>
-  <a href="https://alheekmahlib.github.io/quran_library_web/#/en"><img alt="English" src="https://img.shields.io/badge/English-2cacbf" height="28" /></a>
-  <a href="https://alheekmahlib.github.io/quran_library_web/#/bn"><img alt="Bangla" src="https://img.shields.io/badge/বাংলা-2cacbf" height="28" /></a>
-  <a href="https://alheekmahlib.github.io/quran_library_web/#/id"><img alt="Bahasa Indonesia" src="https://img.shields.io/badge/Bahasa_Indonesia-2cacbf" height="28" /></a>
-  <a href="https://alheekmahlib.github.io/quran_library_web/#/ur"><img alt="Urdu" src="https://img.shields.io/badge/اردو-2cacbf" height="28" /></a>
-  <a href="https://alheekmahlib.github.io/quran_library_web/#/tr"><img alt="Türkçe" src="https://img.shields.io/badge/Türkçe-2cacbf" height="28" /></a>
-  <a href="https://alheekmahlib.github.io/quran_library_web/#/ku"><img alt="Kurdish" src="https://img.shields.io/badge/Kurdî-2cacbf" height="28" /></a>
-  <a href="https://alheekmahlib.github.io/quran_library_web/#/ms"><img alt="Bahasa Malaysia" src="https://img.shields.io/badge/Bahasa_Malaysia-2cacbf" height="28" /></a>
-  <a href="https://alheekmahlib.github.io/quran_library_web/#/es"><img alt="Español" src="https://img.shields.io/badge/Español-2cacbf" height="28" /></a>
+  <a href="https://quran-library.vexaltech.dev/ar/docs/"><img alt="Arabic" src="https://img.shields.io/badge/العربية-2cacbf" height="28" /></a>
+  <a href="https://quran-library.vexaltech.dev/en/docs/"><img alt="English" src="https://img.shields.io/badge/English-2cacbf" height="28" /></a>
+  <a href="https://quran-library.vexaltech.dev/bn/docs/"><img alt="Bangla" src="https://img.shields.io/badge/বাংলা-2cacbf" height="28" /></a>
+  <a href="https://quran-library.vexaltech.dev/id/docs/"><img alt="Bahasa Indonesia" src="https://img.shields.io/badge/Bahasa_Indonesia-2cacbf" height="28" /></a>
+  <a href="https://quran-library.vexaltech.dev/ur/docs/"><img alt="Urdu" src="https://img.shields.io/badge/اردو-2cacbf" height="28" /></a>
+  <a href="https://quran-library.vexaltech.dev/tr/docs/"><img alt="Türkçe" src="https://img.shields.io/badge/Türkçe-2cacbf" height="28" /></a>
+  <a href="https://quran-library.vexaltech.dev/ku/docs/"><img alt="Kurdish" src="https://img.shields.io/badge/Kurdî-2cacbf" height="28" /></a>
+  <a href="https://quran-library.vexaltech.dev/ms/docs/"><img alt="Bahasa Malaysia" src="https://img.shields.io/badge/Bahasa_Malaysia-2cacbf" height="28" /></a>
+  <a href="https://quran-library.vexaltech.dev/es/docs/"><img alt="Español" src="https://img.shields.io/badge/Español-2cacbf" height="28" /></a>
 </p>
 
 A complete Flutter package for displaying the Holy Qur'an, identical to the Madinah Mushaf (Hafs ʿan ʿĀṣim), with tafsir, translations, audio recitation, word-by-word analysis, and AI-powered recitation checking (tasmeeʿ).
@@ -119,7 +119,7 @@ Add the dependency to your `pubspec.yaml`:
 
 ```yaml
 dependencies:
-  quran_library: ^5.1.1
+  quran_library: ^5.2.0
 ```
 
 Then import it:
@@ -255,6 +255,7 @@ class MyQuranPage extends StatelessWidget {
 | `appLanguageCode` | device locale | Language used for digits and labels (`'ar'`, `'en'`, …). |
 | `withPageView` | `true` | Show the swipeable `PageView`. If `false`, shows only the page at `pageIndex`. |
 | `pageIndex` | `0` | Page shown when `withPageView` is `false`. |
+| `initialDisplayMode` | `null` | Display mode when the screen opens. Takes precedence over the saved mode and is not saved (see [Display Modes](#display-modes)). |
 | `useDefaultAppBar` | `true` | Show the built-in top bar. |
 | `appBar` | `null` | Custom app bar that replaces the default one. |
 | `isShowTabBar` | `true` | Show the index, search, and bookmarks tabs. |
@@ -276,7 +277,7 @@ class MyQuranPage extends StatelessWidget {
 
 | Callback | Signature | Fired when |
 | --- | --- | --- |
-| `onPageChanged` | `Function(int pageNumber)` | The visible page changes. |
+| `onPageChanged` | `Function(int pageIndex)` | The visible page changes. Passes the **zero-based** index: page 1 arrives as `0`, so the page number is `pageIndex + 1`. |
 | `onPagePress` | `VoidCallback` | The user taps the page. |
 | `onAyahLongPress` | `void Function(LongPressStartDetails, AyahModel)` | The user long-presses an ayah. Replaces the default ayah menu. |
 | `onSurahBannerPress` | `void Function(SurahNamesModel)` | The user taps a surah banner. |
@@ -300,7 +301,7 @@ QuranLibraryScreen(
   ayahSelectedBackgroundColor:
       Theme.of(context).colorScheme.primary.withValues(alpha: .2),
   ayahIconColor: Theme.of(context).colorScheme.primary,
-  onPageChanged: (page) => debugPrint('Page: $page'),
+  onPageChanged: (index) => debugPrint('Page: ${index + 1}'), // zero-based index
 
   basmalaStyle: BasmalaStyle(
     verticalPadding: 0.0,
@@ -441,7 +442,7 @@ SurahDisplayScreen(
   parentContext: context, // required
   surahNumber: 1,         // required: 1–114
   isDark: false,
-  onPageChanged: (pageIndex) => debugPrint('Surah page: $pageIndex'),
+  onPageChanged: (pageIndex) => debugPrint('Surah page: $pageIndex'), // zero-based, within the surah
   basmalaStyle: BasmalaStyle(
     basmalaColor: Colors.black,
     basmalaFontSize: 24,
@@ -556,7 +557,16 @@ Navigator.of(context).push(MaterialPageRoute(
 | `quranWithTafsirSide` | Qur'an page next to a tafsir panel. | Landscape |
 | `ayahWithTafsirInline` | Each ayah followed by its tafsir. | Any |
 
-Switch modes from code:
+Open the screen in a specific mode with `initialDisplayMode`. It takes precedence over the saved mode and is not saved itself, so users can still switch from the bar:
+
+```dart
+QuranLibraryScreen(
+  parentContext: context,
+  initialDisplayMode: QuranDisplayMode.singleScrollable,
+)
+```
+
+Switch modes from code (this one is saved):
 
 ```dart
 QuranCtrl.instance.setDisplayMode(QuranDisplayMode.ayahWithTafsirInline);
@@ -843,7 +853,12 @@ quran.isDownloadingTajweedAyah;
 quran.tajweedAyahDownloadProgress; // 0.0 – 1.0
 ```
 
-The Tajweed colors on the Mushaf page come from the bundled fonts. Users can toggle them from the top bar, and `tajweedMenuStyle` styles the Tajweed rules menu.
+The Tajweed colors on the Mushaf page come from the bundled fonts. Users can toggle them from the top bar, and `tajweedMenuStyle` styles the Tajweed rules menu. Toggle them from code too; the choice is saved like the top-bar button:
+
+```dart
+QuranLibrary().setTajweedEnabled(true);
+QuranLibrary().isTajweedEnabled; // true
+```
 
 ---
 

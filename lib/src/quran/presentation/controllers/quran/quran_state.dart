@@ -40,6 +40,10 @@ class QuranState {
   /// Current display mode
   Rx<QuranDisplayMode> displayMode = QuranDisplayMode.defaultMode.obs;
 
+  /// آخر قيمة لـ [QuranLibraryScreen.initialDisplayMode] طُبّقت، حتى لا تُعاد عند كل إعادة بناء
+  /// The last applied [QuranLibraryScreen.initialDisplayMode], so it is not re-applied on every rebuild
+  QuranDisplayMode? appliedInitialDisplayMode;
+
   // ملاحظة: تم إزالة GlobalKey<ScaffoldState> لتجنب التعارض مع التطبيقات الأخرى
   // Note: GlobalKey<ScaffoldState> has been removed to avoid conflicts with other applications
 

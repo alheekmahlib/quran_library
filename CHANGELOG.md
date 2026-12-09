@@ -1,3 +1,17 @@
+## 5.2.0
+
+* **ADD:**
+  * `QuranLibrary().setTajweedEnabled(bool)` and `QuranLibrary().isTajweedEnabled` toggle the Mushaf tajweed colors from code. The choice is saved like the top-bar button.
+  * `QuranLibraryScreen(initialDisplayMode:)` opens the screen in a given display mode. It takes precedence over the mode saved from the last session and is not saved itself, so users can still switch from the mode bar.
+
+* **FIX:**
+  * Web: a `Null check operator used on a null value` error after switching or rebuilding Quran screens. The screens read the focused widget after every frame even when it had been unmounted, and could request focus on the shared page node while it belonged to a removed screen. Focus handling now lives in one place (`QuranCtrl.requestPageFocusOnWeb`) and checks both.
+  * Web: Quran screens no longer take keyboard focus away from the host page. When the app runs in an iframe or is embedded in a site and the user is typing in a field outside it, a screen rebuild used to pull focus back into Flutter.
+  * Web: playing a surah from an ayah (`playAyah(playSingleAyah: false)`) froze the page, because it built a playlist of every ayah at once (286 sources for Al-Baqarah). Web now uses the same small, growing playlist window as mobile.
+
+* **DOCS:**
+  * `onPageChanged` passes a zero-based page index (page 1 arrives as `0`); the README, parameter names and doc comments now say so for `QuranLibraryScreen`, `QuranPagesScreen` and `SurahDisplayScreen`.
+  * Documentation links now point to https://quran-library.vexaltech.dev.
 
 ## 5.1.1
 

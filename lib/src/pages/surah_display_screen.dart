@@ -109,9 +109,9 @@ class SurahDisplayScreen extends StatelessWidget {
   final void Function(LongPressStartDetails details, AyahModel ayah)?
       onAyahLongPress;
 
-  /// دالة عند تغيير الصفحة
-  /// Function when page changes
-  final Function(int pageNumber)? onPageChanged;
+  /// دالة عند تغيير الصفحة، بفهرس الصفحة داخل السورة الذي يبدأ من صفر
+  /// Function when page changes, with the zero-based page index within the surah
+  final Function(int pageIndex)? onPageChanged;
 
   /// دالة عند الضغط على الصفحة
   /// Function when pressing on page
@@ -314,16 +314,8 @@ class SurahDisplayScreen extends StatelessWidget {
                 if (!context.mounted) return;
 
                 // على الويب: لا تسرق التركيز من حقول الكتابة
-                // On web: don't steal focus from text fields
-                if (kIsWeb) {
-                  final pf = FocusManager.instance.primaryFocus;
-                  final isTextFieldFocused =
-                      pf?.context?.widget is EditableText;
-                  if (!isTextFieldFocused) {
-                    FocusScope.of(context)
-                        .requestFocus(quranCtrl.state.quranPageRLFocusNode);
-                  }
-                }
+                // على الويب: أعد التركيز لتقليب الصفحات بلوحة المفاتيح
+                quranCtrl.requestPageFocusOnWeb(context);
 
                 final ctrl = state.controller!;
                 // تحميل السورة عند التهيئة أو إعادة التحميل إذا تغيّر الرقم أو كانت الصفحات فارغة
@@ -555,7 +547,7 @@ class SurahDisplayScreen extends StatelessWidget {
                 showAyahBookmarkedIcon: showAyahBookmarkedIcon,
                 onAyahLongPress: onAyahLongPress,
                 bookmarksColor: bookmarksColor,
-                                  customBookmarksColor: customBookmarksColor,
+                customBookmarksColor: customBookmarksColor,
                 surahNameStyle: surahNameStyle,
                 bannerStyle: bannerStyle,
                 basmalaStyle: basmalaStyle,

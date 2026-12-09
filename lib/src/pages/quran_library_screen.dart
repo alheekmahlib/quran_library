@@ -38,6 +38,7 @@ class QuranLibraryScreen extends StatelessWidget {
     this.onPagePress,
     this.onSurahBannerPress,
     this.pageIndex = 0,
+    this.initialDisplayMode,
     this.showAyahBookmarkedIcon = true,
     this.surahInfoStyle,
     this.surahNameStyle,
@@ -133,6 +134,14 @@ class QuranLibraryScreen extends StatelessWidget {
   /// [pageIndex] pass the page number if you do not want to display the Quran with PageView
   final int pageIndex;
 
+  /// وضع العرض عند فتح الشاشة. يتقدّم على الوضع المحفوظ من آخر جلسة ولا يُحفظ،
+  /// ويبقى للمستخدم أن يغيّره من شريط الأوضاع. اتركه null لاستعمال المحفوظ.
+  ///
+  /// [initialDisplayMode] The display mode when the screen opens. It takes precedence over
+  /// the mode saved from the last session and is not saved itself; users can still change it
+  /// from the mode bar. Leave it null to use the saved mode.
+  final QuranDisplayMode? initialDisplayMode;
+
   /// قم بتمكين هذا المتغير إذا كنت تريد عرض القرآن في النمط المظلم [isDark]
   ///
   /// [isDark] Enable this variable if you want to display the Quran with dark mode
@@ -145,10 +154,12 @@ class QuranLibraryScreen extends StatelessWidget {
   /// the default language code is 'ar'
   final String? appLanguageCode;
 
-  /// إذا تم توفيره فسيتم استدعاؤه عند تغيير صفحة القرآن [onPageChanged]
+  /// إذا تم توفيره فسيتم استدعاؤه عند تغيير صفحة القرآن [onPageChanged].
+  /// يمرّر فهرس الصفحة الذي يبدأ من صفر: الصفحة 1 تصل 0، والصفحة 50 تصل 49.
   ///
-  /// [onPageChanged] if provided it will be called when a quran page changed
-  final Function(int pageNumber)? onPageChanged;
+  /// [onPageChanged] if provided it will be called when a quran page changed.
+  /// It passes the zero-based page index: page 1 arrives as 0, page 50 as 49.
+  final Function(int pageIndex)? onPageChanged;
 
   /// عند الضغط على الصفحة يمكنك إضافة بعض المميزات مثل حذف التظليل عن الآية وغيرها [onPagePress]
   ///
@@ -368,6 +379,10 @@ class QuranLibraryScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final requestedMode = initialDisplayMode;
+    if (requestedMode != null) {
+      QuranCtrl.instance.applyInitialDisplayMode(requestedMode);
+    }
     // تحديث رابط أيقونة التطبيق إذا تم تمريره / Update app icon URL if provided
     // Update app icon URL if provided
     if (appIconPathForPlayAudioInBackground != null &&
@@ -440,16 +455,8 @@ class QuranLibraryScreen extends StatelessWidget {
                 // تهيئة خاملة لخطوط الصفحات المجاورة حول الصفحة الحالية بعد أول إطار
                 WidgetsBinding.instance.addPostFrameCallback((_) {
                   if (!context.mounted) return;
-                  // على الويب: لا تسرق التركيز من حقول الكتابة
-                  if (kIsWeb) {
-                    final pf = FocusManager.instance.primaryFocus;
-                    final isTextFieldFocused =
-                        pf?.context?.widget is EditableText;
-                    if (!isTextFieldFocused) {
-                      FocusScope.of(context)
-                          .requestFocus(quranCtrl.state.quranPageRLFocusNode);
-                    }
-                  }
+                  // على الويب: أعد التركيز لتقليب الصفحات بلوحة المفاتيح
+                  quranCtrl.requestPageFocusOnWeb(context);
 
                   // عند تعطيل PageView، لن يتم استدعاء onPageChanged، وبالتالي لن يتم
                   // تحضير الخطوط/بيانات QPC v4 تلقائياً. نُطلق التحضير هنا مرة واحدة

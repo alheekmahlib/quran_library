@@ -1,4 +1,5 @@
 import 'package:arabic_justified_text/arabic_justified_text.dart';
+// ignore: deprecated_member_use
 import 'package:flutter/material.dart';
 
 import 'expandable_text.dart';

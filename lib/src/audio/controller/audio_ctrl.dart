@@ -588,8 +588,7 @@ class AudioCtrl extends GetxController {
       final byteData = await rootBundle.load(assetPath);
       if (requestId != state.artRequestId) return;
       final tempDir = await getTemporaryDirectory();
-      final file =
-          File('${tempDir.path}/${artCacheFileNameFor(assetPath)}');
+      final file = File('${tempDir.path}/${artCacheFileNameFor(assetPath)}');
       final bytes = byteData.buffer.asUint8List();
       // لا نعيد الكتابة إن كان الملف نفسه موجودًا / Skip rewriting an identical file.
       if (!await file.exists() ||

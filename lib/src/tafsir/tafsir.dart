@@ -5,6 +5,7 @@ import 'dart:typed_data' show Uint8List;
 import 'package:arabic_justified_text/arabic_justified_text.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart' show kDebugMode, kIsWeb;
+// ignore: deprecated_member_use
 import 'package:flutter/material.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:flutter_scale_kit/flutter_scale_kit.dart';

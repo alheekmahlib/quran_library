@@ -1,6 +1,7 @@
 /// bottomSheet إعدادات التسميع — اختيار المحرك وعنوان الخادم والنموذج.
 library;
 
+// ignore: deprecated_member_use
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 

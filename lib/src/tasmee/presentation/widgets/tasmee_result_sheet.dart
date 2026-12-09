@@ -1,6 +1,7 @@
 /// bottomSheet نتائج التسميع — ملخص الأخطاء وبطاقات التصحيح.
 library;
 
+// ignore: deprecated_member_use
 import 'package:flutter/material.dart';
 
 import '../../../../quran.dart' as q;

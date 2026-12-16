@@ -23,12 +23,19 @@ class PlayAyahWidget extends StatelessWidget {
               processingState == ProcessingState.buffering ||
               (audioCtrl.state.isDownloading.value &&
                   audioCtrl.state.progress.value == 0)) {
-            return const SizedBox(
-                width: 20,
-                height: 20,
-                child: CircularProgressIndicator(
-                  strokeWidth: 2,
-                ));
+            // المؤشر قابل للنقر حتى لا تبقى الواجهة عالقة على "جارِ التحميل"
+            // بلا وسيلة للإيقاف عند شبكة متعثرة.
+            return GestureDetector(
+              onTap: () async {
+                await audioCtrl.pausePlayer();
+              },
+              child: const SizedBox(
+                  width: 20,
+                  height: 20,
+                  child: CircularProgressIndicator(
+                    strokeWidth: 2,
+                  )),
+            );
           } else if (playerState != null && !playerState.playing) {
             return GestureDetector(
               child: CustomWidgets.customSvgWithColor(

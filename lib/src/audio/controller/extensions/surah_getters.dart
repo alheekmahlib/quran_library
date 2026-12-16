@@ -119,24 +119,40 @@ extension SurahGetters on AudioCtrl {
   String get ayahReaderValue => ReadersConstants
       .activeAyahReaders[state.ayahReaderIndex.value].readerNamePath;
 
+  /// أسماء ملفات آيات السورة الحالية للقارئ الحالي.
+  ///
+  /// File names of the current surah's ayahs for the active reader. The surah,
+  /// the reader and the URL style are resolved once instead of once per ayah:
+  /// the previous version resolved the surah (a lookup over all 6236 ayahs) and
+  /// the reader for every single ayah, which made building the playlist take
+  /// seconds for a long surah such as Al-Baqarah.
   List<String> get selectedSurahAyahsFileNames {
-    return List.generate(
-      currentAyahsSurah.ayahs.length,
-      (i) {
-        final fileName = ReadersConstants
-                    .activeAyahReaders[state.ayahReaderIndex.value].url ==
-                ReadersConstants.ayahs1stSource
-            ? '${currentAyahsSurah.ayahs[i].ayahUQNumber}.mp3'
-            : '${currentAyahsSurah.surahNumber.toString().padLeft(3, "0")}${currentAyahsSurah.ayahs[i].ayahNumber.toString().padLeft(3, "0")}.mp3';
+    final SurahModel surah = currentAyahsSurah;
+    final bool isFirstSource =
+        ReadersConstants.activeAyahReaders[state.ayahReaderIndex.value].url ==
+            ReadersConstants.ayahs1stSource;
+    final String readerPath = ayahReaderValue;
+    final String surahPrefix = surah.surahNumber.toString().padLeft(3, '0');
 
-        return join(ayahReaderValue, fileName);
-      },
-    );
+    return List<String>.generate(surah.ayahs.length, (i) {
+      final AyahModel ayah = surah.ayahs[i];
+      final String fileName = isFirstSource
+          ? '${ayah.ayahUQNumber}.mp3'
+          : '$surahPrefix${ayah.ayahNumber.toString().padLeft(3, '0')}.mp3';
+      return join(readerPath, fileName);
+    });
   }
 
+  /// روابط آيات السورة الحالية. تبني الأسماء مرة واحدة فقط؛ النسخة السابقة
+  /// كانت تعيد بناء القائمة كاملة لكل آية (O(n²)) فتستغرق ثوانٍ لسورة طويلة.
+  ///
+  /// URLs of the current surah's ayahs. The names are built once; the previous
+  /// version rebuilt the whole list for every ayah (O(n²)).
   List<String> get selectedSurahAyahsUrls {
-    return List.generate(selectedSurahAyahsFileNames.length,
-        (i) => '$ayahDownloadSource${selectedSurahAyahsFileNames[i]}');
+    final String source = ayahDownloadSource;
+    final List<String> fileNames = selectedSurahAyahsFileNames;
+    return List<String>.generate(
+        fileNames.length, (i) => '$source${fileNames[i]}');
   }
 
   String get ayahDownloadSource =>
@@ -154,33 +170,38 @@ extension SurahGetters on AudioCtrl {
     return join(ayahReaderValue, fileName);
   }
 
-  List<AudioSource> get currentSurahAudioSources => List.generate(
-        selectedSurahAyahsFileNames.length,
-        (i) {
-          if (kIsWeb) {
-            // على الويب: استخدم روابط الشبكة دائمًا
-            return AudioSource.uri(
-              Uri.parse(selectedSurahAyahsUrls[i]),
-              tag: mediaItemsForCurrentSurah[i],
-            );
-          }
+  /// كل آيات السورة كمصادر صوت: ملف محلي عند توفره وإلا رابط الشبكة.
+  ///
+  /// Every ayah of the current surah as an audio source: the local file when it
+  /// is downloaded, the network URL otherwise. The file names, URLs and media
+  /// items are built once instead of once per ayah.
+  List<AudioSource> get currentSurahAudioSources {
+    final SurahModel surah = currentAyahsSurah;
+    final List<String> fileNames = selectedSurahAyahsFileNames;
+    final List<String> urls = selectedSurahAyahsUrls;
+    final List<MediaItem> mediaItems = mediaItemsForCurrentSurah;
+    final String? directoryPath = kIsWeb ? null : state._dir!.path;
 
-          /// check if file is downloaded or add it as uri
-          final ayahUq = currentAyahsSurah.ayahs[i].ayahUQNumber;
-          final isDownloaded = state.ayahsDownloadStatus[ayahUq] == true;
-          if (!isDownloaded) {
-            // عند عدم التحميل استخدم رابط الشبكة الصحيح بدل المسار المحلي غير الموجود
-            return AudioSource.uri(
-              Uri.parse(selectedSurahAyahsUrls[i]),
-              tag: mediaItemsForCurrentSurah[i],
-            );
-          }
-          return AudioSource.file(
-            join(state._dir!.path, selectedSurahAyahsFileNames[i]),
-            tag: mediaItemsForCurrentSurah[i],
-          );
-        },
+    return List<AudioSource>.generate(fileNames.length, (i) {
+      final MediaItem tag = mediaItems[i];
+      if (kIsWeb) {
+        // على الويب: استخدم روابط الشبكة دائمًا
+        return AudioSource.uri(Uri.parse(urls[i]), tag: tag);
+      }
+
+      /// check if file is downloaded or add it as uri
+      final int ayahUq = surah.ayahs[i].ayahUQNumber;
+      final bool isDownloaded = state.ayahsDownloadStatus[ayahUq] == true;
+      if (!isDownloaded) {
+        // عند عدم التحميل استخدم رابط الشبكة الصحيح بدل المسار المحلي غير الموجود
+        return AudioSource.uri(Uri.parse(urls[i]), tag: tag);
+      }
+      return AudioSource.file(
+        join(directoryPath!, fileNames[i]),
+        tag: tag,
       );
+    });
+  }
 
   MediaItem get mediaItemForCurrentAyah => MediaItem(
         id: '${state.currentAyahUniqueNumber.value}',

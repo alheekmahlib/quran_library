@@ -1038,6 +1038,8 @@ class QuranLibrary {
     required int currentAyahUniqueNumber,
     required bool playSingleAyah,
     AyahAudioStyle? ayahAudioStyle,
+    /// Kept for backwards compatibility. The download manager is no longer
+    /// shown automatically before playback; see [showAyahDownloadManager].
     AyahDownloadManagerStyle? ayahDownloadManagerStyle,
     bool? isDarkMode,
   }) async =>
@@ -1048,6 +1050,26 @@ class QuranLibrary {
         ayahAudioStyle: ayahAudioStyle,
         ayahDownloadManagerStyle: ayahDownloadManagerStyle,
         isDarkMode: isDarkMode,
+      );
+
+  /// يعرض مدير تنزيل آيات السور (اختياري، التشغيل لم يعد يفتحه تلقائيًا).
+  ///
+  /// Opens the ayah download manager sheet so the user can download/delete
+  /// surah ayah audio. Playback itself streams missing ayahs, so this is
+  /// purely a storage/offline-management entry point.
+  Future<void> showAyahDownloadManager(
+    BuildContext? context, {
+    int? initialSurahToDownload,
+    AyahAudioStyle? ayahAudioStyle,
+    AyahDownloadManagerStyle? ayahDownloadManagerStyle,
+    bool? isDarkMode,
+  }) async =>
+      await AudioCtrl.instance.showAyahDownloadManager(
+        context,
+        initialSurahToDownload: initialSurahToDownload,
+        ayahStyle: ayahAudioStyle,
+        style: ayahDownloadManagerStyle,
+        isDark: isDarkMode,
       );
 
   /// ينتقل إلى الآية التالية وبدء تشغيلها صوتياً.

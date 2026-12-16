@@ -39,17 +39,22 @@ class SurahOnlinePlayButton extends StatelessWidget {
           builder: (context, snapshot) {
             final playerState = snapshot.data;
             final processingState = playerState?.processingState;
-            if (processingState == ProcessingState.buffering) {
-              return const SizedBox(
-                  width: 20,
-                  height: 20,
-                  child: CircularProgressIndicator(
-                    constraints: BoxConstraints(
-                      maxHeight: 20,
-                      maxWidth: 20,
-                    ),
-                    strokeWidth: 2,
-                  ));
+            if (processingState == ProcessingState.buffering ||
+                processingState == ProcessingState.loading) {
+              // يمكن إيقاف الانتظار بالنقر بدل البقاء على مؤشر دائم.
+              return IconButton(
+                onPressed: () => surahAudioCtrl.pausePlayer(),
+                icon: const SizedBox(
+                    width: 20,
+                    height: 20,
+                    child: CircularProgressIndicator(
+                      constraints: BoxConstraints(
+                        maxHeight: 20,
+                        maxWidth: 20,
+                      ),
+                      strokeWidth: 2,
+                    )),
+              );
             } else if (playerState != null && !playerState.playing) {
               return IconButton(
                 icon: CustomWidgets.customSvgWithColor(

@@ -26,10 +26,12 @@ class AudioCtrl extends GetxController {
       state._dir ??= await getApplicationDocumentsDirectory();
     }
     // loadLastSurahAndPosition();
-    await Future.wait([
-      _addDownloadedSurahToPlaylist(),
-      _updateDownloadedAyahsMap(),
-    ]);
+    // فحص آلاف ملفات الآيات عملية ثقيلة لا يجب أن تؤخر تجهيز المشغّل:
+    // تُنفّذ في الخلفية لأن نتيجتها للعرض في واجهة التحميل فقط.
+    // Scanning thousands of ayah files must not delay player setup; it only
+    // feeds the download-manager UI, so it runs in the background.
+    unawaited(_updateDownloadedAyahsMap());
+    await _addDownloadedSurahToPlaylist();
     getAyahUQNumber(QuranCtrl.instance.state.currentPageNumber.value - 1);
 
     debounce(
@@ -174,6 +176,11 @@ class AudioCtrl extends GetxController {
 
   /// -------- [DownloadingMethods] ----------
 
+  /// يشغّل السورة الحالية من الملف المحلي إن كان صالحًا، وإلا ينزّلها أولًا.
+  ///
+  /// Plays the current surah, downloading it first when needed. A file left by
+  /// an interrupted download is discarded instead of being played, and a failed
+  /// download no longer leaves the player stuck in the "playing" state.
   Future<void> downloadSurah({int? surahNum}) async {
     final isConnected = InternetConnectionController.instance.isConnected;
     // إيقاف أي صوت نشط أولاً / Stop any active audio first
@@ -185,56 +192,104 @@ class AudioCtrl extends GetxController {
     if (surahNum != null) {
       state.selectedSurahIndex.value = (surahNum - 1);
     }
+    // وضع السور: يفعّل الانتقال التلقائي وحفظ الموضع في واجهة المشغّل.
+    state.isPlayingSurahsMode = true;
+    enableSurahAutoNextListener();
+
     // على الويب: لا تنزيلات محلية، شغّل مباشرةً من الرابط
     if (kIsWeb) {
-      state.isPlaying.value = true;
-      await state.audioPlayer.setAudioSource(
-        AudioSource.uri(Uri.parse(urlSurahFilePath), tag: mediaItem),
-      );
-      state.audioPlayer.play();
+      try {
+        await state.audioPlayer.setAudioSource(
+          AudioSource.uri(Uri.parse(urlSurahFilePath), tag: mediaItem),
+        );
+        state.isPlaying.value = true;
+        await state.audioPlayer.play();
+      } catch (e) {
+        state.isPlaying.value = false;
+        log('Failed to stream surah: $e', name: 'AudioCtrl');
+      }
       return;
     }
-    String filePath = localSurahFilePath;
-    File file = File(filePath);
-    log("File Path: $filePath", name: 'AudioCtrl');
-    if (await file.exists()) {
-      state.isPlaying.value = true;
-      log("File exists. Playing...", name: 'AudioCtrl');
 
-      await state.audioPlayer.setAudioSource(AudioSource.file(
-        filePath,
-        tag: mediaItem,
-      ));
-      state.audioPlayer.play();
-    } else {
-      if (!isConnected) {
-        if (Get.context != null) {
-          ToastUtils().showToast(Get.context!, 'لا يوجد اتصال بالإنترنت');
-        }
-      } else {
-        state.isPlaying.value = true;
-        log("File doesn't exist. Downloading...", name: 'AudioCtrl');
-        log("state.sorahReaderNameValue: ${state.surahReaderNamePath}",
-            name: 'AudioCtrl');
-        log("Downloading from URL: $urlSurahFilePath", name: 'AudioCtrl');
-        if (await _downloadFile(filePath, urlSurahFilePath)) {
-          _addFileAudioSourceToPlayList(filePath);
-          onDownloadSuccess(state.currentAudioListSurahNum.value);
-          log("File successfully downloaded and saved to $filePath",
-              name: 'AudioCtrl');
-          await state.audioPlayer
-              .setAudioSource(AudioSource.file(
-                filePath,
-                tag: mediaItem,
-              ))
-              .then((_) => state.audioPlayer.play());
-        }
-      }
+    final String filePath = localSurahFilePath;
+    final File file = File(filePath);
+    log("File Path: $filePath", name: 'AudioCtrl');
+
+    if (await _hasContent(filePath)) {
+      log("File exists. Playing...", name: 'AudioCtrl');
+      if (await _playLocalSurah(filePath)) return;
+    } else if (await file.exists()) {
+      // ملف مبتور من تنزيل سابق متوقف: احذفه ثم أعد التنزيل.
+      // Truncated file from an aborted download: drop it and download again.
+      log("Deleting incomplete surah file $filePath", name: 'AudioCtrl');
+      try {
+        await file.delete();
+      } catch (_) {}
     }
-    // إزالة إنشاء listener جديد هنا لتجنب التداخل / Remove creating new listener here to avoid conflicts
+
+    if (!isConnected) {
+      if (Get.context != null) {
+        ToastUtils().showToast(Get.context!, 'لا يوجد اتصال بالإنترنت');
+      }
+      return;
+    }
+
+    log("File doesn't exist. Downloading...", name: 'AudioCtrl');
+    log("Downloading from URL: $urlSurahFilePath", name: 'AudioCtrl');
+    if (!await _downloadFile(filePath, urlSurahFilePath)) {
+      // لا نترك المشغّل في حالة تشغيل وهمية عند فشل التنزيل.
+      state.isPlaying.value = false;
+      if (Get.context != null) {
+        ToastUtils().showToast(Get.context!,
+            'تعذّر تنزيل السورة. تحقّق من الاتصال بالإنترنت وحاول مجددًا');
+      }
+      return;
+    }
+    _addFileAudioSourceToPlayList(filePath);
+    onDownloadSuccess(state.currentAudioListSurahNum.value);
+    log("File successfully downloaded and saved to $filePath",
+        name: 'AudioCtrl');
+    await _playLocalSurah(filePath);
   }
 
-  Future<String> _downloadFileIfNotExist(String url, String fileName,
+  /// يشغّل ملف سورة محليًا ويعيد true عند النجاح.
+  /// Plays a local surah file; returns whether playback started.
+  Future<bool> _playLocalSurah(String filePath) async {
+    try {
+      await state.audioPlayer.setAudioSource(
+        AudioSource.file(filePath, tag: mediaItem),
+      );
+      state.isPlaying.value = true;
+      await state.audioPlayer.play();
+      return true;
+    } catch (e) {
+      state.isPlaying.value = false;
+      log('Failed to play local surah $filePath: $e', name: 'AudioCtrl');
+      return false;
+    }
+  }
+
+  /// هل الملف موجود فعلًا وليس فارغًا؟ (التنزيلات المقطوعة تترك ملفات 0 بايت)
+  /// Whether [path] exists and has content; aborted downloads leave 0-byte files.
+  Future<bool> _hasContent(String path) async {
+    if (kIsWeb) return false;
+    try {
+      final file = File(path);
+      return await file.exists() && await file.length() > 0;
+    } catch (_) {
+      return false;
+    }
+  }
+
+  /// يتأكد من وجود الملف محليًا وينزّله عند الحاجة.
+  ///
+  /// يعيد مسار الملف عند توفره وصالحيته، أو `null` إذا تعذّر ذلك (لا اتصال،
+  /// فشل التنزيل). الملفات الفارغة/المبتورة تُحذف ويُعاد تنزيلها.
+  ///
+  /// Ensures [fileName] exists locally, downloading it when needed. Returns the
+  /// path when a usable file is available, or `null` on failure so callers do
+  /// not try to play a missing or truncated file.
+  Future<String?> _downloadFileIfNotExist(String url, String fileName,
       {BuildContext? context,
       bool showSnakbars = true,
       bool setDownloadingStatus = true,
@@ -243,9 +298,17 @@ class AudioCtrl extends GetxController {
     final isPhoneData = InternetConnectionController.instance.isPhoneData;
     String path = join((await state.dir).path, fileName);
     var file = File(path);
-    bool exists = await file.exists();
+    bool exists = await _hasContent(path);
 
     if (!exists) {
+      if (await file.exists()) {
+        // ملف مبتور من محاولة سابقة: احذفه حتى لا يُعتبر تنزيلًا مكتملًا.
+        try {
+          await file.delete();
+        } catch (e) {
+          log('Error deleting incomplete file $path: $e', name: 'AudioCtrl');
+        }
+      }
       if (setDownloadingStatus && state.isDownloading.isFalse) {
         state.isDownloading.value = true;
       }
@@ -256,7 +319,7 @@ class AudioCtrl extends GetxController {
         log('Error creating directory: $e', name: 'AudioCtrl');
       }
 
-      if (context!.mounted) {
+      if (context != null && context.mounted) {
         if (showSnakbars && !state.snackBarShownForBatch) {
           if (!isConnected) {
             ToastUtils().showToast(context, 'لا يوجد اتصال بالإنترنت');
@@ -269,19 +332,19 @@ class AudioCtrl extends GetxController {
       }
 
       // Proceed with the download
-      if (isConnected) {
-        try {
-          await _downloadFile(path, url,
-              ayahUqNumber: ayahUqNumber,
-              updateGlobalDownloading: setDownloadingStatus);
-          // if (await _downloadFile(path, url)) return path;
-        } catch (e) {
-          log('Error downloading file: $e', name: 'AudioCtrl');
-        }
-      } else {
-        if (context.mounted) {
+      if (!isConnected) {
+        if (context != null && context.mounted) {
           ToastUtils().showToast(context, 'لا يوجد اتصال بالإنترنت');
         }
+        if (setDownloadingStatus) state.isDownloading.value = false;
+        return null;
+      }
+      final downloaded = await _downloadFile(path, url,
+          ayahUqNumber: ayahUqNumber,
+          updateGlobalDownloading: setDownloadingStatus);
+      if (!downloaded || !await _hasContent(path)) {
+        if (setDownloadingStatus) state.isDownloading.value = false;
+        return null;
       }
     }
 
@@ -293,45 +356,96 @@ class AudioCtrl extends GetxController {
     return path;
   }
 
+  /// مهلة الاتصال/الاستقبال للتنزيلات. بدونها يبقى الطلب معلّقًا للأبد على
+  /// شبكة ضعيفة فتبقى الواجهة على "جارِ التحميل" بلا نهاية.
+  ///
+  /// Download timeouts; without them a stalled connection hangs forever and the
+  /// UI stays on the "downloading" state.
+  static const Duration _downloadConnectTimeout = Duration(seconds: 20);
+  static const Duration _downloadReceiveTimeout = Duration(seconds: 45);
+
+  /// ينزّل [url] إلى [path]. يُكتب التنزيل في ملف مؤقت يُنقل بعد اكتماله، كي لا
+  /// يُعتبر ملف مبتور تنزيلًا صالحًا في المحاولة التالية.
+  ///
+  /// Downloads [url] into [path]. The bytes go to a temporary sibling file that
+  /// is renamed only after a complete download, so an interrupted download can
+  /// never masquerade as a valid file.
   Future<bool> _downloadFile(String path, String url,
       {int? ayahUqNumber, bool updateGlobalDownloading = true}) async {
-    Dio dio = Dio();
+    final Dio dio = Dio(BaseOptions(
+      connectTimeout: _downloadConnectTimeout,
+      receiveTimeout: _downloadReceiveTimeout,
+    ));
     state.cancelToken = CancelToken();
+    final String tempPath = '$path.part';
 
     try {
-      // Get file size before downloading
-      Response response = await dio.head(url);
-      int? contentLength =
-          response.headers.value(HttpHeaders.contentLengthHeader) != null
-              ? int.tryParse(
-                  response.headers.value(HttpHeaders.contentLengthHeader)!)
-              : null;
-
-      if (contentLength != null) {
-        state.fileSize.value = contentLength;
-        log('File size: $contentLength bytes');
-      } else {
-        log('Could not determine file size.');
+      // حجم الملف للعرض فقط: فشل HEAD لا يجب أن يمنع التنزيل.
+      try {
+        final Response response = await dio.head(url);
+        final String? header =
+            response.headers.value(HttpHeaders.contentLengthHeader);
+        final int? contentLength = header != null ? int.tryParse(header) : null;
+        if (contentLength != null && contentLength > 0) {
+          state.fileSize.value = contentLength;
+          log('File size: $contentLength bytes');
+        } else {
+          log('Could not determine file size.');
+        }
+      } catch (e) {
+        log('HEAD request failed for $url: $e', name: 'AudioCtrl');
       }
 
       await Directory(dirname(path)).create(recursive: true);
+      final tempFile = File(tempPath);
+      if (await tempFile.exists()) {
+        await tempFile.delete();
+      }
+
       if (updateGlobalDownloading) {
         state.isDownloading.value = true;
       }
       state.progressString.value = "0";
-      state.progress.value = 0;
+      state.progress.value = 0.0;
+      state.downloadProgress.value = 0;
       update(['surahDownloadManager_id']);
 
-      await dio.download(url, path, onReceiveProgress: (rec, total) {
-        state.progressString.value = ((rec / total) * 100).toStringAsFixed(0);
-        state.progress.value = (rec / total).toDouble();
+      await dio.download(url, tempPath, onReceiveProgress: (rec, total) {
+        final int size = total > 0 ? total : state.fileSize.value;
+        if (size <= 0) return;
+        final double ratio = (rec / size).clamp(0.0, 1.0);
+        state.progressString.value = (ratio * 100).toStringAsFixed(0);
+        state.progress.value = ratio;
         state.downloadProgress.value = rec;
         update(['surahDownloadManager_id']);
       }, cancelToken: state.cancelToken);
 
-      if (updateGlobalDownloading) {
-        state.isDownloading.value = false;
+      if (!await tempFile.exists() || await tempFile.length() <= 0) {
+        log('Downloaded file is empty: $url', name: 'AudioCtrl');
+        return false;
       }
+
+      final target = File(path);
+      try {
+        if (await target.exists()) await target.delete();
+        await tempFile.rename(path);
+      } catch (e) {
+        // بعض المنصات لا تدعم إعادة التسمية عبر أنظمة ملفات مختلفة: انسخ
+        // الملف المكتمل بدل إعادة تنزيله (حتى لا يبقى ملف ناقص عند الفشل).
+        // Some platforms cannot rename across filesystems: copy the completed
+        // file instead of downloading again so a failure cannot leave a
+        // partial file behind.
+        log('Rename failed ($e), falling back to copy', name: 'AudioCtrl');
+        try {
+          if (await target.exists()) await target.delete();
+          await tempFile.copy(path);
+        } finally {
+          try {
+            if (await tempFile.exists()) await tempFile.delete();
+          } catch (_) {}
+        }
+      }
+
       state.progressString.value = "100";
       log("Download completed for $path", name: 'AudioCtrl');
       if (ayahUqNumber != null) {
@@ -343,30 +457,23 @@ class AudioCtrl extends GetxController {
     } catch (e) {
       if (e is DioException && e.type == DioExceptionType.cancel) {
         log('Download canceled', name: 'AudioCtrl');
-        // Delete partially downloaded file
-        try {
-          final file = File(path);
-          if (await file.exists()) {
-            await file.delete();
-            if (updateGlobalDownloading) {
-              state.isDownloading.value = false;
-            }
-            log('Partially downloaded file deleted', name: 'AudioCtrl');
-          }
-        } catch (e) {
-          log('Error deleting partially downloaded file: $e',
-              name: 'AudioCtrl');
-        }
-        return false;
       } else {
-        log('$e', name: 'AudioCtrl');
+        log('Download failed for $url: $e', name: 'AudioCtrl');
       }
+      state.progressString.value = "0";
+      // احذف الملف المؤقت دائمًا كي لا يبقى أثر لتنزيل فاشل.
+      try {
+        final partial = File(tempPath);
+        if (await partial.exists()) await partial.delete();
+      } catch (_) {}
+      return false;
+    } finally {
       if (updateGlobalDownloading) {
         state.isDownloading.value = false;
       }
-      state.progressString.value = "0";
+      state.progress.value = 0.0;
+      state.downloadProgress.value = 0;
       update(['surahDownloadManager_id']);
-      return false;
     }
   }
 
@@ -405,7 +512,9 @@ class AudioCtrl extends GetxController {
           '${directory.path}/${state.surahReaderNamePath}${i.toString().padLeft(3, '0')}.mp3';
       File file = File(filePath);
       String key = '${currentReaderIndex}_$i';
-      surahDownloadStatus[key] = await file.exists();
+      // الملفات الفارغة من تنزيلات متوقفة لا تُعتبر محمّلة.
+      surahDownloadStatus[key] =
+          await file.exists() && await file.length() > 0;
     }
     return surahDownloadStatus;
   }
@@ -414,8 +523,13 @@ class AudioCtrl extends GetxController {
     state.isPlaying.value = false;
     // علّم التحميل كمتوقف فورًا لتنعكس الحالة في الواجهة
     state.isDownloading.value = false;
+    // إعادة ضبط مؤشرات التقدم حتى لا يبقى شريط "جارِ التحميل" ظاهرًا
+    state.progress.value = 0.0;
+    state.downloadProgress.value = 0;
+    state.progressString.value = '0';
     // إعادة ضبط مؤشر السورة الجاري تحميل آياتها
     state.currentDownloadingAyahSurahNumber.value = -1;
+    state.cancelRequested.value = true;
     try {
       if (!(state.cancelToken.isCancelled)) {
         state.cancelToken.cancel('Request cancelled');
@@ -423,6 +537,7 @@ class AudioCtrl extends GetxController {
     } catch (_) {}
     // جهّز CancelToken جديدًا لعمليات التحميل القادمة
     state.cancelToken = CancelToken();
+    update(['surahDownloadManager_id', 'ayahDownloadManager']);
   }
 
   Future<void> startDownloadOrPlayExistsSurah({int? surahNumber}) async {

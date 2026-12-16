@@ -15,10 +15,6 @@ extension AyahCtrlExtension on AudioCtrl {
   Future<void> _playSingleAyahFile(
       BuildContext context, int currentAyahUniqueNumber,
       {AyahAudioStyle? ayahAudioStyle}) async {
-    String? filePath;
-    if (!kIsWeb) {
-      filePath = join((await state.dir).path, currentAyahFileName);
-    }
     log('Playing single ayah: $currentAyahUniqueNumber',
         name: 'AudioController');
     state.tmpDownloadedAyahsCount = 0;
@@ -37,14 +33,30 @@ extension AyahCtrlExtension on AudioCtrl {
           ),
         );
       } else {
-        await _downloadFileIfNotExist(currentAyahUrl, currentAyahFileName,
+        final saved = await _downloadFileIfNotExist(
+            currentAyahUrl, currentAyahFileName,
             context: context, ayahUqNumber: currentAyahUniqueNumber);
-
+        // لا تشغّل ملفًا غير موجود: استخدم البث المباشر كبديل.
+        final bool hasLocalFile =
+            saved != null && await _hasContent(saved);
+        if (!hasLocalFile &&
+            !InternetConnectionController.instance.isConnected) {
+          ToastUtils().showToast(
+              context,
+              ayahAudioStyle?.noInternetConnectionText ??
+                  'لا يوجد اتصال بالإنترنت');
+          return;
+        }
         await state.audioPlayer.setAudioSource(
-          AudioSource.file(
-            filePath!,
-            tag: mediaItem,
-          ),
+          hasLocalFile
+              ? AudioSource.file(
+                  saved,
+                  tag: mediaItem,
+                )
+              : AudioSource.uri(
+                  Uri.parse(currentAyahUrl),
+                  tag: mediaItem,
+                ),
         );
       }
       state.isAudioPreparing.value = false;
@@ -60,19 +72,25 @@ extension AyahCtrlExtension on AudioCtrl {
       });
       return;
     } catch (e) {
-      state.isAudioPreparing.value = false;
       state.isPlaying.value = false;
       await state.audioPlayer.stop();
       log('Error in playFile: $e', name: 'AudioController');
+    } finally {
+      // لا تترك حالة "جارِ التحضير" عالقة في أي مسار خروج.
+      state.isAudioPreparing.value = false;
     }
   }
 
   /// play Ayahs
-  /// تشغيل الآيات
+  ///
+  /// يشغّل آيات السورة تتابعًا: كل آية من ملفها المحلي إن كان صالحًا، وإلا من
+  /// الشبكة، لذلك لا يتوقف التشغيل على اكتمال تنزيل السورة كلها.
+  ///
+  /// Plays the surah's ayahs in sequence, each from its local file when usable
+  /// and from the network otherwise, so playback starts immediately and no
+  /// longer waits for a whole-surah download.
   Future<void> _playAyahsFile(BuildContext context, int currentAyahUniqueNumber,
-      {AyahAudioStyle? ayahAudioStyle,
-      AyahDownloadManagerStyle? ayahDownloadManagerStyle,
-      bool? isDarkMode}) async {
+      {AyahAudioStyle? ayahAudioStyle}) async {
     final sw = Stopwatch()..start();
     log('TIMER: _playAyahsFile start for surah $currentSurahNumber',
         name: 'AudioTimer');
@@ -80,41 +98,33 @@ extension AyahCtrlExtension on AudioCtrl {
     state.isAudioPreparing.value = true;
     state.tmpDownloadedAyahsCount = 0;
     final ayahsFilesNames = selectedSurahAyahsFileNames;
-    bool isDark = isDarkMode ??
-        MediaQuery.of(context).platformBrightness == Brightness.dark;
 
-    log('isDarkMode2: $isDarkMode', name: 'AudioController');
-    if (!kIsWeb) {
-      // إذا لم تكن آيات السورة محمّلة بالكامل، افتح bottomSheet لإدارة التحميل
-      final isSurahFullyDownloaded =
-          await isAyahSurahFullyDownloaded(currentSurahNumber);
-      if (!isSurahFullyDownloaded) {
-        await _showAyahDownloadBottomSheet(
-          context,
-          initialSurahToDownload: currentSurahNumber,
-          style: ayahDownloadManagerStyle ??
-              AyahDownloadManagerStyle.defaults(
-                  isDark: isDark, context: context),
-          ayahStyle: ayahAudioStyle ??
-              AyahAudioStyle.defaults(isDark: isDark, context: context),
-          isDark: isDark,
-        );
-        // بعد إغلاق الـ bottomSheet، أعد التحقق
-        // final downloadedNow =
-        //     await isAyahSurahFullyDownloaded(currentSurahNumber);
-        if (!isSurahFullyDownloaded) {
-          state.isAudioPreparing.value = false;
-          // المستخدم أغلق أو لم يكتمل التحميل
+    try {
+      // الآيات المتوفرة محليًا الآن
+      final Set<int> localIndexes =
+          kIsWeb ? <int>{} : await _localAyahFiles(currentSurahNumber);
+
+      if (!kIsWeb && localIndexes.length < ayahsFilesNames.length) {
+        final bool isConnected =
+            InternetConnectionController.instance.isConnected;
+        if (!isConnected) {
+          // لا ملفات كافية ولا اتصال: لا يمكن تشغيل السورة
+          ToastUtils().showToast(
+              context,
+              ayahAudioStyle?.noInternetConnectionText ??
+                  'لا يوجد اتصال بالإنترنت');
           return;
         }
+        // لا نفتح مدير التنزيل تلقائيًا هنا: التشغيل يبدأ فورًا (كل آية من
+        // ملفها المحلي إن وُجد وإلا بالبث)، وفتح نافذة التنزيل كان يمنع
+        // الإيقاف/الاستئناف ويجعل كل ضغطة تشغيل تفتح النافذة من جديد.
+        // مدير التنزيل متاح من نافذة اختيار القارئ أو عبر
+        // [showAyahDownloadManager].
       }
-    }
 
-    log('TIMER: after download check for surah $currentSurahNumber: ${sw.elapsedMilliseconds} ms',
-        name: 'AudioTimer');
+      log('TIMER: after download check for surah $currentSurahNumber: ${sw.elapsedMilliseconds} ms',
+          name: 'AudioTimer');
 
-    // عند هذه النقطة كل الآيات محمّلة بالكامل، يمكن إنشاء المصادر وتشغيلها
-    try {
       // أوقف أي تشغيل قائم، وألغِ جميع الاشتراكات القديمة قبل إعداد قائمة جديدة
       await state.audioPlayer.stop();
       state.cancelAllSubscriptions();
@@ -125,14 +135,10 @@ extension AyahCtrlExtension on AudioCtrl {
       final int initialIndex =
           computedInitialIndex >= 0 ? computedInitialIndex : 0;
 
-      log('TIMER: before setAudioSources for surah $currentSurahNumber: ${sw.elapsedMilliseconds} ms',
-          name: 'AudioTimer');
-
       // إنشاء مصادر الصوت / Create audio sources
       // نمط "نافذة صغيرة" يتوسع تدريجيًا حسب تقدّم التشغيل، على كل المنصات.
       // على الويب كان بناء قائمة بكل آيات السورة دفعة واحدة (286 مصدرًا للبقرة) يجمّد الصفحة.
-      // A small window that grows as playback advances, on every platform. Building a
-      // playlist of the whole surah at once (286 sources for Al-Baqarah) froze the page on web.
+      // A small window that grows as playback advances, on every platform.
       final int totalAyahs = ayahsFilesNames.length;
       const int windowSize = 4; // عدد الآيات المحمّلة في كل مرة
 
@@ -143,15 +149,26 @@ extension AyahCtrlExtension on AudioCtrl {
           remainingAyahs < windowSize ? remainingAyahs : windowSize;
 
       final String? directoryPath = kIsWeb ? null : (await state.dir).path;
-      AudioSource sourceAt(int i) => kIsWeb
-          ? AudioSource.uri(
-              Uri.parse(selectedSurahAyahsUrls[i]),
-              tag: mediaItemsForCurrentSurah[i],
-            )
-          : AudioSource.file(
-              join(directoryPath!, ayahsFilesNames[i]),
-              tag: mediaItemsForCurrentSurah[i],
-            );
+      final List<MediaItem> mediaItems = mediaItemsForCurrentSurah;
+      // احسب الروابط مرة واحدة: استدعاء selectedSurahAyahsUrls لكل آية يعيد
+      // بناء القائمة كاملة (O(n²)) فيتأخر بدء التشغيل ثوانٍ في السور الطويلة.
+      // Build the URLs once: asking for them per ayah rebuilt the whole list.
+      final List<String> ayahsUrls = selectedSurahAyahsUrls;
+
+      // آية محلية عند وجود ملفها، وإلا بث مباشر من الشبكة.
+      AudioSource sourceAt(int i) {
+        final MediaItem tag = mediaItems[i];
+        if (kIsWeb || !localIndexes.contains(i)) {
+          return AudioSource.uri(
+            Uri.parse(ayahsUrls[i]),
+            tag: tag,
+          );
+        }
+        return AudioSource.file(
+          join(directoryPath!, ayahsFilesNames[i]),
+          tag: tag,
+        );
+      }
 
       final List<AudioSource> audioSources = List<AudioSource>.generate(
         batchCount,
@@ -178,7 +195,7 @@ extension AyahCtrlExtension on AudioCtrl {
       int? lastHandledIndex;
       int? lastHandledAyahUQ = state.currentAyahUniqueNumber.value;
       // إجمالي عدد آيات السورة، لاستخدامه مع نمط النافذة المتحركة
-      final int totalAyahsCount = selectedSurahAyahsFileNames.length;
+      final int totalAyahsCount = totalAyahs;
 
       state._currentIndexSubscription =
           state.audioPlayer.sequenceStateStream.listen((sequenceState) async {
@@ -288,13 +305,17 @@ extension AyahCtrlExtension on AudioCtrl {
         }
       });
     } catch (e) {
-      state.isAudioPreparing.value = false;
       state.isPlaying.value = false;
-      await state.audioPlayer.stop();
       log('Error in ayahs playFile: $e', name: 'AudioController');
+      try {
+        await state.audioPlayer.stop();
+      } catch (_) {}
 
       // إظهار رسالة خطأ للمستخدم / Show error message to user
       ToastUtils().showToast(context, 'خطأ في تشغيل الآيات: ${e.toString()}');
+    } finally {
+      // لا تترك حالة "جارِ التحضير" عالقة في أي مسار خروج.
+      state.isAudioPreparing.value = false;
     }
   }
 
@@ -374,10 +395,6 @@ extension AyahCtrlExtension on AudioCtrl {
           currentAyahUniqueNumber,
           ayahAudioStyle: ayahAudioStyle ??
               AyahAudioStyle.defaults(isDark: isDark, context: context),
-          ayahDownloadManagerStyle: ayahDownloadManagerStyle ??
-              AyahDownloadManagerStyle.defaults(
-                  isDark: isDark, context: context),
-          isDarkMode: isDark,
         );
       }
     }
@@ -489,14 +506,9 @@ extension AyahCtrlExtension on AudioCtrl {
     try {
       final surah = QuranCtrl.instance.surahs
           .firstWhere((s) => s.surahNumber == surahNumber);
-      final dir = await state.dir;
-      for (final ayah in surah.ayahs) {
-        final fileName = _ayahFileNameFor(surahNumber, ayah.ayahNumber);
-        final path = join(dir.path, fileName);
-        if (!await File(path).exists()) {
-          state.box.write(key, false);
-          return false;
-        }
+      if ((await _localAyahFiles(surahNumber)).length != surah.ayahs.length) {
+        state.box.write(key, false);
+        return false;
       }
       // كل الملفات موجودة - احفظ في الكاش
       state.box.write(key, true);
@@ -504,6 +516,31 @@ extension AyahCtrlExtension on AudioCtrl {
     } catch (_) {
       return false;
     }
+  }
+
+  /// فهارس الآيات التي ملفاتها المحلية موجودة وصالحة (غير فارغة) لسورة معيّنة.
+  ///
+  /// Indexes of the surah's ayahs that have a usable (non-empty) local file.
+  /// Empty files left by interrupted downloads are not counted.
+  Future<Set<int>> _localAyahFiles(int surahNumber) async {
+    final result = <int>{};
+    if (kIsWeb) return result;
+    try {
+      final surah = QuranCtrl.instance.surahs
+          .firstWhere((s) => s.surahNumber == surahNumber);
+      final dir = await state.dir;
+      for (var i = 0; i < surah.ayahs.length; i++) {
+        final fileName = _ayahFileNameFor(surahNumber, surah.ayahs[i].ayahNumber);
+        final path = join(dir.path, fileName);
+        if (await _hasContent(path)) {
+          result.add(i);
+        }
+      }
+    } catch (e) {
+      log('Could not inspect local ayah files for surah $surahNumber: $e',
+          name: 'AudioController');
+    }
+    return result;
   }
 
   /// اسم ملف الآية لقارئ الآيات الحالي (حسب مصدر الروابط)
@@ -532,6 +569,7 @@ extension AyahCtrlExtension on AudioCtrl {
     }
     // منع تشغيل صوت أثناء التحميل لتجنّب إلغاء التحميل
     await state.audioPlayer.pause();
+    state.isPlaying.value = false;
 
     try {
       // علّم أن هناك تحميل جارٍ لهذه السورة تحديدًا
@@ -544,6 +582,7 @@ extension AyahCtrlExtension on AudioCtrl {
       state.cancelRequested.value = false;
 
       // تحميل متسلسل لضمان ثبات cancelToken والحالة
+      var consecutiveFailures = 0;
       for (final ayah in ayahs) {
         if (state.cancelRequested.value) {
           log('تم طلب إيقاف التحميل - إيقاف فوري للدُفعة');
@@ -553,10 +592,22 @@ extension AyahCtrlExtension on AudioCtrl {
         }
         final fileName = _ayahFileNameFor(surahNumber, ayah.ayahNumber);
         final url = '$ayahDownloadSource$fileName';
-        await _downloadFileIfNotExist(url, fileName,
+        final saved = await _downloadFileIfNotExist(url, fileName,
             setDownloadingStatus: false,
             context: context,
             ayahUqNumber: ayah.ayahUQNumber);
+        if (saved == null) {
+          // شبكة ضعيفة/منقطعة: لا فائدة من تكرار الانتظار لكل آية تالية.
+          consecutiveFailures++;
+          if (consecutiveFailures >= 2 ||
+              !InternetConnectionController.instance.isConnected) {
+            log('إيقاف تحميل آيات السورة $surahNumber بعد فشل التنزيل',
+                name: 'AudioController');
+            break;
+          }
+        } else {
+          consecutiveFailures = 0;
+        }
         // تحديث الواجهة بعد كل آية تُحمّل لإظهار التقدم
         update(['ayahDownloadManager']);
       }
@@ -605,8 +656,12 @@ extension AyahCtrlExtension on AudioCtrl {
     }
   }
 
-  /// عرض BottomSheet لإدارة تحميل آيات السور
-  Future<void> _showAyahDownloadBottomSheet(BuildContext? context,
+  /// عرض BottomSheet لإدارة تحميل آيات السور.
+  ///
+  /// Shows the ayah download manager. It is no longer opened automatically
+  /// when playback starts (that blocked pause/resume), but it stays available
+  /// from the reciter dialog and for apps that want to open it explicitly.
+  Future<void> showAyahDownloadManager(BuildContext? context,
       {int? initialSurahToDownload,
       AyahAudioStyle? ayahStyle,
       AyahDownloadManagerStyle? style,

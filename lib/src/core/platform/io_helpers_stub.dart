@@ -41,6 +41,20 @@ class File {
     );
   }
 
+  Future<File> rename(String newPath) async {
+    throw UnsupportedError(
+      'File operations are not supported on web platform. '
+      'Use web-specific APIs like IndexedDB or browser storage instead.',
+    );
+  }
+
+  Future<File> copy(String newPath) async {
+    throw UnsupportedError(
+      'File operations are not supported on web platform. '
+      'Use web-specific APIs like IndexedDB or browser storage instead.',
+    );
+  }
+
   Future<Uint8List> readAsBytes() async {
     throw UnsupportedError(
       'File operations are not supported on web platform. '

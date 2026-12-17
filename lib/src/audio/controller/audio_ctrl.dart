@@ -12,6 +12,7 @@ class AudioCtrl extends GetxController {
   Future<void> onInit() async {
     super.onInit();
     loadReaderIndex();
+    loadAyahPlaybackSettings();
     await initializeSurahDownloadStatus();
     // تأكد من مزامنة حالة آيات السور مع الملفات الفعلية عند التشغيل/Hot reload
     // await _updateDownloadedAyahsMap();
@@ -202,8 +203,7 @@ class AudioCtrl extends GetxController {
         await state.audioPlayer.setAudioSource(
           AudioSource.uri(Uri.parse(urlSurahFilePath), tag: mediaItem),
         );
-        state.isPlaying.value = true;
-        await state.audioPlayer.play();
+        _startPlayback();
       } catch (e) {
         state.isPlaying.value = false;
         log('Failed to stream surah: $e', name: 'AudioCtrl');
@@ -252,15 +252,14 @@ class AudioCtrl extends GetxController {
     await _playLocalSurah(filePath);
   }
 
-  /// يشغّل ملف سورة محليًا ويعيد true عند النجاح.
+  /// يشغّل ملف سورة محليًا ويعيد true عند بدء التشغيل.
   /// Plays a local surah file; returns whether playback started.
   Future<bool> _playLocalSurah(String filePath) async {
     try {
       await state.audioPlayer.setAudioSource(
         AudioSource.file(filePath, tag: mediaItem),
       );
-      state.isPlaying.value = true;
-      await state.audioPlayer.play();
+      _startPlayback();
       return true;
     } catch (e) {
       state.isPlaying.value = false;
@@ -269,16 +268,28 @@ class AudioCtrl extends GetxController {
     }
   }
 
+  /// يبدأ التشغيل دون انتظار نهايته.
+  ///
+  /// [AudioPlayer.play] لا يكتمل إلا عند الإيقاف المؤقت أو التوقف أو انتهاء
+  /// المقطع، فانتظاره كان يُبقي [downloadSurah] و`startDownloadSurah` معلّقين
+  /// طوال مدة السورة.
+  ///
+  /// Starts playback without waiting for it to end. [AudioPlayer.play] only
+  /// completes on pause, stop or completion, so awaiting it kept
+  /// [downloadSurah] and `startDownloadSurah` pending for the whole surah.
+  void _startPlayback() {
+    state.isPlaying.value = true;
+    state.audioPlayer.play().catchError((Object e) {
+      state.isPlaying.value = false;
+      log('Playback failed: $e', name: 'AudioCtrl');
+    });
+  }
+
   /// هل الملف موجود فعلًا وليس فارغًا؟ (التنزيلات المقطوعة تترك ملفات 0 بايت)
   /// Whether [path] exists and has content; aborted downloads leave 0-byte files.
   Future<bool> _hasContent(String path) async {
     if (kIsWeb) return false;
-    try {
-      final file = File(path);
-      return await file.exists() && await file.length() > 0;
-    } catch (_) {
-      return false;
-    }
+    return AudioFileFetcher.hasContent(path);
   }
 
   /// يتأكد من وجود الملف محليًا وينزّله عند الحاجة.
@@ -356,28 +367,18 @@ class AudioCtrl extends GetxController {
     return path;
   }
 
-  /// مهلة الاتصال/الاستقبال للتنزيلات. بدونها يبقى الطلب معلّقًا للأبد على
-  /// شبكة ضعيفة فتبقى الواجهة على "جارِ التحميل" بلا نهاية.
+  /// ينزّل [url] إلى [path] مع تحديث مؤشرات التقدم في الواجهة.
   ///
-  /// Download timeouts; without them a stalled connection hangs forever and the
-  /// UI stays on the "downloading" state.
-  static const Duration _downloadConnectTimeout = Duration(seconds: 20);
-  static const Duration _downloadReceiveTimeout = Duration(seconds: 45);
-
-  /// ينزّل [url] إلى [path]. يُكتب التنزيل في ملف مؤقت يُنقل بعد اكتماله، كي لا
+  /// التنزيل نفسه ذري عبر [AudioFileFetcher]: ملف مؤقت يُنقل بعد اكتماله، فلا
   /// يُعتبر ملف مبتور تنزيلًا صالحًا في المحاولة التالية.
   ///
-  /// Downloads [url] into [path]. The bytes go to a temporary sibling file that
-  /// is renamed only after a complete download, so an interrupted download can
-  /// never masquerade as a valid file.
+  /// Downloads [url] into [path] while updating the progress state. The
+  /// download itself is atomic through [AudioFileFetcher], so an interrupted
+  /// download can never masquerade as a valid file.
   Future<bool> _downloadFile(String path, String url,
       {int? ayahUqNumber, bool updateGlobalDownloading = true}) async {
-    final Dio dio = Dio(BaseOptions(
-      connectTimeout: _downloadConnectTimeout,
-      receiveTimeout: _downloadReceiveTimeout,
-    ));
+    final Dio dio = AudioFileFetcher.newDio();
     state.cancelToken = CancelToken();
-    final String tempPath = '$path.part';
 
     try {
       // حجم الملف للعرض فقط: فشل HEAD لا يجب أن يمنع التنزيل.
@@ -396,12 +397,6 @@ class AudioCtrl extends GetxController {
         log('HEAD request failed for $url: $e', name: 'AudioCtrl');
       }
 
-      await Directory(dirname(path)).create(recursive: true);
-      final tempFile = File(tempPath);
-      if (await tempFile.exists()) {
-        await tempFile.delete();
-      }
-
       if (updateGlobalDownloading) {
         state.isDownloading.value = true;
       }
@@ -410,43 +405,32 @@ class AudioCtrl extends GetxController {
       state.downloadProgress.value = 0;
       update(['surahDownloadManager_id']);
 
-      await dio.download(url, tempPath, onReceiveProgress: (rec, total) {
-        final int size = total > 0 ? total : state.fileSize.value;
-        if (size <= 0) return;
-        final double ratio = (rec / size).clamp(0.0, 1.0);
-        state.progressString.value = (ratio * 100).toStringAsFixed(0);
-        state.progress.value = ratio;
-        state.downloadProgress.value = rec;
-        update(['surahDownloadManager_id']);
-      }, cancelToken: state.cancelToken);
+      final bool ok = await AudioFileFetcher.fetch(
+        url,
+        path,
+        dio: dio,
+        cancelToken: state.cancelToken,
+        onReceiveProgress: (rec, total) {
+          final int size = total > 0 ? total : state.fileSize.value;
+          if (size <= 0) return;
+          final double ratio = (rec / size).clamp(0.0, 1.0);
+          state.progressString.value = (ratio * 100).toStringAsFixed(0);
+          state.progress.value = ratio;
+          state.downloadProgress.value = rec;
+          update(['surahDownloadManager_id']);
+        },
+      );
 
-      if (!await tempFile.exists() || await tempFile.length() <= 0) {
-        log('Downloaded file is empty: $url', name: 'AudioCtrl');
+      if (!ok) {
+        // أعد المؤشرات إلى الصفر فقط عند الفشل؛ عند النجاح تبقى على 100%.
+        state.progressString.value = "0";
+        state.progress.value = 0.0;
+        state.downloadProgress.value = 0;
         return false;
       }
 
-      final target = File(path);
-      try {
-        if (await target.exists()) await target.delete();
-        await tempFile.rename(path);
-      } catch (e) {
-        // بعض المنصات لا تدعم إعادة التسمية عبر أنظمة ملفات مختلفة: انسخ
-        // الملف المكتمل بدل إعادة تنزيله (حتى لا يبقى ملف ناقص عند الفشل).
-        // Some platforms cannot rename across filesystems: copy the completed
-        // file instead of downloading again so a failure cannot leave a
-        // partial file behind.
-        log('Rename failed ($e), falling back to copy', name: 'AudioCtrl');
-        try {
-          if (await target.exists()) await target.delete();
-          await tempFile.copy(path);
-        } finally {
-          try {
-            if (await tempFile.exists()) await tempFile.delete();
-          } catch (_) {}
-        }
-      }
-
       state.progressString.value = "100";
+      state.progress.value = 1.0;
       log("Download completed for $path", name: 'AudioCtrl');
       if (ayahUqNumber != null) {
         state.ayahsDownloadStatus[ayahUqNumber] = true;
@@ -454,25 +438,10 @@ class AudioCtrl extends GetxController {
         update(['ayahDownloadManager']);
       }
       return true;
-    } catch (e) {
-      if (e is DioException && e.type == DioExceptionType.cancel) {
-        log('Download canceled', name: 'AudioCtrl');
-      } else {
-        log('Download failed for $url: $e', name: 'AudioCtrl');
-      }
-      state.progressString.value = "0";
-      // احذف الملف المؤقت دائمًا كي لا يبقى أثر لتنزيل فاشل.
-      try {
-        final partial = File(tempPath);
-        if (await partial.exists()) await partial.delete();
-      } catch (_) {}
-      return false;
     } finally {
       if (updateGlobalDownloading) {
         state.isDownloading.value = false;
       }
-      state.progress.value = 0.0;
-      state.downloadProgress.value = 0;
       update(['surahDownloadManager_id']);
     }
   }
@@ -513,8 +482,7 @@ class AudioCtrl extends GetxController {
       File file = File(filePath);
       String key = '${currentReaderIndex}_$i';
       // الملفات الفارغة من تنزيلات متوقفة لا تُعتبر محمّلة.
-      surahDownloadStatus[key] =
-          await file.exists() && await file.length() > 0;
+      surahDownloadStatus[key] = await file.exists() && await file.length() > 0;
     }
     return surahDownloadStatus;
   }
@@ -721,6 +689,8 @@ class AudioCtrl extends GetxController {
   }
 
   Future<void> pausePlayer() async {
+    // أي تشغيل ما زال ينتظر تنزيلًا أو تجهيزًا يتخلى عن البدء.
+    state.invalidatePlayRequests();
     state.isPlaying.value = false;
     await state.audioPlayer.pause();
     // إيقاف جميع الاشتراكات عند الإيقاف / Cancel all subscriptions when pausing

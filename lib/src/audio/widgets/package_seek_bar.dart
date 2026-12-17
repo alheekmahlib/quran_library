@@ -134,9 +134,9 @@ class _PackageSliderWidgetState extends State<PackageSliderWidget> {
     final double? durationMs = widget.duration?.inMilliseconds.toDouble();
     final double rawMax = durationMs ?? widget.filesCount ?? 1.0;
     final double maxValue = rawMax > 0 ? rawMax : 1.0;
-    _sliderValue = (widget.position?.inMilliseconds.toDouble() ??
-            widget.currentPosition!)
-        .clamp(0.0, maxValue);
+    _sliderValue =
+        (widget.position?.inMilliseconds.toDouble() ?? widget.currentPosition!)
+            .clamp(0.0, maxValue);
 
     return Directionality(
       textDirection: TextDirection.rtl,

@@ -11,4 +11,6 @@ class StorageConstants {
   static const String selectedSurahIndex = "SELECTED_SURAH_INDEX";
   static const String lastPosition = "LAST_POSITION";
   static const String audioServiceInitialized = "AUDIO_SERVICE_INITIALIZED";
+  static const String ayahPlaybackMode = "AYAH_PLAYBACK_MODE";
+  static const String saveAyahsOnMobileData = "SAVE_AYAHS_ON_MOBILE_DATA";
 }

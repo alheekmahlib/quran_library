@@ -12,6 +12,10 @@ class AyahDownloadManagerSheet extends StatelessWidget {
   final AyahAudioStyle? ayahStyle;
   final bool? isInChangeReaderDialog;
 
+  /// عند تمريره يظهر شريط "تشغيل الآن دون تحميل" أعلى القائمة.
+  /// When given, a "Play now without downloading" banner is shown on top.
+  final VoidCallback? onPlayNow;
+
   const AyahDownloadManagerSheet({
     super.key,
     required this.onRequestDownload,
@@ -23,6 +27,7 @@ class AyahDownloadManagerSheet extends StatelessWidget {
     this.language,
     this.ayahStyle,
     this.isInChangeReaderDialog = false,
+    this.onPlayNow,
   });
 
   @override
@@ -80,6 +85,10 @@ class AyahDownloadManagerSheet extends StatelessWidget {
                     const SizedBox(height: 12),
                   ],
                 ),
+          if (onPlayNow != null)
+            AyahPlayNowBanner(
+                style: effectiveStyle, isDark: dark, onPlayNow: onPlayNow!),
+          AyahPlaybackModeSelector(style: effectiveStyle, isDark: dark),
           Expanded(
             child: Obx(() {
               final isBusy = audioCtrl.state.isDownloading.value;

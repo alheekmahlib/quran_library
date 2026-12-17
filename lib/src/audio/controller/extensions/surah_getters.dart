@@ -215,16 +215,26 @@ extension SurahGetters on AudioCtrl {
             .activeAyahReaders[state.ayahReaderIndex.value].name.tr,
         artUri: state.cachedArtUri,
       );
+
+  /// عناصر الوسائط لآيات السورة الحالية. السورة واسم القارئ يُحسبان مرة واحدة؛
+  /// كان كل عنصر يبحث عن السورة مرتين في 6236 آية.
+  ///
+  /// Media items for the current surah's ayahs. The surah and reader name are
+  /// resolved once; each item used to look the surah up twice.
   List<MediaItem> get mediaItemsForCurrentSurah {
-    return List.generate(
-        currentAyahsSurah.ayahs.length,
-        (i) => MediaItem(
-              id: '${currentAyahsSurah.ayahs[i].ayahUQNumber}',
-              title: currentAyahsSurah.ayahs[i].text,
-              artist: ReadersConstants
-                  .activeAyahReaders[state.ayahReaderIndex.value].name.tr,
-              artUri: state.cachedArtUri,
-            ));
+    final SurahModel surah = currentAyahsSurah;
+    final String artist =
+        ReadersConstants.activeAyahReaders[state.ayahReaderIndex.value].name.tr;
+    final Uri? artUri = state.cachedArtUri;
+    return List<MediaItem>.generate(surah.ayahs.length, (i) {
+      final AyahModel ayah = surah.ayahs[i];
+      return MediaItem(
+        id: '${ayah.ayahUQNumber}',
+        title: ayah.text,
+        artist: artist,
+        artUri: artUri,
+      );
+    });
   }
 
   bool get isLastAyahInPage =>

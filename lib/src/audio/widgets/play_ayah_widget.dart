@@ -27,6 +27,14 @@ class PlayAyahWidget extends StatelessWidget {
             // بلا وسيلة للإيقاف عند شبكة متعثرة.
             return GestureDetector(
               onTap: () async {
+                // ألغِ تنزيل الآية الجاري لتشغيلها، لا دفعة مدير التحميل.
+                // Cancel the download started for playback, not a batch
+                // started from the download manager.
+                if (audioCtrl.state.isDownloading.value &&
+                    audioCtrl.state.currentDownloadingAyahSurahNumber.value ==
+                        -1) {
+                  audioCtrl.cancelDownload();
+                }
                 await audioCtrl.pausePlayer();
               },
               child: const SizedBox(

@@ -32,6 +32,9 @@ export 'package:audio_service/audio_service.dart';
 export 'package:just_audio/just_audio.dart';
 export 'package:just_audio_media_kit/just_audio_media_kit.dart';
 
+// CancelToken: يحتاجه المنزّل المخصّص دون أن يضيف التطبيق dio.
+// Needed by custom downloaders without adding dio to the app.
+export 'package:dio/dio.dart' show CancelToken;
 export 'data/audio_file_fetcher.dart' show AudioFileDownloader;
 
 part '../pages/surah_audio_screen.dart';

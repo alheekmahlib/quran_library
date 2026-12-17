@@ -13,6 +13,7 @@
     * `QuranLibrary.audioDownloader` for surah and ayah audio: the download manager, single ayahs and the background saving of `streamAndSave` all go through it.
     * `TasmeeModelService.defaultDownloader` (or the `downloader:` constructor parameter) for the tasmee speech model.
     * Both take the same function, `Future<String> Function(String url, {void Function(double progress)? onProgress, CancelToken? cancelToken})` (`AudioFileDownloader` / `TasmeeModelDownloader`): it downloads the URL and returns the path of the finished file, which the library checks and moves into place. Empty or incomplete files are deleted and count as failed downloads, and a file returned after the download was cancelled is discarded. When it is `null` (the default) the library downloads with Dio as before.
+    * `CancelToken` is exported from `quran_library`, so a downloader does not need its own `dio` dependency. The README has a full example with `background_downloader`.
 
 * **CHANGED:**
   * Single ayahs (`playSingleAyah: true`) follow the mode too: in `streamOnly`, or in `streamAndSave` on mobile data with saving off, they stream without being downloaded.

@@ -9,6 +9,10 @@
   * `QuranLibrary().configureAyahPlayback(defaultMode:, defaultSaveOnMobileData:, allowUserToChange:)` sets the defaults; `allowUserToChange: false` hides the picker and enforces them. `setAyahPlaybackMode`, `ayahPlaybackMode`, `setSaveAyahsOnMobileData` and `saveAyahsOnMobileData` read or change the values from code.
   * `QuranLibrary().showAyahDownloadManager(context, ...)` (and `AudioCtrl.showAyahDownloadManager`) opens the ayah download manager from code.
   * `AyahDownloadManagerStyle` has text fields for the new picker and banner (`playbackModeTitleText`, `downloadFirstModeText`, `playNowText`, …).
+  * Apps can plug in their own downloader (for example a background download service) so downloads continue when the user leaves the app:
+    * `QuranLibrary.audioDownloader` for surah and ayah audio: the download manager, single ayahs and the background saving of `streamAndSave` all go through it.
+    * `TasmeeModelService.defaultDownloader` (or the `downloader:` constructor parameter) for the tasmee speech model.
+    * Both take the same function, `Future<String> Function(String url, {void Function(double progress)? onProgress, CancelToken? cancelToken})` (`AudioFileDownloader` / `TasmeeModelDownloader`): it downloads the URL and returns the path of the finished file, which the library checks and moves into place. Empty or incomplete files are deleted and count as failed downloads, and a file returned after the download was cancelled is discarded. When it is `null` (the default) the library downloads with Dio as before.
 
 * **CHANGED:**
   * Single ayahs (`playSingleAyah: true`) follow the mode too: in `streamOnly`, or in `streamAndSave` on mobile data with saving off, they stream without being downloaded.

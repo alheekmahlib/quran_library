@@ -416,7 +416,11 @@ class AudioCtrl extends GetxController {
           final double ratio = (rec / size).clamp(0.0, 1.0);
           state.progressString.value = (ratio * 100).toStringAsFixed(0);
           state.progress.value = ratio;
-          state.downloadProgress.value = rec;
+          // بالبايت دائمًا: المنزّل المخصّص يبلّغ نسبة لا بايتات.
+          // Always in bytes: a custom downloader reports a ratio, not bytes.
+          state.downloadProgress.value = state.fileSize.value > 0
+              ? (ratio * state.fileSize.value).round()
+              : rec;
           update(['surahDownloadManager_id']);
         },
       );

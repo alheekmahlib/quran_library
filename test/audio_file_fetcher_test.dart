@@ -134,4 +134,79 @@ void main() {
     expect(await AudioFileFetcher.hasContent('${temp.path}/none.mp3'), isFalse);
     expect(await AudioFileFetcher.hasContent(full.path), isTrue);
   });
+
+  group('المنزّل المخصّص (downloader)', () {
+    tearDown(() => AudioFileFetcher.downloader = null);
+
+    test('يُستخدم بدل Dio ويُنقل ملفه إلى المسار مع تبليغ التقدم', () async {
+      String? requestedUrl;
+      final staged = io.Directory('${temp.path}/staging')..createSync();
+      AudioFileFetcher.downloader = (url, {onProgress, cancelToken}) async {
+        requestedUrl = url;
+        onProgress?.call(0.5);
+        onProgress?.call(1.0);
+        final f = io.File('${staged.path}/bg.mp3');
+        await f.writeAsBytes([1, 2, 3, 4]);
+        return f.path;
+      };
+      final progress = <double>[];
+      final path = '${temp.path}/reader/001001.mp3';
+
+      final ok = await AudioFileFetcher.fetch(
+        'https://example.test/001001.mp3',
+        path,
+        onReceiveProgress: (rec, total) => progress.add(rec / total),
+      );
+
+      expect(ok, isTrue);
+      expect(requestedUrl, 'https://example.test/001001.mp3');
+      expect(progress, [0.5, 1.0]);
+      expect(await io.File(path).readAsBytes(), [1, 2, 3, 4]);
+      expect(filesIn(temp), ['reader/001001.mp3']);
+    });
+
+    test('ملف فارغ من المنزّل المخصّص يُرفض ويُحذف', () async {
+      AudioFileFetcher.downloader = (url, {onProgress, cancelToken}) async {
+        final f = io.File('${temp.path}/bg.mp3');
+        await f.create();
+        return f.path;
+      };
+      final path = '${temp.path}/001001.mp3';
+
+      expect(await AudioFileFetcher.fetch('https://example.test/a', path),
+          isFalse);
+      expect(filesIn(temp), isEmpty);
+    });
+
+    test('فشل المنزّل المخصّص يعيد false دون إنشاء ملف', () async {
+      AudioFileFetcher.downloader =
+          (url, {onProgress, cancelToken}) async => throw Exception('net');
+      final path = '${temp.path}/001001.mp3';
+
+      expect(await AudioFileFetcher.fetch('https://example.test/a', path),
+          isFalse);
+      expect(filesIn(temp), isEmpty);
+    });
+
+    test('الإلغاء يُمرَّر للمنزّل ولا يُعتمد ملفه بعد الإلغاء', () async {
+      final token = CancelToken();
+      CancelToken? received;
+      AudioFileFetcher.downloader = (url, {onProgress, cancelToken}) async {
+        received = cancelToken;
+        token.cancel();
+        // منزّل لا يحترم الإلغاء ويُرجع ملفًا كاملًا رغم ذلك.
+        final f = io.File('${temp.path}/bg.mp3');
+        await f.writeAsBytes([1, 2, 3]);
+        return f.path;
+      };
+      final path = '${temp.path}/001001.mp3';
+
+      expect(
+          await AudioFileFetcher.fetch('https://example.test/a', path,
+              cancelToken: token),
+          isFalse);
+      expect(received, same(token));
+      expect(filesIn(temp), isEmpty);
+    });
+  });
 }

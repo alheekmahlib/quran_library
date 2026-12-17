@@ -25,6 +25,7 @@ import 'package:preload_page_view/preload_page_view.dart'
     hide PageScrollPhysics, PageMetrics;
 
 import 'src/audio/audio.dart';
+import 'src/audio/data/audio_file_fetcher.dart' show AudioFileFetcher;
 import 'src/core/platform/io_helpers.dart';
 import 'src/core/utils/app_colors.dart';
 import 'src/core/utils/ui_helper.dart';

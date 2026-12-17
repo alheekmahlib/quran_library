@@ -5,6 +5,26 @@ import 'package:path/path.dart' as p;
 
 import '../../core/platform/io_helpers.dart' show Directory, File;
 
+/// منزّل مخصّص يحقنه التطبيق بدل Dio لتنزيل ملفات الصوت (السور والآيات)، مثل
+/// خدمة تحميل تعمل في الخلفية فيستمر التنزيل إن خرج المستخدم من التطبيق.
+///
+/// ينزّل [url] كاملًا ويُرجع مسار الملف المنزّل، ويرمي عند الفشل. عليه أن
+/// يراقب [cancelToken] ويوقف التنزيل عند إلغائه. [onProgress] بين 0 و1.
+/// إن أُغلق التطبيق قبل انتهاء التنزيل فطلب الرابط نفسه لاحقًا يمكنه أن يُرجع
+/// الملف الذي أكملته الخدمة في الخلفية بدل تنزيله من جديد.
+///
+/// له نفس شكل `TasmeeModelDownloader`، فتصلح دالة واحدة للاثنين.
+///
+/// Custom downloader injected by the app instead of Dio for audio files
+/// (surahs and ayahs), e.g. a background download service. Downloads [url]
+/// completely and returns the path of the downloaded file; throws on failure.
+/// It should stop when [cancelToken] is cancelled. [onProgress] is 0–1.
+typedef AudioFileDownloader = Future<String> Function(
+  String url, {
+  void Function(double progress)? onProgress,
+  CancelToken? cancelToken,
+});
+
 /// ينزّل ملفًا صوتيًا واحدًا تنزيلًا ذريًا: تُكتب البيانات في ملف مؤقت ولا
 /// يظهر الملف النهائي إلا بعد اكتمال التنزيل، فلا يُعتبر ملف مبتور تنزيلًا صالحًا.
 ///
@@ -21,6 +41,16 @@ class AudioFileFetcher {
   /// أقصى مدة بين دفعتين من البيانات، لا مدة التنزيل كله.
   /// Longest gap between two chunks, not the whole download.
   static const Duration receiveTimeout = Duration(seconds: 45);
+
+  /// المنزّل المخصّص لكل ملفات الصوت؛ إن بقي null يُستخدم Dio.
+  /// يضبطه التطبيق عبر `QuranLibrary.audioDownloader`.
+  ///
+  /// Custom downloader for every audio file; Dio is used while it is null.
+  static AudioFileDownloader? downloader;
+
+  /// مقياس تحويل نسبة التقدم من المنزّل المخصّص إلى (المستلم، الإجمالي).
+  /// Scale used to report a 0–1 progress as (received, total).
+  static const int progressScale = 1000000;
 
   static Dio newDio() => Dio(BaseOptions(
         connectTimeout: connectTimeout,
@@ -43,10 +73,15 @@ class AudioFileFetcher {
   /// يُحذف الملف المؤقت (`path + tempSuffix`) في كل حالات الفشل والإلغاء.
   /// استخدم [tempSuffix] مختلفًا لكل مستدعٍ قد يعمل بالتوازي على الملف نفسه.
   ///
+  /// عند ضبط [downloader] يُستعمل بدل Dio، ويُبلَّغ تقدّمه إلى
+  /// [onReceiveProgress] على صورة (نسبة × [progressScale]، [progressScale]).
+  ///
   /// Downloads [url] into [path]; returns `true` when [path] holds a complete
   /// file. The temporary file (`path + tempSuffix`) is removed on failure and
   /// on cancellation. Callers that may run concurrently on the same file must
-  /// use different [tempSuffix]es.
+  /// use different [tempSuffix]es. When [downloader] is set it replaces Dio
+  /// and its progress reaches [onReceiveProgress] as
+  /// (ratio × [progressScale], [progressScale]).
   static Future<bool> fetch(
     String url,
     String path, {
@@ -55,29 +90,53 @@ class AudioFileFetcher {
     ProgressCallback? onReceiveProgress,
     String tempSuffix = '.part',
   }) async {
-    final Dio client = dio ?? newDio();
+    final AudioFileDownloader? custom = downloader;
     final File tempFile = File('$path$tempSuffix');
+    // الملف الذي سيُنقل إلى [path]: المؤقت مع Dio، أو ما يُرجعه المنزّل المخصّص.
+    File source = tempFile;
     try {
       await Directory(p.dirname(path)).create(recursive: true);
       if (await tempFile.exists()) await tempFile.delete();
 
-      await client.download(
-        url,
-        tempFile.path,
-        cancelToken: cancelToken,
-        onReceiveProgress: onReceiveProgress,
-      );
+      if (custom != null) {
+        final String downloaded = await custom(
+          url,
+          cancelToken: cancelToken,
+          onProgress: onReceiveProgress == null
+              ? null
+              : (ratio) => onReceiveProgress(
+                    (ratio.clamp(0.0, 1.0) * progressScale).round(),
+                    progressScale,
+                  ),
+        );
+        source = File(downloaded);
+        if (cancelToken?.isCancelled ?? false) {
+          // منزّل لم يحترم الإلغاء: لا نعتبر ملفه تنزيلًا ناجحًا.
+          // A downloader that ignored cancellation: drop its file.
+          log('Download canceled: $url', name: 'AudioFileFetcher');
+          if (source.path != path) await _deleteQuietly(source);
+          return false;
+        }
+      } else {
+        await (dio ?? newDio()).download(
+          url,
+          tempFile.path,
+          cancelToken: cancelToken,
+          onReceiveProgress: onReceiveProgress,
+        );
+      }
 
-      if (!await hasContent(tempFile.path)) {
+      if (!await hasContent(source.path)) {
         log('Downloaded file is empty: $url', name: 'AudioFileFetcher');
-        await _deleteQuietly(tempFile);
+        await _deleteQuietly(source);
         return false;
       }
+      if (source.path == path) return true;
 
       final File target = File(path);
       try {
         if (await target.exists()) await target.delete();
-        await tempFile.rename(path);
+        await source.rename(path);
       } catch (e) {
         // بعض المنصات لا تدعم إعادة التسمية عبر أنظمة ملفات مختلفة: انسخ.
         // Some platforms cannot rename across filesystems: copy instead.
@@ -85,9 +144,9 @@ class AudioFileFetcher {
             name: 'AudioFileFetcher');
         try {
           if (await target.exists()) await target.delete();
-          await tempFile.copy(path);
+          await source.copy(path);
         } finally {
-          await _deleteQuietly(tempFile);
+          await _deleteQuietly(source);
         }
       }
       return await hasContent(path);

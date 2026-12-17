@@ -45,6 +45,24 @@ class QuranLibrary {
   /// instead of using the built-in conversion logic.
   static NumberConverterCallback? customNumberConverter;
 
+  /// منزّل مخصّص لملفات الصوت (السور والآيات) بدل Dio، مثل خدمة تحميل تعمل
+  /// في الخلفية فيستمر التنزيل إن خرج المستخدم من التطبيق. يُضبط مرة واحدة
+  /// قبل التشغيل، و`null` (الافتراضي) يعيد التنزيل عبر Dio. انظر
+  /// [AudioFileDownloader].
+  ///
+  /// Custom downloader for audio files (surahs and ayahs) used instead of Dio,
+  /// e.g. a background download service. Set it once before playback; `null`
+  /// (the default) downloads with Dio.
+  ///
+  /// ```dart
+  /// QuranLibrary.audioDownloader = myBackgroundDownloader;
+  /// TasmeeModelService.defaultDownloader = myBackgroundDownloader;
+  /// ```
+  static AudioFileDownloader? get audioDownloader =>
+      AudioFileFetcher.downloader;
+  static set audioDownloader(AudioFileDownloader? downloader) =>
+      AudioFileFetcher.downloader = downloader;
+
   /// [init] تقوم بتهيئة القرآن ويجب استدعاؤها قبل البدء في استخدام الحزمة
   ///
   /// [init] initializes the FlutterQuran,

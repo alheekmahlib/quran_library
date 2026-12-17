@@ -102,4 +102,63 @@ void main() {
     await s.deleteModel();
     expect(await s.isModelReady(), isFalse);
   });
+
+  group('المنزّل المخصّص (downloader)', () {
+    tearDown(() => TasmeeModelService.defaultDownloader = null);
+
+    test('يُستخدم بدل Dio ويُنقل ملفه إلى مكان النموذج', () async {
+      String? requestedUrl;
+      final s = TasmeeModelService(
+        modelUrl: 'https://example.test/model.onnx',
+        minValidBytes: 1024,
+        downloader: (url, {onProgress, cancelToken}) async {
+          requestedUrl = url;
+          onProgress?.call(0.5);
+          final f = File('${tmpDir.path}/staged.onnx');
+          await f.writeAsBytes(modelBytes);
+          return f.path;
+        },
+      );
+      var lastProgress = 0.0;
+
+      await s.downloadModel(onProgress: (p) => lastProgress = p);
+
+      expect(requestedUrl, 'https://example.test/model.onnx');
+      expect(lastProgress, 1.0);
+      expect(await s.isModelReady(), isTrue);
+      expect(await File('${tmpDir.path}/staged.onnx').exists(), isFalse);
+    });
+
+    test('defaultDownloader يسري على النسخ التي لا تمرّر منزّلًا', () async {
+      var calls = 0;
+      TasmeeModelService.defaultDownloader =
+          (url, {onProgress, cancelToken}) async {
+        calls++;
+        final f = File('${tmpDir.path}/staged.onnx');
+        await f.writeAsBytes(modelBytes);
+        return f.path;
+      };
+      final s = TasmeeModelService(minValidBytes: 1024);
+
+      await s.downloadModel();
+
+      expect(calls, 1);
+      expect(await s.isModelReady(), isTrue);
+    });
+
+    test('ملف ناقص من المنزّل المخصّص يُرفض ويُحذف', () async {
+      final staged = File('${tmpDir.path}/staged.onnx');
+      final s = TasmeeModelService(
+        minValidBytes: 1024,
+        downloader: (url, {onProgress, cancelToken}) async {
+          await staged.writeAsBytes(modelBytes.sublist(0, 16));
+          return staged.path;
+        },
+      );
+
+      await expectLater(s.downloadModel(), throwsException);
+      expect(await s.isModelReady(), isFalse);
+      expect(await staged.exists(), isFalse);
+    });
+  });
 }

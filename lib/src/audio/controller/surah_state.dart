@@ -103,8 +103,46 @@ class SurahState {
   RxBool isSheetOpen = false.obs;
   RxInt get currentAudioListSurahNum => (selectedSurahIndex.value + 1).obs;
 
+  /// طريقة تشغيل آيات السورة الحالية. / Current ayah playback mode.
+  final Rx<AyahPlaybackMode> ayahPlaybackMode =
+      AyahPlaybackMode.downloadFirst.obs;
+
+  /// حفظ الآيات في الخلفية على بيانات الجوال (وضع streamAndSave).
+  /// Background saving on mobile data (streamAndSave mode).
+  final RxBool saveAyahsOnMobileData = false.obs;
+
+  /// هل يظهر اختيار طريقة التشغيل للمستخدم في مدير التحميل؟
+  /// Whether users can pick the playback mode in the download manager.
+  final RxBool allowUserToChangeAyahPlayback = true.obs;
+
+  /// القيم الافتراضية التي يضبطها المطوّر عبر configureAyahPlayback.
+  /// Developer defaults set through configureAyahPlayback.
+  AyahPlaybackMode defaultAyahPlaybackMode = AyahPlaybackMode.downloadFirst;
+  bool defaultSaveAyahsOnMobileData = false;
+
+  /// حفظ آيات السورة الجاري تشغيلها في الخلفية (null إن لم يكن هناك تشغيل).
+  /// Background saving of the ayahs being played (null when idle).
+  AyahPrefetcher? ayahPrefetcher;
+
+  /// يوقف حفظ الآيات في الخلفية. / Stops the background ayah saving.
+  void cancelAyahPrefetch() {
+    ayahPrefetcher?.cancel();
+    ayahPrefetcher = null;
+  }
+
+  /// رقم آخر طلب تشغيل. يزداد عند الإيقاف كي يتخلى أي تشغيل ينتظر تنزيلًا
+  /// أو تجهيزًا عن البدء بعد أن أوقفه المستخدم.
+  ///
+  /// Id of the latest play request. It grows on pause/stop so a playback that
+  /// is still waiting on a download or setup gives up instead of starting
+  /// after the user stopped it.
+  int playRequestId = 0;
+
+  void invalidatePlayRequests() => playRequestId++;
+
   /// إيقاف جميع الاشتراكات / Cancel all subscriptions
   void cancelAllSubscriptions() {
+    cancelAyahPrefetch();
     _playerStateSubscription?.cancel();
     _currentIndexSubscription?.cancel();
     _surahPositionSubscription?.cancel();
@@ -115,6 +153,7 @@ class SurahState {
 
   /// إيقاف جميع الأصوات / Stop all audio
   Future<void> stopAllAudio() async {
+    invalidatePlayRequests();
     await audioPlayer.stop();
     isPlaying.value = false;
     cancelAllSubscriptions();

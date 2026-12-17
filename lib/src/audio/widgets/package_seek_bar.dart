@@ -129,10 +129,14 @@ class _PackageSliderWidgetState extends State<PackageSliderWidget> {
 
   @override
   Widget build(BuildContext context) {
-    _sliderValue = (widget.position?.inMilliseconds.toDouble() ??
-            widget.currentPosition!)
-        .clamp(0.0,
-            widget.duration?.inMilliseconds.toDouble() ?? widget.filesCount!);
+    // منع القسمة على صفر عندما يتعذّر معرفة حجم الملف (HEAD فاشل).
+    // Avoid a zero/negative range when the file size is unknown.
+    final double? durationMs = widget.duration?.inMilliseconds.toDouble();
+    final double rawMax = durationMs ?? widget.filesCount ?? 1.0;
+    final double maxValue = rawMax > 0 ? rawMax : 1.0;
+    _sliderValue =
+        (widget.position?.inMilliseconds.toDouble() ?? widget.currentPosition!)
+            .clamp(0.0, maxValue);
 
     return Directionality(
       textDirection: TextDirection.rtl,
@@ -160,8 +164,7 @@ class _PackageSliderWidgetState extends State<PackageSliderWidget> {
               ),
               child: Slider(
                 min: 0.0,
-                max: widget.duration?.inMilliseconds.toDouble() ??
-                    widget.filesCount!,
+                max: maxValue,
                 value: _sliderValue,
                 onChanged: (value) {
                   setState(() {

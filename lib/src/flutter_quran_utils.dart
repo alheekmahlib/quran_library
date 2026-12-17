@@ -1038,6 +1038,9 @@ class QuranLibrary {
     required int currentAyahUniqueNumber,
     required bool playSingleAyah,
     AyahAudioStyle? ayahAudioStyle,
+
+    /// Style of the download manager that [AyahPlaybackMode.downloadFirst]
+    /// opens before playing a surah that is not downloaded.
     AyahDownloadManagerStyle? ayahDownloadManagerStyle,
     bool? isDarkMode,
   }) async =>
@@ -1049,6 +1052,82 @@ class QuranLibrary {
         ayahDownloadManagerStyle: ayahDownloadManagerStyle,
         isDarkMode: isDarkMode,
       );
+
+  /// يعرض مدير تنزيل آيات السور، وفيه اختيار طريقة التشغيل.
+  ///
+  /// Opens the ayah download manager sheet so the user can download or delete
+  /// surah ayah audio and pick the playback mode.
+  Future<void> showAyahDownloadManager(
+    BuildContext? context, {
+    int? initialSurahToDownload,
+    AyahAudioStyle? ayahAudioStyle,
+    AyahDownloadManagerStyle? ayahDownloadManagerStyle,
+    bool? isDarkMode,
+  }) async =>
+      await AudioCtrl.instance.showAyahDownloadManager(
+        context,
+        initialSurahToDownload: initialSurahToDownload,
+        ayahStyle: ayahAudioStyle,
+        style: ayahDownloadManagerStyle,
+        isDark: isDarkMode,
+      );
+
+  /// يضبط طريقة تشغيل آيات السورة الافتراضية، وهل يستطيع المستخدم تغييرها.
+  ///
+  /// - [defaultMode]: الطريقة المستخدمة ما لم يختر المستخدم غيرها
+  ///   (الافتراضي [AyahPlaybackMode.downloadFirst]).
+  /// - [defaultSaveOnMobileData]: حفظ الآيات في الخلفية على بيانات الجوال في
+  ///   وضع [AyahPlaybackMode.streamAndSave] (الافتراضي `false`).
+  /// - [allowUserToChange]: إظهار اختيار الطريقة في مدير تحميل الآيات. عند
+  ///   `false` يُخفى الاختيار وتُفرض القيم الافتراضية.
+  ///
+  /// Sets the default ayah playback mode and whether users may change it.
+  /// [defaultMode] applies until the user picks another one; with
+  /// [allowUserToChange] `false` the picker in the download manager is hidden
+  /// and the defaults are enforced. Call it once, e.g. at app start.
+  ///
+  /// Example:
+  /// ```dart
+  /// QuranLibrary().configureAyahPlayback(
+  ///   defaultMode: AyahPlaybackMode.streamAndSave,
+  ///   defaultSaveOnMobileData: false,
+  /// );
+  /// ```
+  void configureAyahPlayback({
+    AyahPlaybackMode defaultMode = AyahPlaybackMode.downloadFirst,
+    bool defaultSaveOnMobileData = false,
+    bool allowUserToChange = true,
+  }) =>
+      AudioCtrl.instance.configureAyahPlayback(
+        defaultMode: defaultMode,
+        defaultSaveOnMobileData: defaultSaveOnMobileData,
+        allowUserToChange: allowUserToChange,
+      );
+
+  /// طريقة تشغيل آيات السورة الحالية. / The current ayah playback mode.
+  AyahPlaybackMode get ayahPlaybackMode =>
+      AudioCtrl.instance.state.ayahPlaybackMode.value;
+
+  /// يغيّر طريقة تشغيل آيات السورة ويحفظها، كما لو اختارها المستخدم (مثلًا من
+  /// شاشة إعدادات تطبيقك). يسري من التشغيل التالي.
+  ///
+  /// Changes the ayah playback mode and saves it as if the user picked it
+  /// (e.g. from your app's settings screen). Applies from the next playback.
+  void setAyahPlaybackMode(AyahPlaybackMode mode) =>
+      AudioCtrl.instance.setAyahPlaybackMode(mode);
+
+  /// هل تُحفظ الآيات في الخلفية على بيانات الجوال في وضع
+  /// [AyahPlaybackMode.streamAndSave]؟
+  ///
+  /// Whether ayahs are saved in the background on mobile data in
+  /// [AyahPlaybackMode.streamAndSave].
+  bool get saveAyahsOnMobileData =>
+      AudioCtrl.instance.state.saveAyahsOnMobileData.value;
+
+  /// يفعّل حفظ الآيات في الخلفية على بيانات الجوال أو يعطّله، ويحفظ الاختيار.
+  /// Turns background saving on mobile data on or off, and saves the choice.
+  void setSaveAyahsOnMobileData(bool enabled) =>
+      AudioCtrl.instance.setSaveAyahsOnMobileData(enabled);
 
   /// ينتقل إلى الآية التالية وبدء تشغيلها صوتياً.
   /// يتم استخدام هذه الدالة للتنقل السريع للآية التالية أثناء التشغيل الصوتي.

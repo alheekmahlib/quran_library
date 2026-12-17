@@ -57,6 +57,18 @@ class AyahDownloadManagerStyle {
   // Count text
   final AyahCountTextBuilder? countTextBuilder;
 
+  // Playback mode selector and "play now" banner
+  final String? playbackModeTitleText;
+  final String? downloadFirstModeText;
+  final String? streamAndSaveModeText;
+  final String? streamOnlyModeText;
+  final String? downloadFirstModeDescription;
+  final String? streamAndSaveModeDescription;
+  final String? streamOnlyModeDescription;
+  final String? saveOnMobileDataText;
+  final String? surahNotDownloadedText;
+  final String? playNowText;
+
   const AyahDownloadManagerStyle({
     this.titleText,
     this.titleTextStyle,
@@ -92,6 +104,16 @@ class AyahDownloadManagerStyle {
     this.backgroundColor,
     this.changeReaderWidget,
     this.surahNumberDecorationColor,
+    this.playbackModeTitleText,
+    this.downloadFirstModeText,
+    this.streamAndSaveModeText,
+    this.streamOnlyModeText,
+    this.downloadFirstModeDescription,
+    this.streamAndSaveModeDescription,
+    this.streamOnlyModeDescription,
+    this.saveOnMobileDataText,
+    this.surahNotDownloadedText,
+    this.playNowText,
   });
 
   AyahDownloadManagerStyle copyWith({
@@ -132,6 +154,16 @@ class AyahDownloadManagerStyle {
     Widget? changeReaderWidget,
     AyahCountTextBuilder? countTextBuilder,
     Color? surahNumberDecorationColor,
+    String? playbackModeTitleText,
+    String? downloadFirstModeText,
+    String? streamAndSaveModeText,
+    String? streamOnlyModeText,
+    String? downloadFirstModeDescription,
+    String? streamAndSaveModeDescription,
+    String? streamOnlyModeDescription,
+    String? saveOnMobileDataText,
+    String? surahNotDownloadedText,
+    String? playNowText,
   }) {
     return AyahDownloadManagerStyle(
       titleText: titleText ?? this.titleText,
@@ -173,6 +205,23 @@ class AyahDownloadManagerStyle {
       changeReaderWidget: changeReaderWidget ?? this.changeReaderWidget,
       surahNumberDecorationColor:
           surahNumberDecorationColor ?? this.surahNumberDecorationColor,
+      playbackModeTitleText:
+          playbackModeTitleText ?? this.playbackModeTitleText,
+      downloadFirstModeText:
+          downloadFirstModeText ?? this.downloadFirstModeText,
+      streamAndSaveModeText:
+          streamAndSaveModeText ?? this.streamAndSaveModeText,
+      streamOnlyModeText: streamOnlyModeText ?? this.streamOnlyModeText,
+      downloadFirstModeDescription:
+          downloadFirstModeDescription ?? this.downloadFirstModeDescription,
+      streamAndSaveModeDescription:
+          streamAndSaveModeDescription ?? this.streamAndSaveModeDescription,
+      streamOnlyModeDescription:
+          streamOnlyModeDescription ?? this.streamOnlyModeDescription,
+      saveOnMobileDataText: saveOnMobileDataText ?? this.saveOnMobileDataText,
+      surahNotDownloadedText:
+          surahNotDownloadedText ?? this.surahNotDownloadedText,
+      playNowText: playNowText ?? this.playNowText,
     );
   }
 
@@ -258,6 +307,22 @@ class AyahDownloadManagerStyle {
       countTextBuilder: null,
       changeReaderWidget: null,
       surahNumberDecorationColor: Colors.teal.withValues(alpha: 0.6),
+
+      // Playback mode
+      playbackModeTitleText: 'طريقة تشغيل آيات السورة',
+      downloadFirstModeText: 'تحميل أولًا',
+      streamAndSaveModeText: 'تشغيل وحفظ',
+      streamOnlyModeText: 'تشغيل فقط',
+      downloadFirstModeDescription:
+          'تظهر هذه النافذة لتحميل السورة، ثم يبدأ التشغيل تلقائيًا بعد اكتمال التحميل.',
+      streamAndSaveModeDescription:
+          'يبدأ التشغيل فورًا، وتُحفظ الآيات القادمة أثناء الاستماع لتصبح متاحة دون اتصال.',
+      streamOnlyModeDescription:
+          'يبدأ التشغيل فورًا من الإنترنت دون حفظ أي ملفات.',
+      saveOnMobileDataText: 'الحفظ أثناء الاستماع عبر بيانات الجوال',
+      surahNotDownloadedText:
+          'آيات هذه السورة غير محمّلة بالكامل. حمّلها ليبدأ التشغيل تلقائيًا بعد اكتمال التحميل.',
+      playNowText: 'تشغيل الآن دون تحميل',
     );
   }
 }

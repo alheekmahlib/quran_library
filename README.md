@@ -119,7 +119,7 @@ Add the dependency to your `pubspec.yaml`:
 
 ```yaml
 dependencies:
-  quran_library: ^5.2.0
+  quran_library: ^5.3.0
 ```
 
 Then import it:
@@ -879,6 +879,31 @@ await quran.playAyah(
 
 await quran.seekNextAyah(context: context, currentAyahUniqueNumber: 5);
 await quran.seekPreviousAyah(context: context, currentAyahUniqueNumber: 10);
+```
+
+#### How a surah's ayahs are played
+
+When `playSingleAyah` is `false` and the surah is not fully downloaded, `AyahPlaybackMode` decides what happens:
+
+| Mode | Behavior |
+|---|---|
+| `downloadFirst` (default) | Opens the ayah download manager on the surah. Playback starts by itself when the download finishes, or right away by streaming with **Play now without downloading**. |
+| `streamAndSave` | Starts at once, streaming missing ayahs and saving the next 5 in the background so the surah becomes available offline. Saving on mobile data is off unless enabled. |
+| `streamOnly` | Starts at once by streaming; nothing is saved. |
+
+Users pick the mode at the top of the ayah download manager, and the choice is saved. On web every mode streams.
+
+```dart
+// Defaults for your app; users can still change them unless allowUserToChange is false.
+quran.configureAyahPlayback(
+  defaultMode: AyahPlaybackMode.streamAndSave,
+  defaultSaveOnMobileData: false,
+  allowUserToChange: true,
+);
+
+quran.setAyahPlaybackMode(AyahPlaybackMode.streamOnly); // e.g. from your settings screen
+quran.setSaveAyahsOnMobileData(true);
+await quran.showAyahDownloadManager(context);
 ```
 
 ### Surah playback

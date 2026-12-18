@@ -1,3 +1,10 @@
+## 5.3.1
+
+* **FIX:**
+  * The library could keep reporting "no internet" after the app returned from the background, because a network change that happened meanwhile was never delivered. The connection is now checked again when the app resumes, and a disconnect that was still being confirmed when the app was paused is dropped.
+  * Networks reported as `other`, `bluetooth` or `satellite` were treated as offline; iOS can report a VPN as `other`. `other` and `bluetooth` now count as connected, and `satellite` counts as mobile data, so `streamAndSave` does not save ayahs over it unless saving on mobile data is on.
+  * `QuranLibrary.init()` threw when the first network check failed on the device. It now completes, and the check is repeated after 3 seconds, then at growing intervals up to 1 minute.
+
 ## 5.3.0
 
 * **ADD:**

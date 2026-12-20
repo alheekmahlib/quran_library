@@ -122,8 +122,7 @@ class TasmeeModelService {
     void Function(double progress)? onProgress,
     CancelToken? cancelToken,
   ) async {
-    log('TasmeeModelService: downloading model (custom)…',
-        name: 'TasmeeModel');
+    log('TasmeeModelService: downloading model (custom)…', name: 'TasmeeModel');
     final downloaded = await downloader(
       _modelUrl,
       onProgress: onProgress,

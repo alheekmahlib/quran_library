@@ -119,7 +119,7 @@ Add the dependency to your `pubspec.yaml`:
 
 ```yaml
 dependencies:
-  quran_library: ^5.3.1
+  quran_library: ^5.3.1+1
 ```
 
 Then import it:

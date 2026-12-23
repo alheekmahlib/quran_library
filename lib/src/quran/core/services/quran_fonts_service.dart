@@ -206,6 +206,16 @@ class QuranFontsService {
     required RxDouble progress,
     required RxBool ready,
   }) {
+    if (kIsWeb) {
+      // Web has no on-disk font cache: each page font is fetched on
+      // demand when its page is built (ensurePagesLoaded in page_build).
+      // Preloading all remaining pages would re-download, gunzip and
+      // register 604 fonts (~67MB) on every session for no benefit, so
+      // report ready immediately and stay lazy.
+      progress.value = 1.0;
+      ready.value = true;
+      return Future.value();
+    }
     if (allLoaded) {
       progress.value = 1.0;
       ready.value = true;

@@ -3,6 +3,7 @@ import 'dart:convert' show jsonDecode, jsonEncode;
 import 'dart:developer' show log;
 import 'dart:math' as math show max, min;
 import 'dart:ui';
+import 'dart:ui' as ui show Image;
 
 // import 'dart:ui';
 
@@ -14,6 +15,7 @@ import 'package:flutter/gestures.dart';
 // ignore: deprecated_member_use
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
+import 'package:flutter/scheduler.dart' show SchedulerBinding, SchedulerPhase;
 import 'package:flutter/services.dart';
 import 'package:flutter_scale_kit/flutter_scale_kit.dart';
 import 'package:flutter_svg/svg.dart';
@@ -125,6 +127,7 @@ part 'src/quran/presentation/widgets/display_modes/dual_page_view.dart';
 part 'src/quran/presentation/widgets/display_modes/quran_with_tafsir_side.dart';
 part 'src/quran/presentation/widgets/display_modes/single_scrollable_page.dart';
 part 'src/quran/presentation/widgets/download_fonts_page/custom_span.dart';
+part 'src/quran/presentation/widgets/download_fonts_page/line_raster.dart';
 part 'src/quran/presentation/widgets/download_fonts_page/page_build.dart';
 part 'src/quran/presentation/widgets/download_fonts_page/qpc_v4_flowing_text.dart';
 part 'src/quran/presentation/widgets/download_fonts_page/quran_fonts_page.dart';

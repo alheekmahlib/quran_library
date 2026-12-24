@@ -12,6 +12,17 @@ you must comply with the following conditions (summarized from QUL guidance):
 2. Follow upstream terms: Always comply with KFGQPC and QUL terms when
    distributing applications that include or bundle these assets.
 
+Copyright and attribution:
+- The Quranic fonts of the Madinah Mushaf (QCF, KFGQPC Uthmanic) and the Mushaf
+  text and page layout are the work of the King Fahd Glorious Quran Printing
+  Complex in Madinah, and all rights in them remain with the Complex.
+  الخطوط القرآنية ونص المصحف وتخطيط صفحاته من إنتاج مجمع الملك فهد لطباعة
+  المصحف الشريف بالمدينة المنورة، وجميع حقوقها محفوظة له.
+- The QCF fonts and layout data in this package were obtained through the
+  Quranic Universal Library (QUL).
+- Nothing in the LICENSE file grants any right in these resources. Applications
+  that bundle them are encouraged to credit the Complex in their interface.
+
 References:
 - KFGQPC Developer Portal: https://qurancomplex.gov.sa/quran-dev/
 - Quranic Universal Library (QUL): https://qul.tarteel.ai/

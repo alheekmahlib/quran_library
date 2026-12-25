@@ -102,8 +102,8 @@ class QuranLibrary {
         storage.read(storageConstants.isDownloadedCodeV4Fonts) ?? false;
     quranCtrl.state.isBold.value =
         storage.read(storageConstants.isBold) ?? false;
-    quranCtrl.state.fontsSelected.value =
-        storage.read(storageConstants.fontsSelected) ?? 0;
+    // الرواية المختارة يقرؤها loadQuranDataV3 أدناه مع بياناتها.
+    unawaited(quranCtrl.refreshDownloadedRecitations());
     quranCtrl.state.fontsDownloadedList.value = (storage
             .read<List<dynamic>>(storageConstants.fontsDownloadedList)
             ?.cast<int>() ??
@@ -536,9 +536,7 @@ class QuranLibrary {
   /// To set the font type you want to use, just give a value to [setFontsSelected]
   ///
   set setFontsSelected(int index) {
-    quranCtrl.state.fontsSelected.value = index;
-    GetStorage().write(_StorageConstants().fontsSelected, index);
-    Get.forceAppUpdate(); // تحديث إجباري للواجهة بعد تغيير نوع الخط
+    unawaited(quranCtrl.selectRecitation(QuranRecitation.fromIndex(index)));
   }
 
   /// يقوم بتعيين علامة مرجعية باستخدام [ayahId] و[page] و[bookmarkId] المحددة.

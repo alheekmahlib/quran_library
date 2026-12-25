@@ -1044,7 +1044,7 @@ class AudioControlExample extends StatelessWidget {
 
 ## Fonts & Text Styles
 
-The Mushaf fonts (QPC v4 with Tajweed) are **bundled with the package**. Nothing needs to be downloaded, and the Mushaf works offline right away.
+The Hafs Mushaf fonts (QPC v4 with Tajweed) are **bundled with the package**. Nothing needs to be downloaded, and the Mushaf works offline right away.
 
 ```dart
 final quran = QuranLibrary();
@@ -1063,6 +1063,27 @@ Widget dialog = quran.getFontsDownloadDialog(
 );
 Widget picker = quran.getFontsDownloadWidget(context, languageCode: 'ar');
 ```
+
+### Riwayat
+
+The font picker also offers **Warsh ʿan Nāfiʿ** as a full printed Mushaf. It is not bundled: users download it once (about 60 MB) with the button in the picker, or from code:
+
+```dart
+final ctrl = QuranCtrl.instance;
+await ctrl.downloadRecitation(QuranRecitation.warsh);  // resumes if interrupted
+await ctrl.selectRecitation(QuranRecitation.warsh);    // needs the download
+ctrl.cancelRecitationDownload();
+await ctrl.deleteRecitation(QuranRecitation.warsh);    // back to Hafs if shown
+
+ctrl.state.recitationDownloadProgress;                 // RxDouble, 0.0-1.0
+RiwayahFilesService.baseUrl = 'https://…/riwayat';     // your own server
+```
+
+Choosing a riwayah changes the whole Mushaf: text, page lines, ayah numbers and reciters. Things to know:
+
+- **Ayah numbers follow the riwayah.** Warsh has 6214 ayahs, so `ayahUQNumber` is not the Hafs number. `AyahModel.hafsFirstUQ`/`hafsLastUQ` give the matching Hafs ayahs and `QuranCtrl.getAyahByHafsUq` goes the other way. Tafsir, translations and saved bookmarks are matched for you.
+- **Reciters are per riwayah.** Warsh has Abdul Basit (ayahs and surahs) and Al-Husary (surahs). Add more through `ReadersConstants.riwayahAyahReaders` and `riwayahSurahReaders`. `customAyahReaders` and `customSurahReaders` stay for Hafs.
+- **Hafs only:** Tajweed colors and rules, the ten qirāʾāt tab, word info and Tasmeeʿ are hidden for other riwayat.
 
 Ready-made text styles that use the bundled fonts:
 

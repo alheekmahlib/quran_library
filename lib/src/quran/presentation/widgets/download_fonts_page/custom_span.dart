@@ -116,7 +116,8 @@ TextSpan _qpcV4SpanSegment({
   }
 
   final GestureRecognizer recognizer;
-  if (!wordInfoCtrl.isWordSelectionEnabled) {
+  // بيانات الكلمات (القراءات والإعراب والتصريف) على كلمات حفص.
+  if (!wordInfoCtrl.isWordSelectionEnabled || !quranCtrl.isHafs) {
     // تحديد الكلمة معطّل: الضغط القصير لا يفعل شيئاً، الضغط المطوّل يفتح قائمة الآية
     recognizer = TapLongPressRecognizer(
       shortHoldDuration: const Duration(milliseconds: 150),

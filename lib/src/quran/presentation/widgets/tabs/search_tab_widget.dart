@@ -175,6 +175,8 @@ class _SearchTabState extends State<_SearchTab> {
                                 const TextStyle(
                                   color: Colors.white,
                                   fontFamily: 'surahName',
+                                  // تباعد الحروف الموروث من سمة Material يعطّل ligature اسم السورة.
+                                  letterSpacing: 0,
                                   fontSize: 28,
                                   package: 'quran_library',
                                 ),

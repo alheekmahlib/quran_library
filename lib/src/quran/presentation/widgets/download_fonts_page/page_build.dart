@@ -81,83 +81,88 @@ class PageBuild extends StatelessWidget {
     }
 
     return RepaintBoundary(
-      child: FittedBox(
-        fit: BoxFit.scaleDown,
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.center,
-          children: blocks.map((b) {
-            // عند عرض سورة واحدة: نتجاهل الهيدر/البسملة من الـ layout ونتركها للـ SurahPage.
-            if (surahFilterNumber != null &&
-                (b is QpcV4SurahHeaderBlock || b is QpcV4BasmallahBlock)) {
-              return const SizedBox.shrink();
-            }
+      child: LineRasterPage(
+        child: FittedBox(
+          fit: BoxFit.scaleDown,
+          child: LineRasterPage(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.center,
+              children: blocks.map((b) {
+                // عند عرض سورة واحدة: نتجاهل الهيدر/البسملة من الـ layout ونتركها للـ SurahPage.
+                if (surahFilterNumber != null &&
+                    (b is QpcV4SurahHeaderBlock || b is QpcV4BasmallahBlock)) {
+                  return const SizedBox.shrink();
+                }
 
-            if (b is QpcV4SurahHeaderBlock) {
-              return SurahHeaderWidget(
-                b.surahNumber,
-                bannerStyle: bannerStyle ??
-                    BannerStyle.downloadFonts(isDark: isDark, context: context),
-                surahNameStyle: surahNameStyle ??
-                    SurahNameStyle.downloadFonts(
-                        isDark: isDark, context: context),
-                onSurahBannerPress: onSurahBannerPress,
-                isDark: isDark,
-              );
-            }
+                if (b is QpcV4SurahHeaderBlock) {
+                  return SurahHeaderWidget(
+                    b.surahNumber,
+                    bannerStyle: bannerStyle ??
+                        BannerStyle.downloadFonts(
+                            isDark: isDark, context: context),
+                    surahNameStyle: surahNameStyle ??
+                        SurahNameStyle.downloadFonts(
+                            isDark: isDark, context: context),
+                    onSurahBannerPress: onSurahBannerPress,
+                    isDark: isDark,
+                  );
+                }
 
-            if (b is QpcV4BasmallahBlock) {
-              return BasmallahWidget(
-                surahNumber: b.surahNumber,
-                basmalaStyle: basmalaStyle ??
-                    BasmalaStyle.downloadFonts(
-                        isDark: isDark, context: context),
-              );
-            }
+                if (b is QpcV4BasmallahBlock) {
+                  return BasmallahWidget(
+                    surahNumber: b.surahNumber,
+                    basmalaStyle: basmalaStyle ??
+                        BasmalaStyle.downloadFonts(
+                            isDark: isDark, context: context),
+                  );
+                }
 
-            if (b is QpcV4AyahLineBlock) {
-              final filteredSegments = (surahFilterNumber == null)
-                  ? b.segments
-                  : b.segments
-                      .where((s) => s.surahNumber == surahFilterNumber)
-                      .toList(growable: false);
+                if (b is QpcV4AyahLineBlock) {
+                  final filteredSegments = (surahFilterNumber == null)
+                      ? b.segments
+                      : b.segments
+                          .where((s) => s.surahNumber == surahFilterNumber)
+                          .toList(growable: false);
 
-              if (filteredSegments.isEmpty) {
+                  if (filteredSegments.isEmpty) {
+                    return const SizedBox.shrink();
+                  }
+
+                  return RepaintBoundary(
+                    child: QpcV4RichTextLine(
+                      pageIndex: pageIndex,
+                      textColor: textColor,
+                      isDark: isDark,
+                      bookmarks: bookmarks,
+                      onAyahLongPress: onAyahLongPress,
+                      bookmarkList: bookmarkList,
+                      ayahIconColor: ayahIconColor,
+                      showAyahBookmarkedIcon: showAyahBookmarkedIcon,
+                      bookmarksAyahs: bookmarksAyahs,
+                      bookmarksColor: bookmarksColor,
+                      customBookmarksColor: customBookmarksColor,
+                      ayahSelectedBackgroundColor: ayahSelectedBackgroundColor,
+                      context: context,
+                      quranCtrl: quranCtrl,
+                      segments: filteredSegments,
+                      isFontsLocal: isFontsLocal ?? false,
+                      fontsName: fontsName ?? '',
+                      fontFamilyOverride: null,
+                      fontPackageOverride: null,
+                      usePaintColoring: true,
+                      ayahBookmarked: ayahBookmarked,
+                      isAyahBookmarked: isAyahBookmarked,
+                      isCentered: b.isCentered,
+                      onPagePress: onPagePress,
+                    ),
+                  );
+                }
+
                 return const SizedBox.shrink();
-              }
-
-              return RepaintBoundary(
-                child: QpcV4RichTextLine(
-                  pageIndex: pageIndex,
-                  textColor: textColor,
-                  isDark: isDark,
-                  bookmarks: bookmarks,
-                  onAyahLongPress: onAyahLongPress,
-                  bookmarkList: bookmarkList,
-                  ayahIconColor: ayahIconColor,
-                  showAyahBookmarkedIcon: showAyahBookmarkedIcon,
-                  bookmarksAyahs: bookmarksAyahs,
-                  bookmarksColor: bookmarksColor,
-                  customBookmarksColor: customBookmarksColor,
-                  ayahSelectedBackgroundColor: ayahSelectedBackgroundColor,
-                  context: context,
-                  quranCtrl: quranCtrl,
-                  segments: filteredSegments,
-                  isFontsLocal: isFontsLocal ?? false,
-                  fontsName: fontsName ?? '',
-                  fontFamilyOverride: null,
-                  fontPackageOverride: null,
-                  usePaintColoring: true,
-                  ayahBookmarked: ayahBookmarked,
-                  isAyahBookmarked: isAyahBookmarked,
-                  isCentered: b.isCentered,
-                  onPagePress: onPagePress,
-                ),
-              );
-            }
-
-            return const SizedBox.shrink();
-          }).toList(),
+              }).toList(),
+            ),
+          ),
         ),
       ),
     );

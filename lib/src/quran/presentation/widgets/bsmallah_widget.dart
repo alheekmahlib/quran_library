@@ -52,23 +52,27 @@ class BasmallahWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // بسملة ورش مرسومة في خط مصحفه، بضبطه.
+    final riwayah = QuranFontsService.riwayahFonts;
     return Padding(
       padding:
           EdgeInsets.symmetric(vertical: basmalaStyle?.verticalPadding ?? 24.0),
       child: Center(
         child: Text(
-          surahNumber == 2
-              ? 'ﲚﲛﲞﲤ'
-              : surahNumber == 95 || surahNumber == 97
-                  ? 'ﭗﲫﲮﲴ'
-                  : 'ﲪﲫﲮﲴ',
+          riwayah != null
+              ? riwayah.basmala
+              : surahNumber == 2
+                  ? 'ﲚﲛﲞﲤ'
+                  : surahNumber == 95 || surahNumber == 97
+                      ? 'ﭗﲫﲮﲴ'
+                      : 'ﲪﲫﲮﲴ',
           textAlign: TextAlign.center,
           style: TextStyle(
-            fontFamily: 'bismillah',
+            fontFamily: riwayah?.basmalaFamily ?? 'bismillah',
             fontSize: basmalaStyle?.basmalaFontSize ?? 50,
             height: 2,
             color: basmalaStyle?.basmalaColor ?? Colors.black,
-            package: 'quran_library',
+            package: riwayah == null ? 'quran_library' : null,
           ),
         ),
       ),

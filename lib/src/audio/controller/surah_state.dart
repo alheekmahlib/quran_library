@@ -41,13 +41,17 @@ class SurahState {
   var activeButton = RxString('');
   final TextEditingController textEditingController = TextEditingController();
   RxInt surahReaderIndex = 0.obs;
+
+  /// الرواية التي يعود إليها رقما القارئين المختارين.
+  QuranRecitation readersRecitation = QuranRecitation.hafsMushafTajweed;
   // هيكل البيانات: {"readerIndex_surahNumber": bool}
   // مثال: {"0_1": true} يعني القارئ رقم 0، السورة رقم 1 محملة
   final Rx<Map<String, bool>> surahDownloadStatus = Rx<Map<String, bool>>({});
 
   /// التحقق من تحميل سورة معينة للقارئ الحالي
   RxBool isSurahDownloadedByNumber(int surahNumber) {
-    String key = '${surahReaderIndex.value}_$surahNumber';
+    String key =
+        '${AudioCtrl.instance.readerKey(surahReaderIndex.value)}_$surahNumber';
     return (surahDownloadStatus.value[key] ?? false).obs;
   }
 
@@ -80,6 +84,12 @@ class SurahState {
   /// ===== single verse =====
 
   RxInt currentAyahUniqueNumber = 1.obs;
+
+  /// الآية المحمّلة في المشغّل، أو null إن كان المحمّل سورة. لا تتأثر بتصفح
+  /// المصحف بخلاف [currentAyahUniqueNumber]، وبها يعرف زرا شاشة القفل الوضع.
+  ///
+  /// The ayah loaded in the player, null when a surah is loaded.
+  int? loadedAyahUq;
 
   int tmpDownloadedAyahsCount = 0;
   RxInt ayahReaderIndex = 0.obs;

@@ -1,19 +1,22 @@
 import 'dart:async' show Completer, StreamSubscription, Timer, unawaited;
-import 'dart:convert' show jsonDecode, jsonEncode;
+import 'dart:convert' show jsonDecode, jsonEncode, utf8;
 import 'dart:developer' show log;
 import 'dart:math' as math show max, min;
 import 'dart:ui';
+import 'dart:ui' as ui show Image;
 
 // import 'dart:ui';
 
 import 'package:arabic_justified_text/arabic_justified_text.dart';
 import 'package:archive/archive.dart' show GZipDecoder, ZipDecoder;
+import 'package:crypto/crypto.dart' show sha256;
 import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/gestures.dart';
 // ignore: deprecated_member_use
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
+import 'package:flutter/scheduler.dart' show SchedulerBinding, SchedulerPhase;
 import 'package:flutter/services.dart';
 import 'package:flutter_scale_kit/flutter_scale_kit.dart';
 import 'package:flutter_svg/svg.dart';
@@ -65,8 +68,10 @@ part 'src/quran/core/extensions/sajda_extension.dart';
 part 'src/quran/core/extensions/string_extensions.dart';
 part 'src/quran/core/extensions/surah_info_extension.dart';
 part 'src/quran/core/extensions/text_span_extension.dart';
+part 'src/quran/core/helpers/hafs_numbering.dart';
 part 'src/quran/core/helpers/page_font_size.dart';
 part 'src/quran/core/services/quran_fonts_service.dart';
+part 'src/quran/core/services/riwayah_service.dart';
 part 'src/quran/core/services/sura_json_files_service.dart';
 part 'src/quran/core/services/word_audio_service.dart';
 part 'src/quran/core/services/zip_download_service.dart';
@@ -125,6 +130,7 @@ part 'src/quran/presentation/widgets/display_modes/dual_page_view.dart';
 part 'src/quran/presentation/widgets/display_modes/quran_with_tafsir_side.dart';
 part 'src/quran/presentation/widgets/display_modes/single_scrollable_page.dart';
 part 'src/quran/presentation/widgets/download_fonts_page/custom_span.dart';
+part 'src/quran/presentation/widgets/download_fonts_page/line_raster.dart';
 part 'src/quran/presentation/widgets/download_fonts_page/page_build.dart';
 part 'src/quran/presentation/widgets/download_fonts_page/qpc_v4_flowing_text.dart';
 part 'src/quran/presentation/widgets/download_fonts_page/quran_fonts_page.dart';

@@ -3,8 +3,8 @@ part of '/quran.dart';
 /// خدمة تحميل كسول (lazy) وتسجيل خطوط QCF4 المضغوطة (tajweed).
 ///
 /// الخطوط مخزّنة كملفات `.ttf.gz` في assets. عند الحاجة يتم فك ضغطها
-/// وتسجيلها عبر [loadFontFromList]. تُحفظ النسخ المفكوكة على القرص
-/// (على المنصات غير الويب) لتسريع التشغيلات اللاحقة.
+/// وتسجيلها عبر [loadFontFromList]. لا تُحفظ نسخة مفكوكة على القرص: فك
+/// الصفحة يستغرق نحو 1ms في الخلفية، بينما كانت النسخ تبلغ 167MB.
 ///
 /// **التحميل الكسول**: تُحمّل فقط الصفحات القريبة من الصفحة الحالية،
 /// ثم تُكمَل بقية الصفحات في الخلفية تدريجيًا.
@@ -12,19 +12,6 @@ class QuranFontsService {
   QuranFontsService._();
 
   static const int _totalPages = 604;
-
-  /// إصدار كاش الخطوط المفكوكة على القرص.
-  ///
-  /// يُرفع هذا الرقم عند أي تحديث لملفات الخطوط في assets كي تُبطَل
-  /// النسخ المفكوكة القديمة لدى المستخدمين القدامى وتُعاد من الـ assets
-  /// تلقائيًا (فحص الوجود وحده لا يكشف تغيّر محتوى الخط).
-  ///
-  /// بدأ من 2 لأن 4.2.0 حدّثت خطوط 80+ صفحة بينما كاش الإصدارات
-  /// السابقة بلا ملف إصدار أصلاً — فيُفرَّغ عند أول ترقية للنسخة هذه.
-  static const int _cacheVersion = 2;
-
-  /// اسم ملف العلم الذي يُخزَّن فيه رقم إصدار الكاش داخل مجلد الخطوط.
-  static const String _cacheVersionFileName = 'cache_version.txt';
 
   /// الصفحات المحمّلة في هذا التشغيل (1-based).
   static final Set<int> _loadedPages = {};
@@ -35,12 +22,15 @@ class QuranFontsService {
   /// Future واحد لتحميل الخلفية لمنع التكرار.
   static Future<void>? _backgroundLoadFuture;
 
-  /// كاش مجلد الخطوط المفكوكة (يُهيّأ مرة واحدة).
-  static Directory? _cacheDir;
-  static bool _cacheDirInitialized = false;
+  /// حذف مجلد الخطوط المفكوكة الذي أنشأته الإصدارات السابقة (مرة لكل تشغيل).
+  static Future<void>? _oldDiskCacheRemoval;
 
   /// هل الصفحة المحددة جاهزة للعرض؟ (1-based)
-  static bool isPageReady(int page) => _loadedPages.contains(page);
+  static bool isPageReady(int page) =>
+      riwayahFonts?.isPageReady(page) ?? _loadedPages.contains(page);
+
+  /// خطوط الرواية المعروضة إن لم تكن حفصًا، وإليها تُحوَّل طلبات الصفحات.
+  static RiwayahFonts? riwayahFonts;
 
   /// عدد الصفحات المحمّلة حتى الآن.
   static int get loadedCount => _loadedPages.length;
@@ -79,8 +69,8 @@ class QuranFontsService {
 
   /// يحمّل المتغير الشفاف لصفحة واحدة عند الطلب (وضع التسميع).
   ///
-  /// يقرأ كاش القرص إن وُجد (مثل [_loadSinglePage])، يرقّع كل ألوان CPAL
-  /// إلى شفاف تمامًا، ويسجّل العائلة `page{N}t`. يُعيد false عند الفشل
+  /// يرقّع كل ألوان CPAL إلى شفاف تمامًا، ويسجّل العائلة `page{N}t`.
+  /// يُعيد false عند الفشل
   /// (يتراجع العرض عندها إلى حذف مقاطع الكلمات المخفية).
   static Future<bool> ensureTransparentFont(int page) {
     if (_transparentLoadedPages.contains(page)) return Future.value(true);
@@ -109,63 +99,17 @@ class QuranFontsService {
         'QCF4${padded}_COLOR-Regular.ttf.gz';
   }
 
-  // ---------------------------------------------------------------------------
-  // تهيئة مجلد الكاش
-  // ---------------------------------------------------------------------------
-
-  static Future<Directory?> _ensureCacheDir() async {
-    if (_cacheDirInitialized) return _cacheDir;
-    _cacheDirInitialized = true;
-    if (kIsWeb) return null;
+  /// كانت الإصدارات حتى 5.3.1 تحفظ الخطوط المفكوكة في مجلد مستندات التطبيق
+  /// (حتى 167MB)؛ نحذفها من أجهزة المستخدمين الحاليين.
+  static Future<void> _removeOldDiskCache() async {
+    if (kIsWeb) return;
     try {
       final appDir = await getApplicationDocumentsDirectory();
       final dir = Directory('${appDir.path}/quran_fonts_cache');
-      await _validateCacheVersion(dir);
-      if (!dir.existsSync()) {
-        await dir.create(recursive: true);
-      }
-      _cacheDir = dir;
+      if (await dir.exists()) await dir.delete(recursive: true);
     } catch (e) {
-      log('QuranFontsService: failed to create cache dir: $e',
+      log('QuranFontsService: failed to delete old font cache: $e',
           name: 'QuranFontsService');
-      _cacheDir = null;
-    }
-    return _cacheDir;
-  }
-
-  /// مطابقة إصدار الكاش المخزّن مع [_cacheVersion] قبل أي استخدام:
-  /// - تطابق: لا شيء يُفعل.
-  /// - غياب الملف أو اختلاف الرقم (تحديث خطوط أو تثبيت قديم): يُفرَّغ
-  ///   المجلد كي تُعاد الخطوط من الـ assets المحدثة عند أول طلب.
-  /// ثم يُضمن وجود المجلد ويُكتب رقم الإصدار الحالي.
-  static Future<void> _validateCacheVersion(Directory cacheDir) async {
-    final versionFile = File('${cacheDir.path}/$_cacheVersionFileName');
-    if (await cacheDir.exists()) {
-      final stored = await _readStoredCacheVersion(versionFile);
-      if (stored == _cacheVersion) return;
-      log(
-        'QuranFontsService: font cache version mismatch '
-        '($stored != $_cacheVersion) — clearing cache',
-        name: 'QuranFontsService',
-      );
-      await cacheDir.delete(recursive: true);
-    }
-    await cacheDir.create(recursive: true);
-    try {
-      await versionFile.writeAsString('$_cacheVersion', flush: true);
-    } catch (e) {
-      log('QuranFontsService: failed to write cache version: $e',
-          name: 'QuranFontsService');
-    }
-  }
-
-  /// يقرأ رقم الإصدار المخزّن من ملف العلم؛ null عند الغياب أو الفساد.
-  static Future<int?> _readStoredCacheVersion(File versionFile) async {
-    try {
-      if (!await versionFile.exists()) return null;
-      return int.tryParse((await versionFile.readAsString()).trim());
-    } catch (_) {
-      return null;
     }
   }
 
@@ -181,14 +125,16 @@ class QuranFontsService {
     int centerPage, {
     int radius = 10,
   }) async {
-    final cacheDir = await _ensureCacheDir();
+    _oldDiskCacheRemoval ??= _removeOldDiskCache();
+    final riwayah = riwayahFonts;
+    if (riwayah != null) return riwayah.ensurePages(centerPage, radius);
     final start = (centerPage - radius).clamp(1, _totalPages);
     final end = (centerPage + radius).clamp(1, _totalPages);
 
     final futures = <Future<void>>[];
     for (int p = start; p <= end; p++) {
       if (!_loadedPages.contains(p)) {
-        futures.add(_loadSinglePage(p, cacheDir));
+        futures.add(_loadSinglePage(p));
       }
     }
 
@@ -206,6 +152,12 @@ class QuranFontsService {
     required RxDouble progress,
     required RxBool ready,
   }) {
+    // خطوط الروايات المنزّلة تبقى كسولة: الخط الواحد يغطي 12 صفحة.
+    if (riwayahFonts != null) {
+      progress.value = 1.0;
+      ready.value = true;
+      return Future.value();
+    }
     if (kIsWeb) {
       // Web has no on-disk font cache: each page font is fetched on
       // demand when its page is built (ensurePagesLoaded in page_build).
@@ -235,12 +187,12 @@ class QuranFontsService {
     required RxDouble progress,
     required RxBool ready,
   }) async {
-    final cacheDir = await _ensureCacheDir();
+    _oldDiskCacheRemoval ??= _removeOldDiskCache();
     final loadOrder = _buildLoadOrder(startNearPage);
 
     for (final page in loadOrder) {
       if (_loadedPages.contains(page)) continue;
-      await _loadSinglePage(page, cacheDir);
+      await _loadSinglePage(page);
       progress.value = _loadedPages.length / _totalPages;
     }
 
@@ -276,30 +228,12 @@ class QuranFontsService {
   /// - `page{N}d` — داكن مع تجويد (CPAL: أسود→أبيض)
   /// - `page{N}n` — فاتح بدون تجويد (CPAL: كل الألوان→أسود)
   /// - `page{N}nd` — داكن بدون تجويد (CPAL: كل الألوان→أبيض)
-  static Future<void> _loadSinglePage(int page, Directory? cacheDir) {
+  static Future<void> _loadSinglePage(int page) {
     // منع التكرار عند الاستدعاء المتزامن لنفس الصفحة
     return _pageLoadFutures.putIfAbsent(page, () async {
       try {
-        Uint8List fontBytes;
         final familyName = 'page$page';
-
-        // جرّب قراءة الكاش أولاً
-        if (cacheDir != null) {
-          final cachedFile = File('${cacheDir.path}/$familyName.ttf');
-          if (cachedFile.existsSync()) {
-            fontBytes = Uint8List.fromList(await cachedFile.readAsBytes());
-          } else {
-            fontBytes = await _decompressFromAsset(page);
-            try {
-              await cachedFile.writeAsBytes(fontBytes, flush: true);
-            } catch (e) {
-              log('QuranFontsService: cache write failed for page $page: $e',
-                  name: 'QuranFontsService');
-            }
-          }
-        } else {
-          fontBytes = await _decompressFromAsset(page);
-        }
+        final fontBytes = await _decompressFromAsset(page);
 
         // 1. خط فاتح أصلي
         await loadFontFromList(fontBytes, fontFamily: familyName);
@@ -340,14 +274,17 @@ class QuranFontsService {
     });
   }
 
-  /// فك ضغط ملف `.ttf.gz` من الـ assets.
+  /// فك ضغط ملف `.ttf.gz` من الـ assets خارج خيط الواجهة.
   static Future<Uint8List> _decompressFromAsset(int page) async {
     final data = await rootBundle.load(_assetPath(page));
-    final gzBytes =
-        data.buffer.asUint8List(data.offsetInBytes, data.lengthInBytes);
-    final decompressed = const GZipDecoder().decodeBytes(gzBytes);
-    return Uint8List.fromList(decompressed);
+    return compute(
+      _gunzip,
+      data.buffer.asUint8List(data.offsetInBytes, data.lengthInBytes),
+    );
   }
+
+  static Uint8List _gunzip(Uint8List bytes) =>
+      Uint8List.fromList(const GZipDecoder().decodeBytes(bytes));
 
   // ---------------------------------------------------------------------------
   // تعديل جدول CPAL في ملف TTF/OTF
@@ -464,23 +401,13 @@ class QuranFontsService {
     return fontBytes;
   }
 
-  /// حذف كاش الخطوط من القرص.
+  /// ينسى الصفحات المحمّلة، ويحذف ما بقي على القرص من الإصدارات السابقة.
   static Future<void> clearCache() async {
-    if (kIsWeb) return;
-    try {
-      final appDir = await getApplicationDocumentsDirectory();
-      final cacheDir = Directory('${appDir.path}/quran_fonts_cache');
-      if (cacheDir.existsSync()) {
-        await cacheDir.delete(recursive: true);
-      }
-    } catch (e) {
-      log('QuranFontsService: clearCache failed: $e',
-          name: 'QuranFontsService');
-    }
+    await _oldDiskCacheRemoval;
+    await _removeOldDiskCache();
     _loadedPages.clear();
     _pageLoadFutures.clear();
     _backgroundLoadFuture = null;
-    _cacheDir = null;
-    _cacheDirInitialized = false;
+    _oldDiskCacheRemoval = null;
   }
 }

@@ -30,6 +30,14 @@ class QuranState {
   /// نسبة تقدّم تحميل خطوط التجويد (0.0–1.0).
   RxDouble fontsLoadProgress = 0.0.obs;
 
+  /// الرواية الجاري تنزيلها، ونسبة ما نُزّل منها (0.0–1.0).
+  final Rxn<QuranRecitation> downloadingRecitation = Rxn<QuranRecitation>();
+  final RxDouble recitationDownloadProgress = 0.0.obs;
+
+  /// الروايات التي اكتملت ملفاتها على الجهاز (حفص مضمّنة دائمًا).
+  final RxSet<QuranRecitation> downloadedRecitations =
+      <QuranRecitation>{QuranRecitation.hafsMushafTajweed}.obs;
+
   RxBool isShowMenu = false.obs;
 
   final FocusNode quranPageRLFocusNode = FocusNode();
@@ -59,6 +67,9 @@ class QuranState {
     fontsSelected.close();
     fontsReady.close();
     fontsLoadProgress.close();
+    downloadingRecitation.close();
+    recitationDownloadProgress.close();
+    downloadedRecitations.close();
     displayMode.close();
     quranPageRLFocusNode.dispose();
   }

@@ -43,6 +43,7 @@ extension SurahCtrlExtension on AudioCtrl {
 
     // إذا كانت نفس السورة محمّلة والمشغّل جاهز (إيقاف مؤقت)، استأنف فقط
     if (state.isPlayingSurahsMode &&
+        state.loadedAyahUq == null &&
         state.currentAudioListSurahNum.value == surahNumber &&
         state.audioPlayer.processingState == ProcessingState.ready &&
         !state.audioPlayer.playing) {
@@ -55,7 +56,8 @@ extension SurahCtrlExtension on AudioCtrl {
 
     if (!isConnected && state.isSurahDownloadedByNumber(surahNumber).value) {
       state.isPlayingSurahsMode = true;
-      state.currentAudioListSurahNum.value = surahNumber;
+      state.selectedSurahIndex.value = surahNumber - 1;
+      update(['CollSurahName']);
       await changeAudioSource();
       enableSurahAutoNextListener();
       enableSurahPositionSaving();
@@ -71,7 +73,8 @@ extension SurahCtrlExtension on AudioCtrl {
       }
 
       state.isPlayingSurahsMode = true;
-      state.currentAudioListSurahNum.value = surahNumber;
+      state.selectedSurahIndex.value = surahNumber - 1;
+      update(['CollSurahName']);
       cancelDownload();
       // تعيين مصدر الصوت: محلي إذا محمّل، أو بث مباشر من الرابط
       await changeAudioSource();

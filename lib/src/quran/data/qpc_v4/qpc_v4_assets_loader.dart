@@ -4,9 +4,14 @@ class QpcV4AssetsStore {
   final Map<int, QpcV4Word> wordsById;
   final Map<int, List<QpcV4AyahInfoLine>> linesByPage;
 
+  /// رقم الآية عنصر بنص فارغ. بدونه يُستنتج الرقم من آخر عنصر للآية في
+  /// الصفحة، وهو استنتاج يخطئ إذا امتدت الآية إلى صفحة تالية.
+  final bool marksAyahNumbers;
+
   const QpcV4AssetsStore({
     required this.wordsById,
     required this.linesByPage,
+    this.marksAyahNumbers = false,
   });
 }
 

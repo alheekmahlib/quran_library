@@ -61,18 +61,16 @@ enum QuranRecitation {
     englishName: 'Hafs Mushaf',
     fontFamily: 'p',
     dataSource: DataSource.local('bundled'),
-  );
+  ),
 
-  /// ورش - خط المصحف
-  // warsh(
-  //   recitationIndex: 2,
-  //   arabicName: 'خط المصحف (ورش)',
-  //   englishName: 'Warsh',
-  //   fontFamily: 'warsh',
-  //   dataSource: DataSource.remote(
-  //     'https://raw.githubusercontent.com/alheekmahlib/data/main/packages/quran_library/content/warshData_v2-1.json',
-  //   ),
-  // );
+  /// ورش عن نافع - مصحف المدينة، تُنزَّل ملفاته عند الطلب
+  warsh(
+    recitationIndex: 2,
+    arabicName: 'رواية ورش عن نافع',
+    englishName: 'Warsh',
+    fontFamily: 'warsh',
+    dataSource: DataSource.downloaded(),
+  );
 
   const QuranRecitation({
     required this.recitationIndex,
@@ -104,6 +102,9 @@ enum QuranRecitation {
       orElse: () => QuranRecitation.hafsMushafTajweed,
     );
   }
+
+  /// التجويد الملوّن والقراءات العشر والتسميع متاحة لحفص وحدها.
+  bool get isHafs => this == QuranRecitation.hafsMushafTajweed;
 
   /// Check if this recitation requires downloaded fonts
   bool get requiresDownload => dataSource.type == DataSourceType.downloaded;

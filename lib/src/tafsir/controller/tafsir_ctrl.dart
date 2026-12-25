@@ -278,11 +278,77 @@ class TafsirCtrl extends GetxController {
     }
   }
 
+  /// تفسير [ayah] أيًّا كانت الرواية المعروضة: التفاسير مرقّمة بعدّ حفص، وقد
+  /// تجمع الآية في غيره آيتين فيُجمع تفسيرهما.
+  TafsirTableData tafsirOf(
+      AyahModel ayah, TafsirTableData? Function(int hafsUq) find) {
+    final parts = <TafsirTableData>[];
+    for (var uq = ayah.hafsFirstUQ; uq <= ayah.hafsLastUQ; uq++) {
+      final part = find(uq);
+      // بعض التفاسير يكرر النص نفسه لكل آية من مجموعة.
+      if (part != null &&
+          (parts.isEmpty || parts.last.tafsirText != part.tafsirText)) {
+        parts.add(part);
+      }
+    }
+    if (parts.isEmpty) {
+      return const TafsirTableData(
+          id: 0, tafsirText: '', ayahNum: 0, pageNum: 0, surahNum: 0);
+    }
+    if (parts.length == 1) return parts.single;
+    return TafsirTableData(
+      id: parts.first.id,
+      tafsirText: parts.map((p) => p.tafsirText).join('\n\n'),
+      ayahNum: parts.first.ayahNum,
+      pageNum: parts.first.pageNum,
+      surahNum: parts.first.surahNum,
+    );
+  }
+
+  /// ترجمة [ayah] أيًّا كانت الرواية المعروضة، بالطريقة نفسها.
+  TranslationModel? translationOf(AyahModel ayah,
+      TranslationModel? Function(int surah, int ayah) find) {
+    if (QuranCtrl.instance.isHafs) {
+      return find(ayah.surahNumber ?? 0, ayah.ayahNumber);
+    }
+    final parts = <TranslationModel>[];
+    for (var uq = ayah.hafsFirstUQ; uq <= ayah.hafsLastUQ; uq++) {
+      final at = HafsNumbering.of(uq);
+      final part = find(at.surah, at.ayah);
+      if (part != null) parts.add(part);
+    }
+    if (parts.length < 2) return parts.firstOrNull;
+    var number = 0;
+    return TranslationModel(
+      surahAyah: '${ayah.surahNumber}:${ayah.ayahNumber}',
+      // الحواشي مرقّمة من 1 في كل آية؛ تُرقّم هنا متصلة.
+      text: parts.map((p) => p.text).join(' ').replaceAllMapped(
+          RegExp(r'(<sup foot_note="[^"]*">)\d+(</sup>)'),
+          (m) => '${m[1]}${++number}${m[2]}'),
+      footnotes: {for (final p in parts) ...p.footnotes},
+    );
+  }
+
+  /// أول وآخر آية من حفص تقابل آية من الرواية المعروضة.
+  (int, int) _hafsRange(int ayahUQNumber) {
+    if (QuranCtrl.instance.isHafs) return (ayahUQNumber, ayahUQNumber);
+    final ayah = QuranCtrl.instance.getAyahByUq(ayahUQNumber);
+    return (ayah.hafsFirstUQ, ayah.hafsLastUQ);
+  }
+
   /// شرح: جلب التفسير حسب رقم الصفحة
   /// Explanation: Fetch tafsir by page number
   Future<List<TafsirTableData>> fetchTafsirPage(int pageNum,
       {String? databaseName}) async {
     await fetchData(pageNum);
+    if (!QuranCtrl.instance.isHafs) {
+      // أرقام الصفحات في التفاسير لمصحف حفص؛ حدود الصفحات هنا تختلف.
+      final page = QuranCtrl.instance.getPageAyahsByIndex(pageNum - 1);
+      return tafseerList.where((e) {
+        final uq = HafsNumbering.uqOf(e.surahNum, e.ayahNum);
+        return page.any((a) => a.hafsFirstUQ <= uq && uq <= a.hafsLastUQ);
+      }).toList();
+    }
     return tafseerList.where((e) => e.pageNum == pageNum).toList();
   }
 
@@ -290,12 +356,11 @@ class TafsirCtrl extends GetxController {
   /// Explanation: Fetch tafsir by ayah number
   Future<List<TafsirTableData>> fetchTafsirAyah(int ayahUQNumber,
       {String? databaseName}) async {
-    return tafseerList
-        .where((e) =>
-            QuranCtrl.instance
-                .getAyahUnqNumberBySurahAndAyahNumber(e.surahNum, e.ayahNum) ==
-            ayahUQNumber)
-        .toList();
+    final (first, last) = _hafsRange(ayahUQNumber);
+    return tafseerList.where((e) {
+      final uq = HafsNumbering.uqOf(e.surahNum, e.ayahNum);
+      return first <= uq && uq <= last;
+    }).toList();
   }
 
   /// شرح: جلب الترجمة
@@ -390,11 +455,19 @@ class TafsirCtrl extends GetxController {
   /// الحصول على ترجمة آية معينة
   /// Get translation for a specific ayah
   TranslationModel? getTranslationForAyah(int surah, int ayah) {
-    return translationList.firstWhereOrNull(
-      (translation) =>
-          translation.surahNumber == surah && translation.ayahNumber == ayah,
+    final quranCtrl = QuranCtrl.instance;
+    if (quranCtrl.isHafs) return _translationAt(surah, ayah);
+    return translationOf(
+      quranCtrl.getSingleAyahByAyahAndSurahNumber(ayah, surah),
+      _translationAt,
     );
   }
+
+  TranslationModel? _translationAt(int surah, int ayah) =>
+      translationList.firstWhereOrNull(
+        (translation) =>
+            translation.surahNumber == surah && translation.ayahNumber == ayah,
+      );
 
   /// الحصول على ترجمة آية معينة بناءً على AyahModel
   /// Get translation for a specific ayah based on AyahModel
@@ -406,11 +479,7 @@ class TafsirCtrl extends GetxController {
 
     // أولوية للبحث بناءً على رقم السورة والآية
     if (ayah.surahNumber != null) {
-      final translation = translationList.firstWhereOrNull(
-        (t) =>
-            t.surahNumber == ayah.surahNumber &&
-            t.ayahNumber == ayah.ayahNumber,
-      );
+      final translation = translationOf(ayah, _translationAt);
       if (translation != null) {
         if (kDebugMode) {
           print('Found translation by surah/ayah: ${translation.surahAyah}');
@@ -420,7 +489,9 @@ class TafsirCtrl extends GetxController {
     }
 
     // إذا لم توجد، استخدم المؤشر التقليدي
-    if (ayahIndex > 0 && ayahIndex <= translationList.length) {
+    if (QuranCtrl.instance.isHafs &&
+        ayahIndex > 0 &&
+        ayahIndex <= translationList.length) {
       final translation = translationList[ayahIndex - 1];
       if (kDebugMode) {
         print('Found translation by index: ${translation.surahAyah}');

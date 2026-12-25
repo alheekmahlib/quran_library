@@ -20,9 +20,16 @@ class TafsirPagesBuild extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final double width = MediaQuery.maybeOf(context)?.size.width ?? 400;
-    final pageAyahs = quranCtrl.getPageAyahsByIndex(pageIndex);
-    final selectedAyahIndexInFullPage =
+    var pageAyahs = quranCtrl.getPageAyahsByIndex(pageIndex);
+    var selectedAyahIndexInFullPage =
         pageAyahs.indexWhere((ayah) => ayah.ayahUQNumber == ayahUQNumber);
+    if (selectedAyahIndexInFullPage < 0 && !quranCtrl.isHafs) {
+      // آية بدأت في الصفحة السابقة وأتمّتها هذه الصفحة.
+      pageAyahs = quranCtrl
+          .getPageAyahsByIndex(quranCtrl.getAyahByUq(ayahUQNumber).page - 1);
+      selectedAyahIndexInFullPage =
+          pageAyahs.indexWhere((ayah) => ayah.ayahUQNumber == ayahUQNumber);
+    }
     return FutureBuilder<void>(
       future: _initializeTafsirData(
         ayahUQNum: ayahUQNumber,
@@ -49,10 +56,10 @@ class TafsirPagesBuild extends StatelessWidget {
           itemBuilder: (context, i) {
             final ayahs = pageAyahs[i];
             int ayahIndex = pageAyahs.first.ayahUQNumber + i;
-            final tafsir = tafsirCtrl.tafseerList.firstWhere(
-              (element) => element.id == ayahIndex,
-              orElse: () => const TafsirTableData(
-                  id: 0, tafsirText: '', ayahNum: 0, pageNum: 0, surahNum: 0),
+            final tafsir = tafsirCtrl.tafsirOf(
+              ayahs,
+              (hafsUq) => tafsirCtrl.tafseerList
+                  .firstWhereOrNull((element) => element.id == hafsUq),
             );
             return Container(
               width: width,

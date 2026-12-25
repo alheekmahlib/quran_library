@@ -3,6 +3,7 @@ part of '../../audio.dart';
 extension SurahUi on AudioCtrl {
   /// تعيين مصدر السورة الحالي بشكل آمن (يوقف المشغّل أولًا لتجنّب Loading interrupted)
   Future<void> changeAudioSource() async {
+    state.loadedAyahUq = null;
     try {
       // أوقف أي تشغيل/تحميل جارٍ قبل تبديل المصدر
       await state.audioPlayer.stop();
@@ -63,7 +64,7 @@ extension SurahUi on AudioCtrl {
     await state.stopAllAudio();
 
     // تغيير القارئ وحفظ الاختيار
-    state.box.write(StorageConstants.surahReaderIndex, index);
+    state.box.write(_perRecitation(StorageConstants.surahReaderIndex), index);
     state.surahReaderIndex.value = index;
 
     // إعادة تهيئة حالة التحميل للقارئ الجديد
@@ -81,7 +82,7 @@ extension SurahUi on AudioCtrl {
   Future<void> changeAyahReadersOnTap(BuildContext context, int index) async {
     state.box.write(StorageConstants.ayahAudioPlayerSound,
         ReadersConstants.activeAyahReaders[index].readerNamePath);
-    state.box.write(StorageConstants.ayahReaderIndex, index);
+    state.box.write(_perRecitation(StorageConstants.ayahReaderIndex), index);
     state.ayahReaderIndex.value = index;
     Navigator.of(context).pop();
     update(['change_ayah_reader']);

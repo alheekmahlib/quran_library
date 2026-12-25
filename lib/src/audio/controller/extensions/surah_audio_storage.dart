@@ -28,9 +28,21 @@ extension SurahAudioStorage on AudioCtrl {
   }
 
   void loadReaderIndex() {
-    state.surahReaderIndex.value =
-        state.box.read(StorageConstants.surahReaderIndex) ?? 0;
-    state.ayahReaderIndex.value =
-        state.box.read(StorageConstants.ayahReaderIndex) ?? 0;
+    state.readersRecitation = QuranCtrl.instance.currentRecitation;
+    int saved(String key, List<ReaderInfo> readers) {
+      final int index = state.box.read(_perRecitation(key)) ?? 0;
+      return index < readers.length ? index : 0;
+    }
+
+    state.surahReaderIndex.value = saved(
+        StorageConstants.surahReaderIndex, ReadersConstants.activeSurahReaders);
+    state.ayahReaderIndex.value = saved(
+        StorageConstants.ayahReaderIndex, ReadersConstants.activeAyahReaders);
+  }
+
+  /// لكل رواية قارئها المحفوظ، فالعودة إلى حفص تعيد قارئه.
+  String _perRecitation(String key) {
+    final recitation = QuranCtrl.instance.currentRecitation;
+    return recitation.isHafs ? key : '${key}_${recitation.name}';
   }
 }

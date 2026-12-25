@@ -142,7 +142,16 @@ class GetSingleAyah extends StatelessWidget {
 
   /// بناء الآية باستخدام نفس طريقة PageBuild (QPC Layout)
   Widget _buildQpcLayout(BuildContext context, int pageNumber, AyahModel ayah) {
-    final blocks = quranCtrl.getQpcLayoutBlocksForPageSync(pageNumber);
+    // في غير حفص آيات تمتد إلى الصفحة التالية، وصفحتاها من خط واحد.
+    var blocks = quranCtrl.getQpcLayoutBlocksForPageSync(
+        quranCtrl.isHafs ? pageNumber : ayah.page);
+    if (!quranCtrl.isHafs && blocks.isNotEmpty) {
+      final last = blocks.whereType<QpcV4AyahLineBlock>().last.segments.last;
+      if (last.ayahUq == ayah.ayahUQNumber && !last.isAyahEnd) {
+        final rest = quranCtrl.getQpcLayoutBlocksForPageSync(ayah.page + 1);
+        blocks = rest.isEmpty ? const [] : [...blocks, ...rest];
+      }
+    }
     if (blocks.isEmpty) {
       return const Center(
         child: CircularProgressIndicator.adaptive(),

@@ -161,6 +161,8 @@ class AudioSurahNameWidget extends StatelessWidget {
         style: TextStyle(
           color: numberColor,
           fontFamily: "surahName",
+          // تباعد الحروف الموروث من سمة Material يعطّل ligature اسم السورة.
+          letterSpacing: 0,
           fontSize: size.height * 0.1,
           package: "quran_library",
         ),

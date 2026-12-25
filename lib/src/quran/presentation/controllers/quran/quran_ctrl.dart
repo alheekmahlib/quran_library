@@ -34,7 +34,16 @@ class QuranCtrl extends GetxController {
   final Map<int, int> _ayahUqBySurahAyahKey = {};
   final Map<int, AyahModel> _ayahByUqCache = {};
 
-  bool get isQpcV4Enabled => state.fontsSelected.value == 0;
+  /// آية الرواية المعروضة التي تحوي بداية كل آية من حفص.
+  final Map<int, AyahModel> _ayahByHafsUq = {};
+  int _recitationRequest = 0;
+  CancelToken? _recitationCancelToken;
+
+  bool get isQpcV4Enabled => QuranRecitation.values
+      .any((r) => r.recitationIndex == state.fontsSelected.value);
+
+  /// هل الرواية المعروضة حفص؟ ميزات التجويد والقراءات والتسميع تعتمد عليها.
+  bool get isHafs => currentRecitation.isHafs;
 
   /// تفعيل مسار layout الموحد (QPC layout) للخطوط 0/1/2
   bool get isQpcLayoutEnabled => isQpcV4Enabled;
@@ -206,41 +215,90 @@ class QuranCtrl extends GetxController {
       jumpToPage(lastPage - 1);
     }
     if (surahs.isEmpty) {
-      List<dynamic> surahsJson = await _quranRepository.getQuranDataV3();
-      surahs =
-          surahsJson.map((s) => SurahModel.fromDownloadedFontsJson(s)).toList();
-
-      // مزامنة القوائم على مستوى الـ instance مع state لتجنب القوائم الفارغة
-      // surahs.addAll(surahs);
-
-      for (final surah in surahs) {
-        // نقل بيانات السورة إلى كل آية حتى يعمل البحث بشكل صحيح
-        for (final ayah in surah.ayahs) {
-          ayah.surahNumber ??= surah.surahNumber;
-          ayah.arabicName ??= surah.arabicName;
-          ayah.englishName ??= surah.englishName;
-        }
-        state.allAyahs.addAll(surah.ayahs);
-      }
-
-      // مزامنة قائمة الآيات على مستوى الـ instance
-      ayahs.addAll(state.allAyahs);
-      List.generate(604, (pageIndex) {
-        state.pages.add(state.allAyahs
-            .where((ayah) => ayah.page == pageIndex + 1)
-            .toList());
-      });
+      final (recitation, riwayah) = await _loadSavedRiwayah();
+      _applyQuranData(
+        recitation,
+        riwayah?.surahs ?? await _loadHafsSurahs(),
+        riwayah,
+      );
       state.isQuranLoaded = true;
-      _buildAyahUqIndexIfNeeded();
 
       // تحميل كسول لملفات QPC v4 فقط عند تفعيل الخط المحمّل (code v4)
       if (isQpcV4Enabled) {
         // لا ننتظر هنا لتجنب إبطاء init في الحالات الأخرى.
         Future(() => _ensureQpcV4AssetsLoaded());
       }
-      // log('Pages Length: ${state.pages.length}', name: 'Quran Controller');
     }
   }
+
+  Future<List<SurahModel>> _loadHafsSurahs() async => [
+        for (final s in await _quranRepository.getQuranDataV3())
+          SurahModel.fromDownloadedFontsJson(s),
+      ];
+
+  /// الرواية المحفوظة إن كانت ملفاتها على الجهاز، وإلا حفص.
+  Future<(QuranRecitation, RiwayahData?)> _loadSavedRiwayah() async {
+    final saved = QuranRecitation.fromIndex(
+        GetStorage().read<int>(_StorageConstants().fontsSelected) ?? 0);
+    if (!saved.isHafs) {
+      try {
+        if (await RiwayahFilesService.isDownloaded(saved)) {
+          return (saved, await RiwayahFilesService.load(saved));
+        }
+      } catch (e, st) {
+        log('Failed to load ${saved.name}: $e',
+            name: 'QuranCtrl', stackTrace: st);
+      }
+    }
+    return (QuranRecitation.hafsMushafTajweed, null);
+  }
+
+  /// يستبدل بيانات المصحف كلها دفعة واحدة؛ بلا await في المنتصف كي لا تُبنى
+  /// صفحة من رواية بخط رواية أخرى.
+  void _applyQuranData(
+    QuranRecitation recitation,
+    List<SurahModel> loaded,
+    RiwayahData? riwayah,
+  ) {
+    state.fontsSelected.value = recitation.recitationIndex;
+    QuranFontsService.riwayahFonts =
+        riwayah == null ? null : RiwayahFonts.of(recitation, riwayah);
+    RiwayahFonts.onFailure = _leaveBrokenRiwayah;
+
+    surahs = loaded;
+    state.allAyahs = [for (final surah in loaded) ...surah.ayahs];
+    ayahs
+      ..clear()
+      ..addAll(state.allAyahs);
+    state.pages = List.generate(604, (_) => <AyahModel>[]);
+    for (final ayah in state.allAyahs) {
+      state.pages[ayah.page - 1].add(ayah);
+    }
+    state.pageToHizbQuarterMap.clear();
+    _ayahUqBySurahAyahKey.clear();
+    _ayahByUqCache.clear();
+    _ayahByHafsUq.clear();
+    _buildAyahUqIndexIfNeeded();
+
+    _qpcV4IdlePrebuildTimer?.cancel();
+    _qpcV4BlocksByPage.clear();
+    _qpcV4PrebuildAllFuture = null;
+    _qpcV4PrebuildStarted = false;
+    _qpcV4LoadFuture = null;
+    _qpcV4Store = riwayah?.store;
+    _qpcV4PageRenderer = riwayah == null ? null : _newRenderer(riwayah.store);
+
+    // القراء وملفاتهم تتبع الرواية، حتى حين يسبق المشغّلُ تحميلَ المصحف.
+    if (GetInstance().isRegistered<AudioCtrl>()) {
+      AudioCtrl.instance.followRecitation();
+    }
+  }
+
+  QpcV4PageRenderer _newRenderer(QpcV4AssetsStore store) => QpcV4PageRenderer(
+        store: store,
+        ayahUqResolver: ({required surahNumber, required ayahNumber}) =>
+            resolveAyahUq(surahNumber: surahNumber, ayahNumber: ayahNumber),
+      );
 
   int _surahAyahKey(int surahNumber, int ayahNumber) =>
       surahNumber * 1000 + ayahNumber;
@@ -253,8 +311,22 @@ class QuranCtrl extends GetxController {
                 _surahAyahKey(surah.surahNumber, ayah.ayahNumber)] =
             ayah.ayahUQNumber;
         _ayahByUqCache[ayah.ayahUQNumber] = ayah;
+        for (var uq = ayah.hafsFirstUQ; uq <= ayah.hafsLastUQ; uq++) {
+          _ayahByHafsUq.putIfAbsent(uq, () => ayah);
+        }
       }
     }
+    // بسملة الفاتحة آية في حفص وحده؛ تقابلها أول آية.
+    final first = _ayahByUqCache[1];
+    if (first != null) _ayahByHafsUq.putIfAbsent(1, () => first);
+  }
+
+  /// آية الرواية المعروضة المقابلة لآية حفص [hafsUq] (1–6236).
+  ///
+  /// The ayah of the displayed riwayah that matches Hafs ayah [hafsUq].
+  AyahModel? getAyahByHafsUq(int hafsUq) {
+    _buildAyahUqIndexIfNeeded();
+    return _ayahByHafsUq[hafsUq];
   }
 
   int resolveAyahUq({required int surahNumber, required int ayahNumber}) {
@@ -278,12 +350,11 @@ class QuranCtrl extends GetxController {
 
     _qpcV4LoadFuture ??= () async {
       try {
-        _qpcV4Store = await QpcV4AssetsLoader.load();
-        _qpcV4PageRenderer = QpcV4PageRenderer(
-          store: _qpcV4Store!,
-          ayahUqResolver: ({required surahNumber, required ayahNumber}) =>
-              resolveAyahUq(surahNumber: surahNumber, ayahNumber: ayahNumber),
-        );
+        final store = await QpcV4AssetsLoader.load();
+        // بُدّلت الرواية أثناء التحميل: لا تستبدل بياناتها بأسطر حفص.
+        if (!isHafs) return;
+        _qpcV4Store = store;
+        _qpcV4PageRenderer = _newRenderer(store);
       } catch (e, st) {
         log('Failed to load QPC v4 assets: $e', name: 'QPCv4', stackTrace: st);
       } finally {
@@ -320,7 +391,7 @@ class QuranCtrl extends GetxController {
       final sw = Stopwatch()..start();
 
       for (var page = 1; page <= totalPages; page++) {
-        if (!isQpcV4Enabled) break;
+        if (!identical(renderer, _qpcV4PageRenderer)) break;
         if (_qpcV4BlocksByPage.containsKey(page)) continue;
         _qpcV4BlocksByPage[page] = renderer.buildPage(pageNumber: page);
 

@@ -50,13 +50,15 @@ class ShowTafseer extends StatelessWidget {
     //         .read<List<dynamic>>(quran._StorageConstants().loadedFontPages)
     //         ?.cast<int>() ??
     //     const <int>[];
+    // أحكام التجويد مكتوبة على رواية حفص.
+    final bool showTajweed = quranCtrl.isHafs;
     return GetBuilder<TafsirCtrl>(
       id: 'actualTafsirContent',
       builder: (tafsirCtrl) {
         return Directionality(
           textDirection: TextDirection.rtl,
           child: DefaultTabController(
-            length: 2,
+            length: showTajweed ? 2 : 1,
             child: Container(
               height: sheetHeight,
               width: sheetWidth,
@@ -91,29 +93,30 @@ class ShowTafseer extends StatelessWidget {
                           borderRadius: BorderRadius.circular(3),
                         ),
                       ),
-                  TabBar(
-                    indicatorSize: TabBarIndicatorSize.tab,
-                    labelStyle: s.tabBarLabelStyle ??
-                        TextStyle(
-                          fontFamily: 'cairo',
-                          package: 'quran_library',
-                          fontWeight: FontWeight.bold,
-                          fontSize: 14,
-                          color: AppColors.getTextColor(isDark),
-                        ),
-                    unselectedLabelStyle: s.tabBarUnselectedLabelStyle ??
-                        TextStyle(
-                          fontFamily: 'cairo',
-                          package: 'quran_library',
-                          fontWeight: FontWeight.bold,
-                          fontSize: 14,
-                          color: AppColors.getTextColor(isDark),
-                        ),
-                    tabs: const [
-                      Tab(text: 'التفسير'),
-                      Tab(text: 'أحكام التجويد'),
-                    ],
-                  ),
+                  if (showTajweed)
+                    TabBar(
+                      indicatorSize: TabBarIndicatorSize.tab,
+                      labelStyle: s.tabBarLabelStyle ??
+                          TextStyle(
+                            fontFamily: 'cairo',
+                            package: 'quran_library',
+                            fontWeight: FontWeight.bold,
+                            fontSize: 14,
+                            color: AppColors.getTextColor(isDark),
+                          ),
+                      unselectedLabelStyle: s.tabBarUnselectedLabelStyle ??
+                          TextStyle(
+                            fontFamily: 'cairo',
+                            package: 'quran_library',
+                            fontWeight: FontWeight.bold,
+                            fontSize: 14,
+                            color: AppColors.getTextColor(isDark),
+                          ),
+                      tabs: const [
+                        Tab(text: 'التفسير'),
+                        Tab(text: 'أحكام التجويد'),
+                      ],
+                    ),
                   const Divider(height: 1),
                   Expanded(
                     child: TabBarView(
@@ -166,14 +169,15 @@ class ShowTafseer extends StatelessWidget {
                             ),
                           ],
                         ),
-                        _TajweedAyaTab(
-                          ayahUQNumber: ayahUQNumber,
-                          ayahNumber: ayahNumber,
-                          quranCtrl: quranCtrl,
-                          tajweedCtrl: tajweedCtrl,
-                          isDark: isDark,
-                          tafsirStyle: s,
-                        ),
+                        if (showTajweed)
+                          _TajweedAyaTab(
+                            ayahUQNumber: ayahUQNumber,
+                            ayahNumber: ayahNumber,
+                            quranCtrl: quranCtrl,
+                            tajweedCtrl: tajweedCtrl,
+                            isDark: isDark,
+                            tafsirStyle: s,
+                          ),
                       ],
                     ),
                   ),

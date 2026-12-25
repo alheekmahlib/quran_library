@@ -71,13 +71,44 @@ class BookmarkModel {
     this.page = -1,
   });
 
+  /// القيم كما حُفظت، إذا كانت المعروضة الآن محوّلة إلى رواية أخرى.
+  ({int recitation, int hafsUq, int ayahId, int ayahNumber, int page})? _saved;
+
+  /// يعرض الإشارة على آية الرواية الحالية المقابلة لآيتها، ويحتفظ بما حُفظ
+  /// كي لا تضيع الآية الأصلية عند التنقل بين روايات تختلف في العدّ.
+  void _show(QuranCtrl quran) {
+    if (ayahId <= 0 || (_saved == null && quran.isHafs)) return;
+    final saved = _saved ??= (
+      recitation: 0,
+      hafsUq: ayahId,
+      ayahId: ayahId,
+      ayahNumber: ayahNumber,
+      page: page,
+    );
+    if (saved.recitation == quran.currentRecitation.recitationIndex) {
+      ayahId = saved.ayahId;
+      ayahNumber = saved.ayahNumber;
+      page = saved.page;
+      return;
+    }
+    final ayah = quran.getAyahByHafsUq(saved.hafsUq);
+    if (ayah == null) return;
+    ayahId = ayah.ayahUQNumber;
+    ayahNumber = ayah.ayahNumber;
+    page = ayah.page;
+  }
+
   Map<String, dynamic> _toJson() => {
         'id': id,
-        'ayahId': ayahId,
-        'ayahNumber': ayahNumber,
-        'page': page,
+        'ayahId': _saved?.ayahId ?? ayahId,
+        'ayahNumber': _saved?.ayahNumber ?? ayahNumber,
+        'page': _saved?.page ?? page,
         'color': colorCode,
         'name': name,
+        if (_saved case final saved? when saved.recitation != 0) ...{
+          'recitation': saved.recitation,
+          'hafsUq': saved.hafsUq,
+        },
       };
 
   factory BookmarkModel._fromJson(Map<String, dynamic> json) => BookmarkModel(
@@ -87,7 +118,15 @@ class BookmarkModel {
         ayahId: json['ayahId'] ?? -1,
         ayahNumber: json['ayahNumber'] ?? -1,
         page: json['page'] ?? -1,
-      );
+      ).._saved = json['recitation'] == null
+          ? null
+          : (
+              recitation: json['recitation'],
+              hafsUq: json['hafsUq'],
+              ayahId: json['ayahId'],
+              ayahNumber: json['ayahNumber'],
+              page: json['page'],
+            );
 }
 
 /// A model class that represents a single bookmark in the Quran.

@@ -100,6 +100,7 @@ class _QpcV4RichTextLineState extends State<QpcV4RichTextLine> {
     final tasmeeHash = tasmeeFingerprint();
 
     return Object.hash(
+        quranCtrl.state.fontsSelected.value,
         selHash,
         extHash,
         bmHash,
@@ -399,13 +400,16 @@ class _QpcV4RichTextLineState extends State<QpcV4RichTextLine> {
       return span;
     });
 
+    final lineSpan = TextSpan(children: spans);
+    final canRaster = !_hasInlineWidget(lineSpan);
+
     final richText = RichText(
       textDirection: TextDirection.rtl,
       textAlign: widget.isCentered ? TextAlign.center : TextAlign.justify,
       softWrap: true,
       overflow: TextOverflow.visible,
       maxLines: null,
-      text: TextSpan(children: spans),
+      text: lineSpan,
     );
 
     final hasSelection = ayahCharRanges.isNotEmpty;
@@ -419,21 +423,52 @@ class _QpcV4RichTextLineState extends State<QpcV4RichTextLine> {
         !hasWordSelection &&
         !hasTasmeeCurrent &&
         !hasTasmeeUnderlines) {
-      return richText;
+      return LineRaster(
+        pageIndex: widget.pageIndex,
+        enabled: canRaster,
+        span: lineSpan,
+        decorations: const [],
+        child: richText,
+      );
     }
 
-    return _AyahSelectionWidget(
+    final selectionColor = widget.ayahSelectedBackgroundColor ??
+        const Color(0xffCDAD80).withValues(alpha: 0.25);
+    final decoratedLine = _AyahSelectionWidget(
       selectedRanges: ayahCharRanges.values.toList(),
-      selectionColor: widget.ayahSelectedBackgroundColor ??
-          const Color(0xffCDAD80).withValues(alpha: 0.25),
+      selectionColor: selectionColor,
       bookmarkRanges: bookmarkCharRanges.values.toList(),
       wordSelectionRange: wordSelectionRange,
       tasmeeCurrentRange: tasmeeCurrentRange,
       tasmeeUnderlineRanges: tasmeeUnderlineRanges,
       child: richText,
     );
+
+    // اللون الشفاف: زخارف لونها ثابت، فيكفي مقارنة نطاقها.
+    LineDecoration decoration(int kind, TextSelection range,
+            [Color color = Colors.transparent]) =>
+        (kind, range.baseOffset, range.extentOffset, color);
+    return LineRaster(
+      pageIndex: widget.pageIndex,
+      enabled: canRaster,
+      span: lineSpan,
+      decorations: [
+        for (final r in ayahCharRanges.values) decoration(0, r, selectionColor),
+        for (final r in bookmarkCharRanges.values)
+          decoration(1, r.range, r.color),
+        if (wordSelectionRange != null) decoration(2, wordSelectionRange!),
+        if (tasmeeCurrentRange != null) decoration(3, tasmeeCurrentRange!),
+        for (final r in tasmeeUnderlineRanges) decoration(4, r.range, r.color),
+      ],
+      child: decoratedLine,
+    );
   }
 }
+
+/// هل في السطر عنصر مضمّن (كأيقونة العلامة المرجعية)؟ لا يُصوَّر هذا السطر
+/// لأن طبقات الرسم الخاصة بالعنصر لا يجوز رسمها خارج شجرته.
+bool _hasInlineWidget(InlineSpan span) =>
+    !span.visitChildren((child) => child is! WidgetSpan);
 
 /// يعدّ عدد الأحرف في [InlineSpan] بشكل تسلسلي (بما في ذلك [WidgetSpan] كحرف واحد).
 int _countCharsInSpan(InlineSpan span) {

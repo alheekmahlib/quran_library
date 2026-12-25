@@ -98,6 +98,46 @@ class AudioCtrl extends GetxController {
 
   /// -------- [Methods] ----------
 
+  /// معرّف القارئ في سجلات التنزيل: لكل رواية قراؤها، فلا يكفي رقم القارئ.
+  String readerKey(int readerIndex) {
+    final recitation = QuranCtrl.instance.currentRecitation;
+    return recitation.isHafs
+        ? '$readerIndex'
+        : '${recitation.name}_$readerIndex';
+  }
+
+  /// ينتقل إلى قراء الرواية المعروضة ويوقف تلاوة الرواية السابقة.
+  void followRecitation() {
+    final recitation = QuranCtrl.instance.currentRecitation;
+    if (recitation == state.readersRecitation) return;
+    if (state.isDownloading.value) cancelDownload();
+    loadReaderIndex();
+    // أرقام الآيات تتغير مع الرواية، فلا يصلح ما سُجّل لغيرها.
+    state.ayahsDownloadStatus.clear();
+    state.ayahPlaylistsCache.clear();
+    state.currentAyahUniqueNumber.value = 1;
+    state.loadedAyahUq = null;
+    update([
+      'change_ayah_reader',
+      'change_surah_reader',
+      'ayahDownloadManager',
+      'surahDownloadManager_id',
+    ]);
+    unawaited(_reloadReaderFiles());
+  }
+
+  Future<void> _reloadReaderFiles() async {
+    try {
+      await state.stopAllAudio();
+      getAyahUQNumber(QuranCtrl.instance.state.currentPageNumber.value - 1);
+      await initializeSurahDownloadStatus();
+      await _updateDownloadedAyahsMap();
+      if (state.audioServiceInitialized.value) await changeAudioSource();
+    } catch (e, s) {
+      log('Could not switch readers: $e', name: 'AudioCtrl', stackTrace: s);
+    }
+  }
+
   /// تفعيل مستمع وضع السور: عند اكتمال السورة انتقل تلقائيًا للسورة التالية
   void enableSurahAutoNextListener() {
     // ألغِ أي مستمع سابق مشغّل على نفس الاشتراك المركزي
@@ -195,6 +235,7 @@ class AudioCtrl extends GetxController {
     }
     // وضع السور: يفعّل الانتقال التلقائي وحفظ الموضع في واجهة المشغّل.
     state.isPlayingSurahsMode = true;
+    state.loadedAyahUq = null;
     enableSurahAutoNextListener();
 
     // على الويب: لا تنزيلات محلية، شغّل مباشرةً من الرابط
@@ -456,7 +497,7 @@ class AudioCtrl extends GetxController {
   }
 
   void updateDownloadStatus(int surahNumber, bool downloaded) {
-    String key = '${state.surahReaderIndex.value}_$surahNumber';
+    String key = '${readerKey(state.surahReaderIndex.value)}_$surahNumber';
     final newStatus = Map<String, bool>.from(state.surahDownloadStatus.value);
     newStatus[key] = downloaded;
     state.surahDownloadStatus.value = newStatus;
@@ -468,12 +509,13 @@ class AudioCtrl extends GetxController {
 
   Future<Map<String, bool>> checkAllSurahsDownloaded() async {
     Map<String, bool> surahDownloadStatus = {};
-    int currentReaderIndex = state.surahReaderIndex.value;
+    String currentReader = readerKey(state.surahReaderIndex.value);
+    String readerPath = state.surahReaderNamePath;
 
     if (kIsWeb) {
       // على الويب لا ندير ملفات محلية؛ اعتبر جميع السور غير مُحمّلة محليًا
       for (int i = 1; i <= 114; i++) {
-        String key = '${currentReaderIndex}_$i';
+        String key = '${currentReader}_$i';
         surahDownloadStatus[key] = false;
       }
       return surahDownloadStatus;
@@ -482,9 +524,9 @@ class AudioCtrl extends GetxController {
 
     for (int i = 1; i <= 114; i++) {
       String filePath =
-          '${directory.path}/${state.surahReaderNamePath}${i.toString().padLeft(3, '0')}.mp3';
+          '${directory.path}/$readerPath${i.toString().padLeft(3, '0')}.mp3';
       File file = File(filePath);
-      String key = '${currentReaderIndex}_$i';
+      String key = '${currentReader}_$i';
       // الملفات الفارغة من تنزيلات متوقفة لا تُعتبر محمّلة.
       surahDownloadStatus[key] = await file.exists() && await file.length() > 0;
     }
@@ -772,8 +814,10 @@ class AudioCtrl extends GetxController {
   Future<void> _refreshCurrentMediaItemArt() async {
     if (!state.audioServiceInitialized.value) return;
     try {
-      final updated = mediaItem; // سيحمل artUri الحالي
-      AudioHandler.instance.mediaItem.add(updated);
+      // العنصر المعروض نفسه (سورة أو آية) بالصورة الجديدة.
+      final handler = AudioHandler.instance;
+      handler.mediaItem.add((handler.mediaItem.value ?? mediaItem)
+          .copyWith(artUri: state.cachedArtUri));
     } catch (e, s) {
       log('Failed to refresh MediaItem art: $e',
           name: 'AudioCtrl', stackTrace: s);
@@ -783,6 +827,9 @@ class AudioCtrl extends GetxController {
   void getAyahUQNumber(int pageNumber) {
     final ayahs =
         QuranCtrl.instance.getCurrentPageAyahsSeparatedForBasmalah(pageNumber);
+    // الانتقال إلى صفحة الآية الحالية لا يعيدها إلى أول الصفحة.
+    final current = state.currentAyahUniqueNumber.value;
+    if (ayahs.any((g) => g.any((a) => a.ayahUQNumber == current))) return;
     if (ayahs.isNotEmpty) {
       final newValue = ayahs.first.first.ayahUQNumber;
       if (state.currentAyahUniqueNumber.value != newValue) {

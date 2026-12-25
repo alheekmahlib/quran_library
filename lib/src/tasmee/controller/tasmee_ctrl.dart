@@ -202,6 +202,8 @@ class TasmeeCtrl extends GetxController {
 
   Future<void> enterTasmeeMode() async {
     if (state.isTasmeeMode.value) return;
+    // نموذج التسميع ومرجعه على رواية حفص وحدها.
+    if (!q.QuranCtrl.instance.isHafs) return;
     // أوقف ما يتعارض مع الميكروفون: تشغيل الصوت والسكرول التلقائي.
     try {
       await qa.AudioCtrl.instance.state.audioPlayer.stop();

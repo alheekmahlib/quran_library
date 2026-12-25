@@ -55,7 +55,19 @@ class BookmarksCtrl extends GetxController {
   /// Set بدل List للبحث O(1) بدل O(n)
   Set<int> get bookmarksAyahsSet => _bookmarksAyahsSetCache;
 
+  /// ينقل الإشارات إلى ترقيم الرواية المعروضة بعد تبديلها.
+  void followRecitation() {
+    _rebuildBookmarksCache();
+    update(['bookmarks']);
+  }
+
   void _rebuildBookmarksCache() {
+    final quran = QuranCtrl.instance;
+    for (final list in bookmarks.values) {
+      for (final bookmark in list) {
+        bookmark._show(quran);
+      }
+    }
     _bookmarksAyahsCache = bookmarks.values
         .expand((list) => list)
         .map((bookmark) => bookmark.ayahId)
@@ -140,6 +152,16 @@ class BookmarksCtrl extends GetxController {
       ayahId: ayahId,
       page: page,
     );
+    final quran = QuranCtrl.instance;
+    if (!quran.isHafs) {
+      bookmark._saved = (
+        recitation: quran.currentRecitation.recitationIndex,
+        hafsUq: quran.getAyahByUq(ayahId).hafsFirstUQ,
+        ayahId: ayahId,
+        ayahNumber: ayahNumber,
+        page: page,
+      );
+    }
 
     // إضافة العلامة الجديدة إلى القائمة الموجودة
     bookmarks.update(

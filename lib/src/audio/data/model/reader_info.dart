@@ -14,12 +14,21 @@ class ReaderInfo {
   /// رابط المصدر الأساسي للصوتيات
   final String url;
 
+  /// رابط ملف الآية إذا كان ترقيم المصدر يخالف ترقيم الرواية في بعض السور.
+  /// يستقبل المسار المعتاد (`readerNamePath/SSSAAA.mp3`) ويُرجع الرابط كاملًا.
+  final String Function(ReaderInfo reader, String fileName)? ayahUrlBuilder;
+
   const ReaderInfo({
     required this.index,
     required this.name,
     required this.readerNamePath,
     required this.url,
+    this.ayahUrlBuilder,
   });
+
+  /// رابط ملف آية من مساره.
+  String ayahUrl(String fileName) =>
+      ayahUrlBuilder?.call(this, fileName) ?? '$url$fileName';
 
   /// إنشاء كائن من Map
   factory ReaderInfo.fromMap(Map<String, dynamic> map) {
@@ -53,6 +62,7 @@ class ReaderInfo {
       name: name ?? this.name,
       readerNamePath: readerNamePath ?? this.readerNamePath,
       url: url ?? this.url,
+      ayahUrlBuilder: ayahUrlBuilder,
     );
   }
 

@@ -12,8 +12,8 @@ Warsh. It needs Python with `fonttools`, and `ffmpeg`.
 
 The word list leaves out about 9,900 waqf signs and two words (15:21 `وَإِن`,
 54:1 `السَّاعَةُ`). The script restores them from the order of the glyphs in
-the fonts and checks the result against the text. Three signs still differ
-between the fonts and the text (6:91, 7:122, 43:65); the printed font is kept.
+the fonts and checks the result against the text. It also corrects two waqf
+signs of the text (7:122 `أَهْلَهَا`, 43:65 `يَوْمٍ`) to match the printed page.
 
 After a build, copy `manifest.json` to `assets/jsons/warsh_files.json` and
 upload the output folder as `riwayat/warsh/`.

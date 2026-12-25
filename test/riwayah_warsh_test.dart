@@ -127,6 +127,16 @@ void main() {
       }
     });
 
+    test('علامات الوقف في النص كما في المطبوع', () {
+      List<String> words(int surah, int ayah) =>
+          at(surah, ayah).text.split(' ');
+      const waqf = '\u08cc';
+      // المطبوع: ص على «للعالمين» و«يوم»، ولا علامة على «أهلها».
+      expect(words(6, 91)[15], endsWith(waqf));
+      expect(words(7, 122)[16], isNot(contains(waqf)));
+      expect(words(43, 65)[9], endsWith(waqf));
+    });
+
     test('فاتحة ورش: الحمد لله أولها وتنتهي بسبع آيات', () {
       expect(riwayah.surahs.first.ayahs, hasLength(7));
       // الآية الأولى تقابل الثانية في حفص، والسادسة والسابعة من سابعته.

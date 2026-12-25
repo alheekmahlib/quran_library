@@ -10,6 +10,7 @@
   * `setFontsSelected` switches the whole riwayah and does nothing when it is not downloaded.
 * **FIX:**
   * Lock screen next/previous move between ayahs while ayahs play, and between surahs only in surah mode. The lock screen also shows the ayah being played instead of the last surah.
+  * `playSurah` ignored `surahNumber` and played the surah selected in the list.
   * Surah names showed as digits when the app theme set a letter spacing.
   * The surah screen loads the fonts of nearby pages instead of all 604.
 

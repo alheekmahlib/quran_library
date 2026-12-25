@@ -6,6 +6,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:preload_page_view/preload_page_view.dart' show PreloadPageView;
 import 'package:quran_library/quran_library.dart';
+import 'package:quran_library/src/service/connectivity_service.dart';
+import 'package:quran_library/src/service/internet_connection_controller.dart';
 
 import 'quran_library_test_env.dart';
 
@@ -225,6 +227,40 @@ void main() {
     await finish(tester);
   });
 
+  scenario('playSurah تشغّل السورة المطلوبة لا المحددة في القائمة',
+      (tester) async {
+    await pumpMushaf(tester);
+    Future<void> expectPlaying(int surah) async {
+      final name = QuranCtrl.instance.surahs[surah - 1].arabicName;
+      await pumpUntil(
+          tester,
+          () =>
+              handler.mediaItem.value?.title == name &&
+              audio.state.audioPlayer.playing);
+      await pumpFrames(tester, 5);
+      expect(audio.state.currentAudioListSurahNum.value, surah);
+      expect(audio.state.selectedSurahIndex.value, surah - 1);
+    }
+
+    // تسجيل السورة على الشبكة؛ المشغّل البديل لا يطلبه فعلًا.
+    final connection = InternetConnectionController.instance.connectionStatus;
+    connection.value = ConnectivityStatus.connected;
+    audio.state.selectedSurahIndex.value = 0;
+    unawaited(audio.playSurah(context: context, surahNumber: 112));
+    await expectPlaying(112);
+    connection.value = ConnectivityStatus.disconnected;
+
+    // آية متوقفة مؤقتًا لا تُستأنف حين تُطلب السورة نفسها.
+    await play(tester, 5, single: false);
+    unawaited(audio.pausePlayer());
+    await pumpUntil(tester, () => !audio.state.audioPlayer.playing);
+    connection.value = ConnectivityStatus.connected;
+    unawaited(audio.playSurah(context: context, surahNumber: 112));
+    await expectPlaying(112);
+    connection.value = ConnectivityStatus.disconnected;
+    await finish(tester);
+  });
+
   // الأخير: يبدّل بيانات المصحف كلها إلى رواية ورش.
   scenario('تبديل الرواية أثناء التلاوة ينسى رقم الآية القديم', (tester) async {
     await pumpMushaf(tester);
@@ -258,6 +294,6 @@ void main() {
       printOnFailure('سيناريو: $name');
       await body(tester);
     }
-    expect(scenarios, hasLength(13));
+    expect(scenarios, hasLength(14));
   });
 }

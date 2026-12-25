@@ -8,6 +8,8 @@ extension FontsExtension on QuranCtrl {
   /// يُرجع اسم عائلة الخط للصفحة المحددة (page1 .. page604).
   /// في الوضع الداكن مع التجويد يُرجع النسخة الداكنة (page1d .. page604d).
   String getFontPath(int pageIndex, {bool isDark = false}) {
+    final riwayah = QuranFontsService.riwayahFonts;
+    if (riwayah != null) return riwayah.familyOf(pageIndex + 1);
     final withTajweed = state.isTajweedEnabled.value;
     if (withTajweed) {
       return isDark

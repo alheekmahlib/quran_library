@@ -26,7 +26,11 @@ class QuranFontsService {
   static Future<void>? _oldDiskCacheRemoval;
 
   /// هل الصفحة المحددة جاهزة للعرض؟ (1-based)
-  static bool isPageReady(int page) => _loadedPages.contains(page);
+  static bool isPageReady(int page) =>
+      riwayahFonts?.isPageReady(page) ?? _loadedPages.contains(page);
+
+  /// خطوط الرواية المعروضة إن لم تكن حفصًا، وإليها تُحوَّل طلبات الصفحات.
+  static RiwayahFonts? riwayahFonts;
 
   /// عدد الصفحات المحمّلة حتى الآن.
   static int get loadedCount => _loadedPages.length;
@@ -122,6 +126,8 @@ class QuranFontsService {
     int radius = 10,
   }) async {
     _oldDiskCacheRemoval ??= _removeOldDiskCache();
+    final riwayah = riwayahFonts;
+    if (riwayah != null) return riwayah.ensurePages(centerPage, radius);
     final start = (centerPage - radius).clamp(1, _totalPages);
     final end = (centerPage + radius).clamp(1, _totalPages);
 
@@ -146,6 +152,12 @@ class QuranFontsService {
     required RxDouble progress,
     required RxBool ready,
   }) {
+    // خطوط الروايات المنزّلة تبقى كسولة: الخط الواحد يغطي 12 صفحة.
+    if (riwayahFonts != null) {
+      progress.value = 1.0;
+      ready.value = true;
+      return Future.value();
+    }
     if (kIsWeb) {
       // Web has no on-disk font cache: each page font is fetched on
       // demand when its page is built (ensurePagesLoaded in page_build).

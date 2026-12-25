@@ -100,6 +100,7 @@ class _QpcV4RichTextLineState extends State<QpcV4RichTextLine> {
     final tasmeeHash = tasmeeFingerprint();
 
     return Object.hash(
+        quranCtrl.state.fontsSelected.value,
         selHash,
         extHash,
         bmHash,

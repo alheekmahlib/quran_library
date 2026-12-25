@@ -14,7 +14,8 @@ class QuranOrTenRecitationsTabBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return !QuranCtrl.instance.state.isTajweedEnabled.value
+    return QuranCtrl.instance.isHafs &&
+            !QuranCtrl.instance.state.isTajweedEnabled.value
         ? Container(
             height: 45,
             width: 250,

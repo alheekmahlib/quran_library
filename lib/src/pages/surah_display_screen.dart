@@ -492,7 +492,7 @@ class SurahDisplayScreen extends StatelessWidget {
 
       // تحضير خطوط QPC v4 للصفحات المجاورة
       // Prewarm QPC v4 fonts for adjacent pages
-      if (quranCtrl.state.fontsSelected.value == 0) {
+      if (quranCtrl.isQpcV4Enabled) {
         quranCtrl.prewarmQpcV4Pages(realQuranPage - 1);
       }
     });

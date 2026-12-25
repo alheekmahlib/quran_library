@@ -79,6 +79,9 @@ class PageFontSizeHelper {
       return 25.sp;
     }
 
+    // الأحجام التالية لصفحات في خطوط حفص أسطرها أعرض من غيرها.
+    if (!QuranCtrl.instance.isHafs) return 23.1.sp;
+
     // صفحات خاصة تحتاج أحجام مخصصة
     if (page == 145 || page == 585) {
       return 22.7.sp;

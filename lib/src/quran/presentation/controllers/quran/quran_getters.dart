@@ -47,39 +47,151 @@ extension QuranGetters on QuranCtrl {
 
   /// اختيار قراءة/خط المصحف باستخدام [QuranRecitation] كمصدر الحقيقة.
   ///
-  /// خطوط التجويد تُحمّل ديناميكيًا عبر [QuranFontsService] عند الاختيار.
+  /// يستبدل النص والصفحات وعدّ الآيات والقراء، ويبقى القارئ عند موضعه.
+  /// الرواية غير المنزّلة لا تُختار: نزّلها أولًا بـ [downloadRecitation].
   Future<void> selectRecitation(
     QuranRecitation recitation, {
     bool isFontsLocal = false,
   }) async {
     final int idx = recitation.recitationIndex;
 
-    if (state.fontsSelected.value == idx) {
-      return;
+    // يُلغي اختيارًا أسبق ما زال يُحمَّل.
+    final request = ++_recitationRequest;
+    await loadQuranDataV3();
+    if (state.fontsSelected.value == idx) return;
+
+    final RiwayahData? riwayah;
+    final List<SurahModel> loaded;
+    if (recitation.isHafs) {
+      riwayah = null;
+      loaded = await _loadHafsSurahs();
+    } else {
+      if (!await RiwayahFilesService.isDownloaded(recitation)) {
+        log('${recitation.name} is not downloaded', name: 'QuranCtrl');
+        return;
+      }
+      riwayah = await RiwayahFilesService.load(recitation);
+      loaded = riwayah.surahs;
     }
 
-    state.fontsSelected.value = idx;
-    GetStorage().write(_StorageConstants().fontsSelected, idx);
+    // آية من وسط الصفحة تُبقي القارئ عند موضعه وإن اختلفت حدود الصفحات.
+    int samePlace() {
+      final pageAyahs = state.pages[
+          (state.currentPageNumber.value - 1).clamp(0, state.pages.length - 1)];
+      if (pageAyahs.isEmpty) return 1;
+      final hafsUq = pageAyahs[pageAyahs.length ~/ 2].hafsFirstUQ;
+      for (final surah in loaded) {
+        for (final ayah in surah.ayahs) {
+          if (ayah.hafsLastUQ >= hafsUq) return ayah.page;
+        }
+      }
+      return 1;
+    }
 
+    // الخط قبل البيانات: صفحة ورش بلا خطها تظهر رموزًا لا تُقرأ.
+    if (riwayah != null) {
+      final fonts = RiwayahFonts.of(recitation, riwayah);
+      final page = samePlace();
+      await fonts.ensurePages(page, 2);
+      if (!fonts.isPageReady(page)) return;
+    }
+    if (request != _recitationRequest) return;
+    final page = samePlace();
+
+    if (GetInstance().isRegistered<TasmeeCtrl>() &&
+        TasmeeCtrl.instance.state.isTasmeeMode.value) {
+      TasmeeCtrl.instance.exitTasmeeMode();
+    }
+    if (GetInstance().isRegistered<WordInfoCtrl>()) {
+      WordInfoCtrl.instance.clearSelectedWord();
+    }
+
+    // أرقام الآيات تتغير مع الرواية فلا يصلح تحديد أو بحث سابق.
+    selectedAyahsByUnequeNumber.clear();
+    externallyHighlightedAyahs.clear();
+    searchResultAyahs.clear();
+
+    _applyQuranData(recitation, loaded, riwayah);
+    GetStorage().write(_StorageConstants().fontsSelected, idx);
+    BookmarksCtrl.instance.followRecitation();
+    if (GetInstance().isRegistered<SurahCtrl>()) {
+      final opened = SurahCtrl.instance.surahNumber;
+      if (opened != null) unawaited(SurahCtrl.instance.loadSurah(opened));
+    }
+
+    saveLastPage(page);
+    jumpToPage(page - 1);
+
+    // أسطر الصفحة جاهزة قبل إعادة البناء فلا يظهر مؤشر تحميل. بيانات الرواية
+    // في الذاكرة، فلا يُرسم إطار بين هذا السطر وما بعده.
+    if (riwayah != null) await prewarmQpcV4Pages(page - 1);
     Get.forceAppUpdate();
 
-    if (idx == 0 && !QuranFontsService.allLoaded) {
-      // خطوط التجويد: تحميل كسول — الصفحات القريبة أولاً ثم البقية في الخلفية
-      final currentPage = lastPage.clamp(1, 604);
-      QuranFontsService.ensurePagesLoaded(currentPage, radius: 10).then((_) {
-        // update();
-        // update(['_pageViewBuild']);
-        // تحميل بقية الصفحات في الخلفية
-        QuranFontsService.loadRemainingInBackground(
-          startNearPage: currentPage,
-          progress: state.fontsLoadProgress,
-          ready: state.fontsReady,
-        ).then((_) {
-          // update();
-          update(['_pageViewBuild']);
-        });
-      });
+    // الصفحات القريبة وحدها: تسجيل خطوط حفص كلها دفعة واحدة يؤخر التقليب
+    // ويستهلك ذاكرة قد يُغلق النظام التطبيق بسببها.
+    if (recitation.isHafs) {
+      await QuranFontsService.ensurePagesLoaded(page, radius: 2);
     }
+  }
+
+  /// ينزّل ملفات رواية (خطوطها وبياناتها)، ويُرجع `true` عند اكتمالها.
+  /// ما نُزّل قبل انقطاع أو إلغاء يُحفظ وتُستأنف المحاولة التالية من بعده.
+  ///
+  /// Downloads the files of [recitation]; `true` once they are all in place.
+  Future<bool> downloadRecitation(QuranRecitation recitation) async {
+    if (state.downloadingRecitation.value != null) return false;
+    final cancelToken = _recitationCancelToken = CancelToken();
+    state.recitationDownloadProgress.value = 0;
+    state.downloadingRecitation.value = recitation;
+    try {
+      final done = await RiwayahFilesService.download(
+        recitation,
+        cancelToken: cancelToken,
+        onProgress: (p) => state.recitationDownloadProgress.value = p,
+      );
+      if (done) state.downloadedRecitations.add(recitation);
+      return done;
+    } catch (e, st) {
+      log('Downloading ${recitation.name} failed: $e',
+          name: 'QuranCtrl', stackTrace: st);
+      return false;
+    } finally {
+      state.downloadingRecitation.value = null;
+    }
+  }
+
+  void cancelRecitationDownload() => _recitationCancelToken?.cancel();
+
+  /// هل انتهى آخر تنزيل بإلغاء المستخدم؟
+  bool get isRecitationDownloadCancelled =>
+      _recitationCancelToken?.isCancelled ?? false;
+
+  /// يحذف ملفات رواية من الجهاز، ويعود إلى حفص إن كانت معروضة.
+  Future<void> deleteRecitation(QuranRecitation recitation) async {
+    if (recitation.isHafs) return;
+    if (currentRecitation == recitation) {
+      await selectRecitation(QuranRecitation.hafsMushafTajweed);
+    }
+    await RiwayahFilesService.delete(recitation);
+    state.downloadedRecitations.remove(recitation);
+  }
+
+  /// يفحص أي الروايات مكتملة على الجهاز.
+  Future<void> refreshDownloadedRecitations() async {
+    for (final r in QuranRecitation.values) {
+      if (await RiwayahFilesService.isDownloaded(r)) {
+        state.downloadedRecitations.add(r);
+      } else {
+        state.downloadedRecitations.remove(r);
+      }
+    }
+  }
+
+  /// خط تالف أو محذوف: حفص أولى من صفحة بلا نص.
+  void _leaveBrokenRiwayah(QuranRecitation recitation) {
+    if (currentRecitation != recitation) return;
+    unawaited(selectRecitation(QuranRecitation.hafsMushafTajweed)
+        .then((_) => refreshDownloadedRecitations()));
   }
 
   /// إرجاع بيانات السورة برقمها (1–114). القائمة تبدأ من الصفر، لذا يُطرح 1.

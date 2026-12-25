@@ -20,6 +20,15 @@ Copyright and attribution:
   المصحف الشريف بالمدينة المنورة، وجميع حقوقها محفوظة له.
 - The QCF fonts and layout data in this package were obtained through the
   Quranic Universal Library (QUL).
+- The Warsh Mushaf (riwayah of Warsh from Nafi'), its page fonts and layout are
+  also the work of the Complex. They are not bundled: the app downloads them
+  when the user picks this riwayah, and the font files are kept unmodified.
+- The Warsh text, page and line positions and the ayah map between the counting
+  systems come from quran-text (https://github.com/quran-ws/quran-text),
+  licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). They
+  were converted to the format of this package by tool/riwayat/build_warsh.py.
+- The glyph of each Warsh word comes from typst-quran-package
+  (https://github.com/NaifAlsultan/typst-quran-package), MIT License.
 - Nothing in the LICENSE file grants any right in these resources. Applications
   that bundle them are encouraged to credit the Complex in their interface.
 

@@ -1,3 +1,14 @@
+## Unreleased
+
+* **ADD:**
+  * Warsh ʿan Nāfiʿ as a full printed Mushaf (604 pages, 6214 ayahs), offered in the fonts dialog. It is not bundled: it is downloaded once (about 60 MB), can be resumed, cancelled and deleted, and every file is checked against its checksum.
+  * `QuranCtrl.downloadRecitation`, `selectRecitation`, `cancelRecitationDownload` and `deleteRecitation` do the same from code. `RiwayahFilesService.baseUrl` points the download at your own server.
+  * Reciters follow the riwayah. Warsh has Abdul Basit (ayahs and surahs) and Al-Husary (surahs only).
+  * Tafsir, translations and bookmarks are matched between the ayah counts of Hafs and Warsh. `AyahModel.hafsFirstUQ`, `hafsLastUQ` and `QuranCtrl.getAyahByHafsUq` give the match.
+* **CHANGED:**
+  * Tajweed colors and rules, the ten qirāʾāt, word info and Tasmeeʿ are hidden while a riwayah other than Hafs is shown.
+  * `setFontsSelected` switches the whole riwayah and does nothing when it is not downloaded.
+
 ## 5.3.1+1
 
 * **FIX:**

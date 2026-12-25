@@ -74,29 +74,28 @@ class FontsDownloadWidget extends StatelessWidget {
               textAlign: TextAlign.center,
             ),
             const SizedBox(height: 20),
-            Column(
-              children: List.generate(
-                QuranRecitation.values.length,
-                (i) => _FontsRecitationTile(
-                  recitation: QuranRecitation.values[i],
-                  ctrl: effectiveCtrl,
-                  languageCode: languageCode,
-                  isDark: isDark,
-                  isFontsLocal: isFontsLocal,
-                  style: downloadFontsDialogStyle,
-                  accent: accent,
-                  background: background,
-                  outlineColor: outlineColor,
-                  textColor: textColor,
-                ),
-              ),
-            ),
-            TajweedButtonWidget(
+            for (final recitation in QuranRecitation.values) ...[
+              _FontsRecitationTile(
+                recitation: recitation,
+                ctrl: effectiveCtrl,
+                languageCode: languageCode,
+                isDark: isDark,
+                isFontsLocal: isFontsLocal,
+                style: downloadFontsDialogStyle,
+                accent: accent,
                 background: background,
                 outlineColor: outlineColor,
-                downloadFontsDialogStyle: downloadFontsDialogStyle,
                 textColor: textColor,
-                accent: accent),
+              ),
+              // خيار يخص حفصًا فيليه.
+              if (recitation.isHafs)
+                TajweedButtonWidget(
+                    background: background,
+                    outlineColor: outlineColor,
+                    downloadFontsDialogStyle: downloadFontsDialogStyle,
+                    textColor: textColor,
+                    accent: accent),
+            ],
             AutoScrollSettingsWidget(
               isDark: isDark,
               accent: accent,
@@ -225,17 +224,14 @@ class _FontsRecitationTile extends StatelessWidget {
     return Obx(() {
       final bool isSelected = ctrl.state.fontsSelected.value == index;
 
-      // Hafs دائمًا جاهزة؛ خطوط التجويد تحتاج تحميل ديناميكي
-      final bool downloaded = index == 0 || ctrl.state.fontsReady.value;
-      final bool loading =
-          index == 1 && isSelected && !ctrl.state.fontsReady.value;
-      final double progress = ctrl.state.fontsLoadProgress.value * 100;
+      final bool downloaded =
+          ctrl.state.downloadedRecitations.contains(recitation);
+      final bool loading = ctrl.state.downloadingRecitation.value == recitation;
+      final double progress =
+          loading ? ctrl.state.recitationDownloadProgress.value * 100 : 0;
 
       return DownloadButtonWidget(
-        onTap: () => ctrl.selectRecitation(
-          recitation,
-          isFontsLocal: isFontsLocal,
-        ),
+        onTap: () => _onTap(context, downloaded: downloaded, loading: loading),
         preparing: false,
         downloading: loading,
         progress: progress,
@@ -281,12 +277,36 @@ class _FontsRecitationTile extends StatelessWidget {
                       ),
                     ),
                   ),
+                  if (!downloaded && !loading)
+                    FutureBuilder<int>(
+                      future: RiwayahFilesService.sizeOf(recitation),
+                      builder: (_, size) => Text(
+                        size.hasData ? '${(size.data! / 1e6).round()} MB' : '',
+                        textDirection: TextDirection.ltr,
+                        style: TextStyle(
+                          fontSize: 12,
+                          fontFamily: 'cairo',
+                          color: textColor.withValues(alpha: .7),
+                          package: 'quran_library',
+                        ),
+                      ),
+                    ),
+                  if (downloaded && !isSelected && !recitation.isHafs)
+                    IconButton(
+                      onPressed: () => ctrl.deleteRecitation(recitation),
+                      tooltip: 'حذف الرواية من الجهاز',
+                      icon: Icon(Icons.delete_outline, color: accent),
+                    ),
                   Expanded(
                     flex: 1,
                     child: Icon(
-                      isSelected
-                          ? Icons.radio_button_checked
-                          : Icons.radio_button_unchecked,
+                      loading
+                          ? Icons.close
+                          : !downloaded
+                              ? Icons.file_download_outlined
+                              : isSelected
+                                  ? Icons.radio_button_checked
+                                  : Icons.radio_button_unchecked,
                       color: accent,
                     ),
                   ),
@@ -297,6 +317,27 @@ class _FontsRecitationTile extends StatelessWidget {
         ],
       );
     });
+  }
+
+  /// رواية منزّلة: تُختار. غير منزّلة: تُنزّل ثم تُختار. أثناء التنزيل: يُلغى.
+  Future<void> _onTap(
+    BuildContext context, {
+    required bool downloaded,
+    required bool loading,
+  }) async {
+    if (loading) return ctrl.cancelRecitationDownload();
+    if (!downloaded) {
+      if (ctrl.state.downloadingRecitation.value != null) return;
+      final done = await ctrl.downloadRecitation(recitation);
+      if (!done) {
+        if (!ctrl.isRecitationDownloadCancelled && context.mounted) {
+          ToastUtils().showToast(
+              context, 'تعذّر تنزيل الرواية. تحقّق من الاتصال وحاول مجددًا');
+        }
+        return;
+      }
+    }
+    await ctrl.selectRecitation(recitation, isFontsLocal: isFontsLocal);
   }
 
   // Widget downloadButtonWidget(

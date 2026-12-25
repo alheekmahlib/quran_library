@@ -149,16 +149,19 @@ extension SurahGetters on AudioCtrl {
   /// URLs of the current surah's ayahs. The names are built once; the previous
   /// version rebuilt the whole list for every ayah (O(n²)).
   List<String> get selectedSurahAyahsUrls {
-    final String source = ayahDownloadSource;
+    final ReaderInfo reader =
+        ReadersConstants.activeAyahReaders[state.ayahReaderIndex.value];
     final List<String> fileNames = selectedSurahAyahsFileNames;
     return List<String>.generate(
-        fileNames.length, (i) => '$source${fileNames[i]}');
+        fileNames.length, (i) => reader.ayahUrl(fileNames[i]));
   }
 
   String get ayahDownloadSource =>
       ReadersConstants.activeAyahReaders[state.ayahReaderIndex.value].url;
 
-  String get currentAyahUrl => '$ayahDownloadSource$currentAyahFileName';
+  String get currentAyahUrl =>
+      ReadersConstants.activeAyahReaders[state.ayahReaderIndex.value]
+          .ayahUrl(currentAyahFileName);
 
   String get currentAyahFileName {
     final fileName = ReadersConstants
@@ -203,14 +206,19 @@ extension SurahGetters on AudioCtrl {
     });
   }
 
+  /// عنوان الآية في إشعار النظام. في نص غير حفص رموز ضبط لا ترسمها خطوط
+  /// أنظمة كثيرة، فيُعرض موضع الآية بدل نصها.
+  String _ayahTitle(AyahModel ayah) => QuranCtrl.instance.isHafs
+      ? ayah.text
+      : '${ayah.arabicName} - ${ayah.ayahNumber}';
+
   MediaItem get mediaItemForCurrentAyah => MediaItem(
         id: '${state.currentAyahUniqueNumber.value}',
-        title: QuranCtrl.instance
+        title: _ayahTitle(QuranCtrl.instance
             .getSurahDataByAyahUQ(state.currentAyahUniqueNumber.value)
             .ayahs
             .firstWhere(
-                (a) => a.ayahUQNumber == state.currentAyahUniqueNumber.value)
-            .text,
+                (a) => a.ayahUQNumber == state.currentAyahUniqueNumber.value)),
         artist: ReadersConstants
             .activeAyahReaders[state.ayahReaderIndex.value].name.tr,
         artUri: state.cachedArtUri,
@@ -230,7 +238,7 @@ extension SurahGetters on AudioCtrl {
       final AyahModel ayah = surah.ayahs[i];
       return MediaItem(
         id: '${ayah.ayahUQNumber}',
-        title: ayah.text,
+        title: _ayahTitle(ayah),
         artist: artist,
         artUri: artUri,
       );

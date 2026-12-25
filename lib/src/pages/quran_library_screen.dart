@@ -802,7 +802,7 @@ class QuranLibraryScreen extends StatelessWidget {
       quranCtrl.state.currentPageNumber.value = pageIndex + 1;
       quranCtrl.saveLastPage(pageIndex + 1);
 
-      if (quranCtrl.state.fontsSelected.value == 0) {
+      if (quranCtrl.isQpcV4Enabled) {
         // جدولة تحضير QPC v4 بعد خمول حتى لا ينافس أثناء التقليب.
         quranCtrl.scheduleQpcV4AllPagesPrebuild();
         // تحميل كسول: تأكد من جاهزية الصفحات القريبة من الصفحة الحالية

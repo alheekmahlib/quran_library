@@ -81,7 +81,7 @@ class _QuranTopBar extends StatelessWidget {
                 },
               ),
             if ((defaults.showMenuButton ?? true) &&
-                (QuranCtrl.instance.state.fontsSelected.value == 0))
+                QuranCtrl.instance.isHafs)
               IconButton(
                 icon: SvgPicture.asset(
                     defaults.tajweedIconPath ?? AssetsPath.assets.exclamation,
@@ -102,7 +102,9 @@ class _QuranTopBar extends StatelessWidget {
               children: [
                 // زر وضع التسميع — يخفى كلمات الصفحة ويبدأ التسميع
                 // (يُخفى على الويب: الميكروفون غير مدعوم).
-                if (!kIsWeb && (defaults.showTasmeeButton ?? true))
+                if (!kIsWeb &&
+                    QuranCtrl.instance.isHafs &&
+                    (defaults.showTasmeeButton ?? true))
                   Obx(() {
                     final isTasmeeActive =
                         TasmeeCtrl.instance.state.isTasmeeMode.value;

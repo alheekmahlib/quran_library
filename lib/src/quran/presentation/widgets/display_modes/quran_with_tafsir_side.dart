@@ -93,7 +93,7 @@ class QuranWithTafsirSide extends StatelessWidget {
                   if (onPageChanged != null) onPageChanged!(pageIndex);
                   quranCtrl.state.currentPageNumber.value = pageIndex + 1;
                   quranCtrl.saveLastPage(pageIndex + 1);
-                  if (quranCtrl.state.fontsSelected.value == 0) {
+                  if (quranCtrl.isQpcV4Enabled) {
                     quranCtrl.scheduleQpcV4AllPagesPrebuild();
                   }
                 });

@@ -31,7 +31,7 @@ class QpcV4PageRenderer {
     final maxWordIndexByAyahKey = endMaps.maxWordIndexByAyahKey;
 
     final blocks = <QpcV4RenderBlock>[];
-    var needsSingleSpaceAtPageStart = true;
+    var needsSingleSpaceAtPageStart = !store.marksAyahNumbers;
     for (var i = 0; i < lines.length; i++) {
       final line = lines[i];
       switch (line.lineType) {
@@ -150,7 +150,9 @@ class QpcV4PageRenderer {
 
       // تجاهل عنصر "رقم الآية" الموجود كآخر wordIndex في qpc-v4.json.
       final maxIndex = maxWordIndexByAyahKey[key];
-      if (maxIndex != null && w.wordIndex == maxIndex) {
+      if (store.marksAyahNumbers
+          ? w.text.isEmpty
+          : maxIndex != null && w.wordIndex == maxIndex) {
         continue;
       }
 
@@ -160,7 +162,9 @@ class QpcV4PageRenderer {
       }
 
       final endWordId = endWordIdByAyahKey[key];
-      final isAyahEnd = endWordId != null && wordId == endWordId;
+      final isAyahEnd = store.marksAyahNumbers
+          ? store.wordsById[wordId + 1]?.text.isEmpty ?? false
+          : endWordId != null && wordId == endWordId;
 
       final resolvedText =
           (wordTextResolver != null) ? wordTextResolver!(w) : w.text;

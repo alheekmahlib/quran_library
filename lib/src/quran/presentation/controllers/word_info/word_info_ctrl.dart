@@ -30,7 +30,8 @@ class WordInfoCtrl extends GetxController
   VoidCallback? _tabControllerListener;
   int _lastTabIndexNotified = 0;
 
-  bool get isTenRecitations => tabController.index == 1;
+  bool get isTenRecitations =>
+      tabController.index == 1 && QuranCtrl.instance.isHafs;
 
   @override
   void onInit() {
@@ -93,7 +94,9 @@ class WordInfoCtrl extends GetxController
   bool isKindAvailable(WordInfoKind kind) => _repository.isKindDownloaded(kind);
 
   QiraatWordInfo? getRecitationsInfoSync(WordRef ref) =>
-      _repository.getRecitationWordInfoSync(ref: ref);
+      QuranCtrl.instance.isHafs
+          ? _repository.getRecitationWordInfoSync(ref: ref)
+          : null;
 
   Future<QiraatWordInfo?> getRecitationsInfo(WordRef ref) =>
       _repository.getWordInfo(kind: WordInfoKind.recitations, ref: ref);

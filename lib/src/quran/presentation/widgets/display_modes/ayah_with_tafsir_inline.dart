@@ -308,27 +308,18 @@ class _AyahTafsirInlinePageState extends State<_AyahTafsirInlinePage>
                         cacheExtent: 600,
                         itemBuilder: (context, index) {
                           final ayah = pageAyahs[index];
-                          final tafsir = isTafsir
-                              ? (tafsirMap[ayah.ayahUQNumber] ??
-                                  const TafsirTableData(
-                                    id: 0,
-                                    tafsirText: '',
-                                    ayahNum: 0,
-                                    pageNum: 0,
-                                    surahNum: 0,
-                                  ))
-                              : const TafsirTableData(
-                                  id: 0,
-                                  tafsirText: '',
-                                  ayahNum: 0,
-                                  pageNum: 0,
-                                  surahNum: 0,
-                                );
+                          final tafsir = ctrl.tafsirOf(
+                            ayah,
+                            (hafsUq) => tafsirMap[hafsUq],
+                          );
 
                           // البحث عن الترجمة بناءً على رقم السورة والآية
                           final translation = !isTafsir
-                              ? translationMap[
-                                  '${ayah.surahNumber}:${ayah.ayahNumber}']
+                              ? ctrl.translationOf(
+                                  ayah,
+                                  (surah, number) =>
+                                      translationMap['$surah:$number'],
+                                )
                               : null;
 
                           // O(1) بدل O(n) — الوصول المباشر عبر surahNumber
@@ -543,7 +534,7 @@ class _InlineAyahTafsirItem extends StatelessWidget {
               : const SizedBox.shrink(),
           ayah.ayahNumber == 1 &&
                   surah.surahNumber != 9 &&
-                  surah.surahNumber != 1
+                  (surah.surahNumber != 1 || !QuranCtrl.instance.isHafs)
               ? BasmallahWidget(
                   surahNumber: surah.surahNumber,
                   basmalaStyle: basmalaStyle ??

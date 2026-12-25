@@ -519,7 +519,8 @@ extension AyahCtrlExtension on AudioCtrl {
 
   Future<void> skipNextAyah(BuildContext context, int ayahUniqueNumber) async {
     if (state.playSingleAyahOnly) await pausePlayer();
-    if (ayahUniqueNumber == 6236 || isLastAyahInSurah) {
+    if (ayahUniqueNumber >= QuranCtrl.instance.state.allAyahs.length ||
+        isLastAyahInSurah) {
       return;
     }
     if (isLastAyahInPageButNotInSurah) {
@@ -591,13 +592,17 @@ extension AyahCtrlExtension on AudioCtrl {
       return;
     }
     final dir = await state.dir;
-    for (final surah in QuranCtrl.instance.surahs) {
+    final surahs = QuranCtrl.instance.surahs;
+    for (final surah in surahs) {
+      // بُدّلت الرواية أثناء الفحص: الأرقام لم تعد لهذه السور.
+      if (!identical(surahs, QuranCtrl.instance.surahs)) return;
       final List<String> paths = [
         for (final ayah in surah.ayahs)
           join(dir.path, _ayahFileNameFor(surah.surahNumber, ayah.ayahNumber)),
       ];
       // فحص آيات السورة بالتوازي بدل 6236 فحصًا متتاليًا.
       final List<bool> found = await Future.wait(paths.map(_hasContent));
+      if (!identical(surahs, QuranCtrl.instance.surahs)) return;
       for (var i = 0; i < surah.ayahs.length; i++) {
         final int uq = surah.ayahs[i].ayahUQNumber;
         bool downloaded = found[i];
@@ -618,7 +623,7 @@ extension AyahCtrlExtension on AudioCtrl {
   /// حالة تحميل آيات السورة بالكامل حسب القارئ الحالي
   Future<bool> isAyahSurahFullyDownloaded(int surahNumber) async {
     if (kIsWeb) return false;
-    final key = 'surah_$surahNumberـ${state.ayahReaderIndex.value}';
+    final key = 'surah_$surahNumberـ${readerKey(state.ayahReaderIndex.value)}';
 
     // اقرأ من الكاش أولاً - فوري وبدون تأخير
     final cached = state.box.read<bool>(key);
@@ -718,7 +723,9 @@ extension AyahCtrlExtension on AudioCtrl {
           break;
         }
         final fileName = _ayahFileNameFor(surahNumber, ayah.ayahNumber);
-        final url = '$ayahDownloadSource$fileName';
+        final url = ReadersConstants
+            .activeAyahReaders[state.ayahReaderIndex.value]
+            .ayahUrl(fileName);
         final saved = await _downloadFileIfNotExist(url, fileName,
             setDownloadingStatus: false,
             context: context,
@@ -784,7 +791,8 @@ extension AyahCtrlExtension on AudioCtrl {
         state.ayahsDownloadStatus[ayah.ayahUQNumber] = false;
         update(['ayahDownloadManager']);
       }
-      final key = 'surah_$surahNumberـ${state.ayahReaderIndex.value}';
+      final key =
+          'surah_$surahNumberـ${readerKey(state.ayahReaderIndex.value)}';
       state.box.write(key, false);
       update(['ayahDownloadManager']);
     } catch (e) {

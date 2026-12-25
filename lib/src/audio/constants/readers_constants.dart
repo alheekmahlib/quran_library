@@ -16,13 +16,68 @@ class ReadersConstants {
   static List<ReaderInfo>? customAyahReaders;
   static List<ReaderInfo>? customSurahReaders;
 
-  /// الحصول على قائمة قراء الآيات (المخصصة أو الافتراضية)
-  static List<ReaderInfo> get activeAyahReaders =>
-      customAyahReaders ?? ayahReaderInfo;
+  /// قراء كل رواية غير حفص. يمكن للتطبيق استبدال القوائم أو الإضافة إليها؛
+  /// `index` كل قارئ هو موضعه في قائمته.
+  static final Map<QuranRecitation, List<ReaderInfo>> riwayahAyahReaders = {
+    QuranRecitation.warsh: [
+      const ReaderInfo(
+        index: 0,
+        name: 'عبد الباسط',
+        readerNamePath: 'warsh/warsh_Abdul_Basit_128kbps',
+        url: ayahs2ndSource,
+        ayahUrlBuilder: _abdulBasitWarshUrl,
+      ),
+    ],
+  };
+  static final Map<QuranRecitation, List<ReaderInfo>> riwayahSurahReaders = {
+    QuranRecitation.warsh: [
+      const ReaderInfo(
+        index: 0,
+        name: 'عبد الباسط',
+        readerNamePath: 'abdulbasit-abdulsamad/r2/',
+        url: surahUrl7,
+      ),
+      const ReaderInfo(
+        index: 1,
+        name: 'محمود الحصري',
+        readerNamePath: 'mahmoud-husary/r3/',
+        url: surahUrl7,
+      ),
+    ],
+  };
 
-  /// الحصول على قائمة قراء السور (المخصصة أو الافتراضية)
+  /// ملفات هذه التلاوة مرقّمة بعدّ ورش إلا في الشعراء والملك: آية ورش 26:210
+  /// في ملفين، وآيتاه 67:9 و67:10 في ملف واحد. هذه الثلاث مجهّزة مع ملفات
+  /// الرواية، وما بعدها في السورتين يختلف رقم ملفه بواحد.
+  static String _abdulBasitWarshUrl(ReaderInfo reader, String fileName) {
+    final slash = fileName.lastIndexOf('/') + 1;
+    final surah = fileName.substring(slash, slash + 3);
+    final ayah = int.parse(fileName.substring(slash + 3, slash + 6));
+    var fileNumber = ayah;
+    if (surah == '026' && ayah >= 210) {
+      fileNumber = ayah == 210 ? 0 : ayah + 1;
+    } else if (surah == '067' && ayah >= 9) {
+      fileNumber = ayah <= 10 ? 0 : ayah - 1;
+    }
+    if (fileNumber == 0) {
+      return RiwayahFilesService.urlOf(
+          QuranRecitation.warsh, 'audio/${fileName.substring(slash)}');
+    }
+    return '${reader.url}${fileName.substring(0, slash)}$surah'
+        '${'$fileNumber'.padLeft(3, '0')}.mp3';
+  }
+
+  /// الحصول على قائمة قراء الآيات للرواية المعروضة (المخصصة أو الافتراضية)
+  static List<ReaderInfo> get activeAyahReaders =>
+      riwayahAyahReaders[QuranCtrl.instance.currentRecitation] ??
+      customAyahReaders ??
+      ayahReaderInfo;
+
+  /// الحصول على قائمة قراء السور للرواية المعروضة (المخصصة أو الافتراضية)
   static List<ReaderInfo> get activeSurahReaders =>
-      customSurahReaders ?? surahReaderInfo;
+      riwayahSurahReaders[QuranCtrl.instance.currentRecitation] ??
+      customSurahReaders ??
+      surahReaderInfo;
 
   static final List<ReaderInfo> ayahReaderInfo = [
     const ReaderInfo(

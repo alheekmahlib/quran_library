@@ -26,6 +26,11 @@ class AyahModel {
   final Color? singleAyahTextColor;
   final bool? centered;
 
+  /// آيات حفص المقابلة: في غير حفص قد تجمع الآية آيتين منها أو تكون جزءًا
+  /// من آية. تساوي [ayahUQNumber] في حفص.
+  final int hafsFirstUQ;
+  final int hafsLastUQ;
+
   AyahModel({
     required this.ayahUQNumber,
     required this.ayahNumber,
@@ -44,7 +49,10 @@ class AyahModel {
     this.sajda,
     this.singleAyahTextColor,
     this.centered,
-  });
+    int? hafsFirstUQ,
+    int? hafsLastUQ,
+  })  : hafsFirstUQ = hafsFirstUQ ?? ayahUQNumber,
+        hafsLastUQ = hafsLastUQ ?? ayahUQNumber;
 
   /// Factory لإنشاء الموديل من json الخاص بالخطوط المنزلة
   /// Factory to create model from downloaded fonts JSON
@@ -154,6 +162,8 @@ class AyahModel {
       sajda: ayah.sajda,
       singleAyahTextColor: ayah.singleAyahTextColor,
       centered: centered ?? ayah.centered,
+      hafsFirstUQ: ayah.hafsFirstUQ,
+      hafsLastUQ: ayah.hafsLastUQ,
     );
   }
 

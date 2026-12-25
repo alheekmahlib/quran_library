@@ -37,6 +37,10 @@ LAST_GLYPH_FIXES = {(54, 1): (44, 0xF393)}
 SPLIT_FIRST_WORD = {(15, 7)}
 # The text marks a sajdah here, the printed page (and the Maliki count) does not.
 NO_SAJDAH_GLYPH = {(84, 21), (96, 20)}
+# The text differs from the printed page (KFGQPC 1442H) in these waqf signs:
+# (surah, ayah, word), all counted from 1.
+EXTRA_WAQF = {(7, 122, 17)}
+MISSING_WAQF = {(43, 65, 10)}
 
 HEADER, BASMALA, AYAH = 0, 1, 2
 
@@ -110,6 +114,13 @@ def main():
 
     kinds = [m['kind'] for m in text['mark_types']]
     marks = {k: {m[0] for m in text['marks'] if kinds[m[1]] == k} for k in kinds}
+    word_at = lambda s, a, n: ayah_start[keys.index((s, a))] + n - 1
+    for place in EXTRA_WAQF:
+        check(word_at(*place) in marks['sah'], f'waqf sign of {place}')
+        marks['sah'].remove(word_at(*place))
+    for place in MISSING_WAQF:
+        check(word_at(*place) not in marks['sah'], f'waqf sign of {place}')
+        marks['sah'].add(word_at(*place))
     sign = lambda g: widths_of[g[0]][g[1]] < 20  # waqf signs have no width
 
     # 2. Give every word its glyphs: [۞] word [sign] [۩].
@@ -130,7 +141,9 @@ def main():
             if any(map(sign, glyphs[w])) != (w in marks['sah']):
                 differences.append((keys[i], words[w]))
         check(not groups, f'glyphs left over in {keys[i]}')
-    check(len(differences) == 3, f'waqf signs differ from the text: {differences}')
+    # The font draws this word and its sign as one glyph; the page has the sign.
+    check([k for k, _ in differences] == [(6, 91)],
+          f'waqf signs differ from the text: {differences}')
 
     # 3. Lines and pages.
     page_starts, line_starts = text['page_starts'], text['line_starts']
@@ -248,9 +261,6 @@ def main():
           f'{sum(map(len, files.values())) / 1e6:.1f} MB')
     inside = [p + 1 for p, w in enumerate(page_starts) if w not in {0, *ayah_start}]
     print(f'{len(inside)} pages start inside an ayah: {inside[:8]}')
-    print('signs that differ from the digital text (the font is kept):')
-    for key, word in differences:
-        print(' ', key, word)
 
 
 if __name__ == '__main__':

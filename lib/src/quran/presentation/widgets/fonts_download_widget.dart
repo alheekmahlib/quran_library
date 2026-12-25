@@ -277,6 +277,7 @@ class _FontsRecitationTile extends StatelessWidget {
                       ),
                     ),
                   ),
+                  const SizedBox(width: 6),
                   if (!downloaded && !loading)
                     FutureBuilder<int>(
                       future: RiwayahFilesService.sizeOf(recitation),
@@ -297,18 +298,16 @@ class _FontsRecitationTile extends StatelessWidget {
                       tooltip: 'حذف الرواية من الجهاز',
                       icon: Icon(Icons.delete_outline, color: accent),
                     ),
-                  Expanded(
-                    flex: 1,
-                    child: Icon(
-                      loading
-                          ? Icons.close
-                          : !downloaded
-                              ? Icons.file_download_outlined
-                              : isSelected
-                                  ? Icons.radio_button_checked
-                                  : Icons.radio_button_unchecked,
-                      color: accent,
-                    ),
+                  const SizedBox(width: 6),
+                  Icon(
+                    loading
+                        ? Icons.close
+                        : !downloaded
+                            ? Icons.file_download_outlined
+                            : isSelected
+                                ? Icons.radio_button_checked
+                                : Icons.radio_button_unchecked,
+                    color: accent,
                   ),
                 ],
               ),

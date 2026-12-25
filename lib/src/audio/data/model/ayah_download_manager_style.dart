@@ -268,6 +268,8 @@ class AyahDownloadManagerStyle {
       surahTitleStyle: TextStyle(
         color: onBg,
         fontFamily: "surahName",
+        // تباعد الحروف الموروث من سمة Material يعطّل ligature اسم السورة.
+        letterSpacing: 0,
         fontSize: 30.0,
         height: 1.2,
         package: "quran_library",

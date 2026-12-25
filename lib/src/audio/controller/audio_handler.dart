@@ -17,14 +17,17 @@ class AudioHandler extends BaseAudioHandler with QueueHandler, SeekHandler {
     // إضافة العنصر الصوتي الأولي
     mediaItem.add(surahCtrl.mediaItem);
 
-    // تحديث mediaItem عند تغيير السورة من داخل اللاعب
-    // surahCtrl.state.audioPlayer.currentIndexStream.listen((index) {
-    //   if (index != null && index >= 0 && index < 114) {
-    //     surahCtrl.state.surahNum.value = index + 1;
-    //     final newMediaItem = surahCtrl.mediaItem;
-    //     mediaItem.add(newMediaItem);
-    //   }
-    // });
+    // شاشة القفل تعرض وسم المقطع الجاري: السورة، أو الآية في وضع الآيات.
+    // لا يقرأ audio_service وسوم just_audio من تلقاء نفسه.
+    // The lock screen shows the current source's tag (surah or ayah);
+    // audio_service does not read just_audio tags by itself.
+    surahCtrl.state.audioPlayer.sequenceStateStream
+        .map((s) => s.currentSource?.tag)
+        .where((tag) => tag is MediaItem)
+        .cast<MediaItem>()
+        // المساواة بالمعرّف وحده، ورقم السورة قد يطابق رقم الآية.
+        .distinct(identical)
+        .listen(mediaItem.add);
   }
 
   @override
@@ -43,6 +46,9 @@ class AudioHandler extends BaseAudioHandler with QueueHandler, SeekHandler {
 
   @override
   Future<void> skipToNext() async {
+    if (surahCtrl.state.loadedAyahUq != null) {
+      return surahCtrl._skipLoadedAyah(forward: true);
+    }
     if (surahCtrl.state.currentAudioListSurahNum.value < 114) {
       await surahCtrl.playNextSurah();
     }
@@ -50,6 +56,9 @@ class AudioHandler extends BaseAudioHandler with QueueHandler, SeekHandler {
 
   @override
   Future<void> skipToPrevious() async {
+    if (surahCtrl.state.loadedAyahUq != null) {
+      return surahCtrl._skipLoadedAyah(forward: false);
+    }
     if (surahCtrl.state.currentAudioListSurahNum.value > 1) {
       await surahCtrl.playPreviousSurah();
     }

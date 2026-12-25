@@ -3,6 +3,7 @@ part of '../../audio.dart';
 extension SurahUi on AudioCtrl {
   /// تعيين مصدر السورة الحالي بشكل آمن (يوقف المشغّل أولًا لتجنّب Loading interrupted)
   Future<void> changeAudioSource() async {
+    state.loadedAyahUq = null;
     try {
       // أوقف أي تشغيل/تحميل جارٍ قبل تبديل المصدر
       await state.audioPlayer.stop();

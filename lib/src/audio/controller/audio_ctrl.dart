@@ -234,6 +234,7 @@ class AudioCtrl extends GetxController {
     }
     // وضع السور: يفعّل الانتقال التلقائي وحفظ الموضع في واجهة المشغّل.
     state.isPlayingSurahsMode = true;
+    state.loadedAyahUq = null;
     enableSurahAutoNextListener();
 
     // على الويب: لا تنزيلات محلية، شغّل مباشرةً من الرابط
@@ -812,8 +813,10 @@ class AudioCtrl extends GetxController {
   Future<void> _refreshCurrentMediaItemArt() async {
     if (!state.audioServiceInitialized.value) return;
     try {
-      final updated = mediaItem; // سيحمل artUri الحالي
-      AudioHandler.instance.mediaItem.add(updated);
+      // العنصر المعروض نفسه (سورة أو آية) بالصورة الجديدة.
+      final handler = AudioHandler.instance;
+      handler.mediaItem.add((handler.mediaItem.value ?? mediaItem)
+          .copyWith(artUri: state.cachedArtUri));
     } catch (e, s) {
       log('Failed to refresh MediaItem art: $e',
           name: 'AudioCtrl', stackTrace: s);
@@ -823,6 +826,9 @@ class AudioCtrl extends GetxController {
   void getAyahUQNumber(int pageNumber) {
     final ayahs =
         QuranCtrl.instance.getCurrentPageAyahsSeparatedForBasmalah(pageNumber);
+    // الانتقال إلى صفحة الآية الحالية لا يعيدها إلى أول الصفحة.
+    final current = state.currentAyahUniqueNumber.value;
+    if (ayahs.any((g) => g.any((a) => a.ayahUQNumber == current))) return;
     if (ayahs.isNotEmpty) {
       final newValue = ayahs.first.first.ayahUQNumber;
       if (state.currentAyahUniqueNumber.value != newValue) {

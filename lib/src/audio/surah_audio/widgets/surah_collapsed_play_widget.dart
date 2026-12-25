@@ -50,6 +50,8 @@ class SurahCollapsedPlayWidget extends StatelessWidget {
                       style: TextStyle(
                         color: textColor,
                         fontFamily: "surahName",
+                        // تباعد الحروف الموروث من سمة Material يعطّل ligature اسم السورة.
+                        letterSpacing: 0,
                         fontSize: 42.sp.clamp(32, 42),
                         package: "quran_library",
                       ),

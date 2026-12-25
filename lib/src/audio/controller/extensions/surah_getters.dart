@@ -62,6 +62,7 @@ extension SurahGetters on AudioCtrl {
   }
 
   Future<void> updateMediaItemAndPlay() async {
+    state.loadedAyahUq = null;
     final newMediaItem = mediaItem;
     AudioHandler.instance.mediaItem.add(newMediaItem);
 

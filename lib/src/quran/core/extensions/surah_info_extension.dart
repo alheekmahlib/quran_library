@@ -197,6 +197,8 @@ extension SurahInfoExtension on void {
                                 color: surahStyle?.surahNameColor ??
                                     AppColors.getTextColor(isDark),
                                 fontFamily: "surahName",
+                                // تباعد الحروف الموروث من سمة Material يعطّل ligature اسم السورة.
+                                letterSpacing: 0,
                                 fontSize: 38,
                                 package: "quran_library",
                               ),

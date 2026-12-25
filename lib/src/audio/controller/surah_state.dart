@@ -81,6 +81,12 @@ class SurahState {
 
   RxInt currentAyahUniqueNumber = 1.obs;
 
+  /// الآية المحمّلة في المشغّل، أو null إن كان المحمّل سورة. لا تتأثر بتصفح
+  /// المصحف بخلاف [currentAyahUniqueNumber]، وبها يعرف زرا شاشة القفل الوضع.
+  ///
+  /// The ayah loaded in the player, null when a surah is loaded.
+  int? loadedAyahUq;
+
   int tmpDownloadedAyahsCount = 0;
   RxInt ayahReaderIndex = 0.obs;
 

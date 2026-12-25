@@ -23,7 +23,7 @@ extension AyahCtrlExtension on AudioCtrl {
   /// single Ayah
   ///
   Future<void> _playSingleAyahFile(
-      BuildContext context, int currentAyahUniqueNumber,
+      BuildContext? context, int currentAyahUniqueNumber,
       {AyahAudioStyle? ayahAudioStyle}) async {
     log('Playing single ayah: $currentAyahUniqueNumber',
         name: 'AudioController');
@@ -39,10 +39,11 @@ extension AyahCtrlExtension on AudioCtrl {
       QuranCtrl.instance
           .toggleAyahSelection(state.currentAyahUniqueNumber.value);
       if (kIsWeb) {
+        state.loadedAyahUq = state.currentAyahUniqueNumber.value;
         await state.audioPlayer.setAudioSource(
           AudioSource.uri(
             Uri.parse(currentAyahUrl),
-            tag: mediaItem,
+            tag: mediaItemForCurrentAyah,
           ),
         );
       } else {
@@ -64,21 +65,22 @@ extension AyahCtrlExtension on AudioCtrl {
         final bool hasLocalFile = saved != null && await _hasContent(saved);
         if (!hasLocalFile &&
             !InternetConnectionController.instance.isConnected) {
-          ToastUtils().showToast(
+          _showAyahToast(
               context,
               ayahAudioStyle?.noInternetConnectionText ??
                   'لا يوجد اتصال بالإنترنت');
           return;
         }
+        state.loadedAyahUq = state.currentAyahUniqueNumber.value;
         await state.audioPlayer.setAudioSource(
           hasLocalFile
               ? AudioSource.file(
                   saved,
-                  tag: mediaItem,
+                  tag: mediaItemForCurrentAyah,
                 )
               : AudioSource.uri(
                   Uri.parse(currentAyahUrl),
-                  tag: mediaItem,
+                  tag: mediaItemForCurrentAyah,
                 ),
         );
       }
@@ -113,10 +115,14 @@ extension AyahCtrlExtension on AudioCtrl {
   /// Plays the surah's ayahs in sequence, each from its local file when usable
   /// and from the network otherwise, so playback starts immediately and no
   /// longer waits for a whole-surah download.
-  Future<void> _playAyahsFile(BuildContext context, int currentAyahUniqueNumber,
+  ///
+  /// [resume]: تلاوة بدأها المستخدم من قبل، فلا يُعرض مدير التحميل ثانية.
+  Future<void> _playAyahsFile(
+      BuildContext? context, int currentAyahUniqueNumber,
       {AyahAudioStyle? ayahAudioStyle,
       AyahDownloadManagerStyle? ayahDownloadManagerStyle,
-      bool? isDarkMode}) async {
+      bool? isDarkMode,
+      bool resume = false}) async {
     final sw = Stopwatch()..start();
     log('TIMER: _playAyahsFile start for surah $currentSurahNumber',
         name: 'AudioTimer');
@@ -152,7 +158,7 @@ extension AyahCtrlExtension on AudioCtrl {
       int playableEnd = totalAyahs;
       if (!isConnected) {
         if (!localIndexes.contains(initialIndex)) {
-          ToastUtils().showToast(
+          _showAyahToast(
               context,
               ayahAudioStyle?.noInternetConnectionText ??
                   'لا يوجد اتصال بالإنترنت');
@@ -163,7 +169,7 @@ extension AyahCtrlExtension on AudioCtrl {
           playableEnd++;
         }
         if (playableEnd < totalAyahs) {
-          ToastUtils().showToast(
+          _showAyahToast(
               context, 'لا يوجد اتصال: ستُشغَّل الآيات المحمّلة فقط');
         }
       }
@@ -171,6 +177,8 @@ extension AyahCtrlExtension on AudioCtrl {
       // "Download first": open the download manager when the surah is not
       // fully downloaded.
       if (!kIsWeb &&
+          !resume &&
+          context != null &&
           isConnected &&
           state.ayahPlaybackMode.value == AyahPlaybackMode.downloadFirst &&
           localIndexes.length < totalAyahs) {
@@ -283,6 +291,7 @@ extension AyahCtrlExtension on AudioCtrl {
           name: 'AudioController');
 
       // تعيين مصدر الصوت مع الفهرس الصحيح باستخدام واجهة playlist الحديثة
+      state.loadedAyahUq = surah.ayahs[initialIndex].ayahUQNumber;
       await state.audioPlayer.setAudioSources(audioSources, initialIndex: 0);
       if (requestId != state.playRequestId) {
         prefetcher?.cancel();
@@ -336,6 +345,7 @@ extension AyahCtrlExtension on AudioCtrl {
 
         // حدّث رقم الآية الحالية بحسب الفهرس الجديد
         state.currentAyahUniqueNumber.value = newAyahUQ;
+        state.loadedAyahUq = newAyahUQ;
 
         // حدّث التحديد البصري للآية (مرة واحدة فقط عند تغيّر الآية)
         QuranCtrl.instance
@@ -344,26 +354,7 @@ extension AyahCtrlExtension on AudioCtrl {
         // إن تغيّرت الصفحة، حرّك صفحات المصحف بسلاسة
         // في وضع التمرير التلقائي لا نقلب الصفحة: التلاوة تتابع للآية التالية
         // والقائمة العمودية تتكفل بالتمرير، والمتحكم الأفقي غير متصل بأي عرض.
-        if (prevAyahUQ != null) {
-          final prevPage =
-              QuranCtrl.instance.getPageNumberByAyahUqNumber(prevAyahUQ);
-          final newPage = QuranCtrl.instance
-              .getPageNumberByAyahUqNumber(state.currentAyahUniqueNumber.value);
-          if (newPage != prevPage) {
-            if (_isAutoScrollActive) {
-              log('Page changed: $prevPage -> $newPage, auto-scroll active — skipping page flip',
-                  name: 'AudioController');
-            } else if (QuranCtrl.instance.quranPagesController.hasClients) {
-              log('Page changed: $prevPage -> $newPage, animating...',
-                  name: 'AudioController');
-              // animateToPage يستقبل فهرسًا صفريًا
-              await QuranCtrl.instance.quranPagesController.animateToPage(
-                  newPage - 1,
-                  duration: const Duration(milliseconds: 600),
-                  curve: Curves.easeInOut);
-            }
-          }
-        }
+        if (prevAyahUQ != null) _followAyahPage(prevAyahUQ, newAyahUQ);
 
         // توسيع نافذة التشغيل تدريجيًا: إذا اقتربنا من نهاية القائمة الحالية
         // ولا تزال هناك آيات في السورة، أضف الآية التالية فقط
@@ -428,7 +419,7 @@ extension AyahCtrlExtension on AudioCtrl {
       } catch (_) {}
 
       // إظهار رسالة خطأ للمستخدم / Show error message to user
-      ToastUtils().showToast(context, 'خطأ في تشغيل الآيات: ${e.toString()}');
+      _showAyahToast(context, 'خطأ في تشغيل الآيات: ${e.toString()}');
     } finally {
       // لا تترك حالة "جارِ التحضير" عالقة في أي مسار خروج.
       state.isAudioPreparing.value = false;
@@ -517,42 +508,116 @@ extension AyahCtrlExtension on AudioCtrl {
     }
   }
 
-  Future<void> skipNextAyah(BuildContext context, int ayahUniqueNumber) async {
+  Future<void> _skipNextAyah(
+      BuildContext? context, int ayahUniqueNumber) async {
     if (state.playSingleAyahOnly) await pausePlayer();
-    if (ayahUniqueNumber == 6236 || isLastAyahInSurah) {
+    if (ayahUniqueNumber >= QuranCtrl.instance.state.allAyahs.length ||
+        isLastAyahInSurah) {
       return;
     }
-    if (isLastAyahInPageButNotInSurah) {
-      await moveToNextPage();
-    }
-    state.currentAyahUniqueNumber.value += 1;
-    QuranCtrl.instance.toggleAyahSelection(state.currentAyahUniqueNumber.value,
-        forceAddition: true);
-    if (state.playSingleAyahOnly) {
-      return _playSingleAyahFile(context, ayahUniqueNumber);
-    } else {
-      return state.audioPlayer.seekToNext();
-    }
+    return _moveToAyah(context, forward: true);
   }
 
-  Future<void> skipPreviousAyah(
-      BuildContext context, int ayahUniqueNumber) async {
+  Future<void> _skipPreviousAyah(
+      BuildContext? context, int ayahUniqueNumber) async {
     if (state.playSingleAyahOnly) await pausePlayer();
     if (ayahUniqueNumber == 1 || isFirstAyahInSurah) {
       return;
     }
+    return _moveToAyah(context, forward: false);
+  }
 
-    if (isFirstAyahInPageButNotInSurah) {
-      await moveToPreviousPage();
+  Future<void> skipNextAyah(BuildContext context, int ayahUniqueNumber) =>
+      _skipNextAyah(context, ayahUniqueNumber);
+
+  Future<void> skipPreviousAyah(BuildContext context, int ayahUniqueNumber) =>
+      _skipPreviousAyah(context, ayahUniqueNumber);
+
+  /// زرا التالي والسابق في شاشة القفل أثناء تلاوة الآيات. يبدآن من الآية
+  /// المسموعة ولو تصفّح القارئ صفحة أخرى.
+  ///
+  /// Lock screen next/previous while ayahs play, starting from the ayah being
+  /// heard even if the reader browsed to another page.
+  Future<void> _skipLoadedAyah({required bool forward}) {
+    final int ayahUq = state.loadedAyahUq!;
+    state.currentAyahUniqueNumber.value = ayahUq;
+    return forward
+        ? _skipNextAyah(null, ayahUq)
+        : _skipPreviousAyah(null, ayahUq);
+  }
+
+  /// ينتقل إلى الآية المجاورة ويشغّلها. [context] للتنبيهات وحدها، وهو null
+  /// عند الطلب من شاشة القفل.
+  Future<void> _moveToAyah(BuildContext? context,
+      {required bool forward}) async {
+    final AudioPlayer player = state.audioPlayer;
+    final int from = state.currentAyahUniqueNumber.value;
+    final int to = forward ? from + 1 : from - 1;
+    final bool single = state.playSingleAyahOnly;
+    final bool canSeek = forward ? player.hasNext : player.hasPrevious;
+    // قائمة التلاوة تبدأ من الآية التي اختارها المستخدم، فما قبلها ليس فيها.
+    // من داخل التطبيق والمشغّل متوقف يكفي نقل التحديد حتى يضغط تشغيل.
+    final bool rebuild = !single &&
+        !canSeek &&
+        state.loadedAyahUq != null &&
+        (context == null || player.playing);
+    if (rebuild && !await _isAyahReachable(to)) {
+      _showAyahToast(context, 'لا يوجد اتصال بالإنترنت');
+      return;
     }
-    state.currentAyahUniqueNumber.value -= 1;
-    QuranCtrl.instance.toggleAyahSelection(state.currentAyahUniqueNumber.value,
-        forceAddition: true);
-    if (state.playSingleAyahOnly) {
-      return _playSingleAyahFile(context, ayahUniqueNumber);
-    } else {
-      return state.audioPlayer.seekToPrevious();
+
+    state.currentAyahUniqueNumber.value = to;
+    QuranCtrl.instance.toggleAyahSelection(to, forceAddition: true);
+    // قبل اكتمال التحميل، كي تتابع الضغطة التالية من هذه الآية.
+    if (state.loadedAyahUq != null && (single || canSeek || rebuild)) {
+      state.loadedAyahUq = to;
     }
+    if (single) {
+      _followAyahPage(from, to);
+      return _playSingleAyahFile(context, to);
+    }
+    if (rebuild) {
+      state.invalidatePlayRequests();
+      return _playAyahsFile(context, to, resume: true);
+    }
+    return forward ? player.seekToNext() : player.seekToPrevious();
+  }
+
+  /// هل يمكن تشغيل الآية الآن: ملفها محفوظ أو الشبكة متاحة؟
+  Future<bool> _isAyahReachable(int ayahUq) async {
+    if (kIsWeb || InternetConnectionController.instance.isConnected) {
+      return true;
+    }
+    final SurahModel surah = QuranCtrl.instance.getSurahDataByAyahUQ(ayahUq);
+    final AyahModel ayah =
+        surah.ayahs.firstWhere((a) => a.ayahUQNumber == ayahUq);
+    return _hasContent(join((await state.dir).path,
+        _ayahFileNameFor(surah.surahNumber, ayah.ayahNumber)));
+  }
+
+  /// يقلب المصحف إلى صفحة الآية [to] إن اختلفت عن صفحة [from].
+  ///
+  /// لا تُنتظر الحركة: في الخلفية لا تُرسم إطارات فلا تنتهي حتى يعود التطبيق،
+  /// ولذلك يُستعمل فيها الانتقال الفوري.
+  void _followAyahPage(int from, int to) {
+    final quranCtrl = QuranCtrl.instance;
+    final int page = quranCtrl.getPageNumberByAyahUqNumber(to);
+    if (page == quranCtrl.getPageNumberByAyahUqNumber(from)) return;
+    if (_isAutoScrollActive || !quranCtrl.quranPagesController.hasClients) {
+      return;
+    }
+    // المتحكم يستقبل فهرسًا صفريًا
+    if (!WidgetsBinding.instance.framesEnabled) {
+      quranCtrl.quranPagesController.jumpToPage(page - 1);
+      return;
+    }
+    unawaited(quranCtrl.quranPagesController.animateToPage(page - 1,
+        duration: const Duration(milliseconds: 600), curve: Curves.easeInOut));
+  }
+
+  void _showAyahToast(BuildContext? context, String message) {
+    final BuildContext? target = context ?? Get.context;
+    if (target != null) ToastUtils().showToast(target, message);
   }
 
   Future<void> moveToNextPage({int? customPageIndex}) {

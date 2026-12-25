@@ -509,20 +509,13 @@ class SurahDisplayScreen extends StatelessWidget {
     final realPageIndex = surahCtrl.getRealQuranPageNumber(pageIndex);
     // الصفحة تحتاج الخطوط وبيانات تخطيط الأسطر معًا؛ التحديث عند جاهزية
     // الخطوط وحدها قد يسبق التخطيط فتبقى الصفحة على مؤشر التحميل.
+    // الصفحات القريبة وحدها: كل صفحة تُحمّل خطها عند بنائها، وتسجيل خطوط
+    // المصحف كله يستهلك ذاكرة قد يُغلق النظام التطبيق بسببها.
     Future.wait([
       QuranFontsService.ensurePagesLoaded(realPageIndex, radius: 10),
       QuranCtrl.instance.prewarmQpcV4Pages(realPageIndex - 1),
     ]).then((_) {
       surahCtrl.update(['_pageViewBuild']);
-      // تحميل بقية الصفحات في الخلفية
-      QuranFontsService.loadRemainingInBackground(
-        startNearPage: realPageIndex,
-        progress: QuranCtrl.instance.state.fontsLoadProgress,
-        ready: QuranCtrl.instance.state.fontsReady,
-      ).then((_) {
-        // update();
-        surahCtrl.update(['_pageViewBuild']);
-      });
     });
 
     return Container(

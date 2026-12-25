@@ -116,6 +116,7 @@ class AudioCtrl extends GetxController {
     state.ayahsDownloadStatus.clear();
     state.ayahPlaylistsCache.clear();
     state.currentAyahUniqueNumber.value = 1;
+    state.loadedAyahUq = null;
     update([
       'change_ayah_reader',
       'change_surah_reader',

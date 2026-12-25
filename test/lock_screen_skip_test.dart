@@ -19,6 +19,7 @@ void main() {
   // سورة النبأ: 40 آية على صفحتين.
   late List<AyahModel> ayahs;
   late int lastOfPage;
+  late io.Directory docs;
 
   // المشغّل ومعالج شاشة القفل مفردان ثابتان، ومستقبلاتهما مرتبطة بزمن الاختبار
   // الذي أنشأها؛ لذا تجري السيناريوهات كلها متتابعة في اختبار واحد.
@@ -26,18 +27,23 @@ void main() {
   void scenario(String name, Future<void> Function(WidgetTester) body) =>
       scenarios[name] = body;
 
-  setUpAll(() async {
-    final docs = await initQuranLibraryForTest();
-    audio = AudioCtrl.instance;
-    handler = AudioHandler.instance;
-    ayahs = QuranCtrl.instance.surahs[77].ayahs;
-    lastOfPage = ayahs.lastIndexWhere((a) => a.page == ayahs.first.page);
+  /// ملفات صوت لآيات [ayahs]، فالاختبار بلا شبكة.
+  void createAyahFiles() {
     for (final ayah in ayahs) {
       audio.state.currentAyahUniqueNumber.value = ayah.ayahUQNumber;
       io.File('${docs.path}/${audio.currentAyahFileName}')
         ..createSync(recursive: true)
         ..writeAsBytesSync(List.filled(4096, 1));
     }
+  }
+
+  setUpAll(() async {
+    docs = await initQuranLibraryForTest();
+    audio = AudioCtrl.instance;
+    handler = AudioHandler.instance;
+    ayahs = QuranCtrl.instance.surahs[77].ayahs;
+    lastOfPage = ayahs.lastIndexWhere((a) => a.page == ayahs.first.page);
+    createAyahFiles();
   });
 
   Future<void> pumpMushaf(WidgetTester tester) async {
@@ -55,6 +61,12 @@ void main() {
     ));
   }
 
+  /// عنوان الآية في شاشة القفل: نصها في حفص، وموضعها في غيره لأن خطوط النظام
+  /// لا ترسم بعض رموز ضبطه.
+  String titleOf(int index) => QuranCtrl.instance.isHafs
+      ? ayahs[index].text
+      : '${ayahs[index].arabicName} - ${ayahs[index].ayahNumber}';
+
   /// يشغّل الآية ذات الفهرس [index] في السورة وينتظر وصولها إلى شاشة القفل.
   Future<void> play(WidgetTester tester, int index,
       {required bool single}) async {
@@ -64,7 +76,7 @@ void main() {
     await pumpUntil(
         tester,
         () =>
-            handler.mediaItem.value?.title == ayahs[index].text &&
+            handler.mediaItem.value?.title == titleOf(index) &&
             audio.state.audioPlayer.playing);
     await pumpFrames(tester, 5);
   }
@@ -72,11 +84,11 @@ void main() {
   /// العنوان والتظليل وصفحة المصحف كلها على الآية ذات الفهرس [index].
   Future<void> expectAyah(WidgetTester tester, int index) async {
     await pumpUntil(
-        tester, () => handler.mediaItem.value?.title == ayahs[index].text);
+        tester, () => handler.mediaItem.value?.title == titleOf(index));
     await pumpFrames(tester, 5);
     await tester.pump(const Duration(seconds: 1));
     final uq = ayahs[index].ayahUQNumber;
-    expect(handler.mediaItem.value!.title, ayahs[index].text);
+    expect(handler.mediaItem.value!.title, titleOf(index));
     expect(audio.state.currentAyahUniqueNumber.value, uq);
     expect(QuranCtrl.instance.selectedAyahsByUnequeNumber, [uq]);
     expect(QuranCtrl.instance.quranPagesController.page!.round() + 1,
@@ -213,11 +225,39 @@ void main() {
     await finish(tester);
   });
 
+  // الأخير: يبدّل بيانات المصحف كلها إلى رواية ورش.
+  scenario('تبديل الرواية أثناء التلاوة ينسى رقم الآية القديم', (tester) async {
+    await pumpMushaf(tester);
+    await play(tester, 5, single: false);
+    expect(audio.state.loadedAyahUq, ayahs[5].ayahUQNumber);
+
+    await tester.runAsync(() async {
+      await installWarshForTest(docs);
+      await QuranCtrl.instance.selectRecitation(QuranRecitation.warsh);
+    });
+    expect(QuranCtrl.instance.currentRecitation, QuranRecitation.warsh);
+    // رقم آية حفص يدل في ورش على آية أخرى، فلا يجوز أن يبدأ منه الزران.
+    expect(audio.state.loadedAyahUq, isNull);
+    await pumpUntil(tester, () => !audio.state.audioPlayer.playing);
+    await pumpFrames(tester, 20);
+    expect(audio.state.loadedAyahUq, isNull);
+
+    // والتلاوة بورش بعده تنتقل بين آيات ورش.
+    ayahs = QuranCtrl.instance.surahs[77].ayahs;
+    createAyahFiles();
+    await play(tester, 5, single: false);
+    unawaited(handler.skipToNext());
+    await expectAyah(tester, 6);
+    unawaited(handler.skipToPrevious());
+    await expectAyah(tester, 5);
+    await finish(tester);
+  });
+
   testWidgets('أزرار التنقل في شاشة القفل', (tester) async {
     for (final MapEntry(key: name, value: body) in scenarios.entries) {
       printOnFailure('سيناريو: $name');
       await body(tester);
     }
-    expect(scenarios, hasLength(12));
+    expect(scenarios, hasLength(13));
   });
 }

@@ -1,5 +1,6 @@
 import 'dart:io' as io;
 
+import 'package:crypto/crypto.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -82,6 +83,30 @@ Future<io.Directory> initQuranLibraryForTest() async {
   // خدمة الصوت الأصلية غائبة في الاختبار، فيُتخطى تجهيزها.
   SurahState.setAudioServiceActive(true);
   return docs;
+}
+
+/// يضع في [docs] رواية ورش كأنها نُزّلت: بياناتها الحقيقية وخط صغير مكان خطوط
+/// الصفحات، إذ لا يُختبر الرسم.
+Future<void> installWarshForTest(io.Directory docs) async {
+  final font = io.gzip
+      .encode(io.File('assets/fonts/Cairo-Regular.ttf').readAsBytesSync());
+  final files = <String, List<int>>{
+    'warsh.json.gz': io.File('test/fixtures/warsh.json.gz').readAsBytesSync(),
+    for (var i = 1; i <= 50; i++) '${'$i'.padLeft(2, '0')}.ttf.gz': font,
+  };
+  RiwayahFilesService.debugSetFiles(QuranRecitation.warsh, [
+    for (final e in files.entries)
+      (
+        name: e.key,
+        bytes: e.value.length,
+        sha256: sha256.convert(e.value).toString(),
+      ),
+  ]);
+  for (final e in files.entries) {
+    io.File('${docs.path}/riwayat/warsh/${e.key}')
+      ..createSync(recursive: true)
+      ..writeAsBytesSync(e.value);
+  }
 }
 
 /// يسجّل خطًا من خطوط المكتبة، فبيئة الاختبار لا تحمّل خطوط pubspec.

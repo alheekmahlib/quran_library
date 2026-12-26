@@ -7,6 +7,8 @@ class RiwayahData {
     required this.store,
     required this.fontStartPages,
     required this.basmala,
+    this.pagesPerFile,
+    this.ayahAudio = const {},
   });
 
   final List<SurahModel> surahs;
@@ -15,12 +17,26 @@ class RiwayahData {
   /// أول صفحة يغطيها كل خط، بالترتيب.
   final List<int> fontStartPages;
 
-  /// محرف البسملة في الخط الأول.
+  /// البسملة كما تُكتب بالخط الأول.
   final String basmala;
+
+  /// عدد الصفحات في كل ملف إن كانت الصفحات مرسومة، وإلا فهي نص بالخطوط.
+  final int? pagesPerFile;
+
+  /// مواضع الآيات في ملفات السور لكل قارئ (`readerNamePath`)، بالبايت: لكل
+  /// سورة حجم ملفها، ثم بداية كل آية، ثم نهاية الأخيرة.
+  final Map<String, List<List<int>>> ayahAudio;
 
   /// محارف خط المصحف في نطاق خاص يُرسم من اليسار، فيُفرض اتجاهها. والعلامة
   /// الأخيرة تفصلها عن رقم الآية، وإلا قُلب ترتيبهما فسبق الرقمُ الكلمة.
   static String _rtl(String glyphs) => '\u202E$glyphs\u202C\u200F';
+
+  static Iterable<String> _glyphs(dynamic glyphs) =>
+      (glyphs as String).split(' ').map(_rtl);
+
+  /// كلمات نص عربي بخط واحد: المسافة بعد كل كلمة، وعلامة الثمن مع كلمتها.
+  static Iterable<String> _words(String text) =>
+      text.replaceAll('۞ ', '۞\u00A0').split(' ').map((w) => '$w ');
 
   /// يبني المحتوى من ملف `<riwayah>.json.gz`.
   static RiwayahData parse(Uint8List gz) {
@@ -28,6 +44,7 @@ class RiwayahData {
             utf8.decode(const GZipDecoder().decodeBytes(gz, verify: true)))
         as Map<String, dynamic>;
     final names = json['names'] as List;
+    final pagesPerFile = json['pagesPerFile'] as int?;
     final surahs = <SurahModel>[];
     final words = <int, QpcV4Word>{};
     var uq = 0;
@@ -37,7 +54,7 @@ class RiwayahData {
       final [name, englishName, type] = (names[s] as List).cast<String>();
       final ayahs = <AyahModel>[];
       for (final (a, row) in (rows as List).indexed) {
-        final [text, plain, page, juz, thumn, sajda, first, last, glyphs] =
+        final [text, plain, page, juz, thumn, sajda, first, last, ...glyphs] =
             row as List;
         ayahs.add(AyahModel(
           ayahUQNumber: ++uq,
@@ -55,13 +72,15 @@ class RiwayahData {
           hafsFirstUQ: first as int,
           hafsLastUQ: last as int,
         ));
-        for (final (w, glyph) in (glyphs as String).split(' ').indexed) {
+        for (final (w, word)
+            in (glyphs.isEmpty ? _words(text) : _glyphs(glyphs.single))
+                .indexed) {
           words[++wordId] = QpcV4Word(
             id: wordId,
             surah: s + 1,
             ayah: a + 1,
             wordIndex: w + 1,
-            text: _rtl(glyph),
+            text: word,
           );
         }
         words[++wordId] = QpcV4Word(
@@ -104,7 +123,15 @@ class RiwayahData {
         marksAyahNumbers: true,
       ),
       fontStartPages: (json['fontStartPages'] as List).cast<int>(),
-      basmala: _rtl(json['basmala'] as String),
+      basmala: pagesPerFile == null
+          ? _rtl(json['basmala'] as String)
+          : json['basmala'] as String,
+      pagesPerFile: pagesPerFile,
+      ayahAudio: {
+        for (final MapEntry(:key, :value)
+            in (json['ayahAudio'] as Map<String, dynamic>? ?? const {}).entries)
+          key: [for (final s in value as List) (s as List).cast<int>()],
+      },
     );
   }
 }
@@ -262,18 +289,30 @@ class RiwayahFilesService {
 
 /// خطوط رواية منزّلة: كل خط يغطي نحو 12 صفحة، ويُحمّل عند الاقتراب منها.
 class RiwayahFonts {
-  RiwayahFonts._(this.recitation, this._startPages, this.basmala);
+  RiwayahFonts._(this.recitation, RiwayahData data)
+      : _startPages = data.fontStartPages,
+        basmala = data.basmala,
+        ayahAudio = data.ayahAudio,
+        drawnPages = data.pagesPerFile == null
+            ? null
+            : DrawnPages(recitation, data.pagesPerFile!);
 
   /// الخطوط المسجّلة تبقى طوال التشغيل، لذا نسخة واحدة لكل رواية.
   factory RiwayahFonts.of(QuranRecitation recitation, RiwayahData data) =>
-      _instances[recitation] ??=
-          RiwayahFonts._(recitation, data.fontStartPages, data.basmala);
+      _instances[recitation] ??= RiwayahFonts._(recitation, data);
 
   static final Map<QuranRecitation, RiwayahFonts> _instances = {};
 
   final QuranRecitation recitation;
   final List<int> _startPages;
   final String basmala;
+
+  /// انظر [RiwayahData.ayahAudio].
+  final Map<String, List<List<int>>> ayahAudio;
+
+  /// صفحات الرواية إن كانت مرسومة؛ عندها يُستعمل الخط خارج الصفحة وحده:
+  /// التكبير وعرض الآية المفردة والبسملة.
+  final DrawnPages? drawnPages;
   final Set<int> _ready = {};
   final Map<int, Future<void>> _loading = {};
 

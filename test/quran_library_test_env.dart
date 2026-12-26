@@ -94,7 +94,26 @@ Future<void> installWarshForTest(io.Directory docs) async {
     'warsh.json.gz': io.File('test/fixtures/warsh.json.gz').readAsBytesSync(),
     for (var i = 1; i <= 50; i++) '${'$i'.padLeft(2, '0')}.ttf.gz': font,
   };
-  RiwayahFilesService.debugSetFiles(QuranRecitation.warsh, [
+  _install(docs, QuranRecitation.warsh, files);
+}
+
+/// يضع في [docs] رواية [r] المرسومة كأنها نُزّلت: بياناتها وثلاث من صفحاتها
+/// (1 و3 و106)، وخط صغير مكان خط نصها.
+Future<void> installDrawnForTest(io.Directory docs, QuranRecitation r) async {
+  List<int> fixture(String name) =>
+      io.File('test/fixtures/$name').readAsBytesSync();
+  _install(docs, r, {
+    '${r.name}.json.gz': fixture('${r.name}.json.gz'),
+    '01.ttf.gz': io.gzip
+        .encode(io.File('assets/fonts/Cairo-Regular.ttf').readAsBytesSync()),
+    'pages01.bin': fixture('${r.name}_pages01.bin'),
+    'pages09.bin': fixture('${r.name}_pages09.bin'),
+  });
+}
+
+void _install(io.Directory docs, QuranRecitation recitation,
+    Map<String, List<int>> files) {
+  RiwayahFilesService.debugSetFiles(recitation, [
     for (final e in files.entries)
       (
         name: e.key,
@@ -103,7 +122,7 @@ Future<void> installWarshForTest(io.Directory docs) async {
       ),
   ]);
   for (final e in files.entries) {
-    io.File('${docs.path}/riwayat/warsh/${e.key}')
+    io.File('${docs.path}/riwayat/${recitation.name}/${e.key}')
       ..createSync(recursive: true)
       ..writeAsBytesSync(e.value);
   }

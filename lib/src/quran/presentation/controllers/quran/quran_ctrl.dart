@@ -45,6 +45,10 @@ class QuranCtrl extends GetxController {
   /// هل الرواية المعروضة حفص؟ ميزات التجويد والقراءات والتسميع تعتمد عليها.
   bool get isHafs => currentRecitation.isHafs;
 
+  /// البسملة آية من الفاتحة في عدّ حفص وشعبة، وسطر يسبقها في عدّ غيرهما.
+  bool get isBasmalahAyah =>
+      isHafs || surahs.first.ayahs.first.hafsFirstUQ == 1;
+
   /// تفعيل مسار layout الموحد (QPC layout) للخطوط 0/1/2
   bool get isQpcLayoutEnabled => isQpcV4Enabled;
 

@@ -70,6 +70,33 @@ enum QuranRecitation {
     englishName: 'Warsh',
     fontFamily: 'warsh',
     dataSource: DataSource.downloaded(),
+  ),
+
+  /// قالون عن نافع - مصحف المدينة، صفحاته مرسومة وتُنزَّل عند الطلب
+  qalun(
+    recitationIndex: 3,
+    arabicName: 'رواية قالون عن نافع',
+    englishName: 'Qalun',
+    fontFamily: 'qalun',
+    dataSource: DataSource.downloaded(),
+  ),
+
+  /// شعبة عن عاصم - مصحف المدينة، صفحاته مرسومة وتُنزَّل عند الطلب
+  shubah(
+    recitationIndex: 4,
+    arabicName: 'رواية شعبة عن عاصم',
+    englishName: 'Shubah',
+    fontFamily: 'shubah',
+    dataSource: DataSource.downloaded(),
+  ),
+
+  /// الدوري عن أبي عمرو - مصحف المدينة، صفحاته مرسومة وتُنزَّل عند الطلب
+  douri(
+    recitationIndex: 5,
+    arabicName: 'رواية الدوري عن أبي عمرو',
+    englishName: 'Al-Douri',
+    fontFamily: 'douri',
+    dataSource: DataSource.downloaded(),
   );
 
   const QuranRecitation({

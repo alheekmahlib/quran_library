@@ -1066,7 +1066,7 @@ Widget picker = quran.getFontsDownloadWidget(context, languageCode: 'ar');
 
 ### Riwayat
 
-The font picker also offers **Warsh ʿan Nāfiʿ** as a full printed Mushaf. It is not bundled: users download it once (about 60 MB) with the button in the picker, or from code:
+The font picker also offers **Warsh** and **Qālūn ʿan Nāfiʿ**, **Shuʿbah ʿan ʿĀṣim** and **al-Dūrī ʿan Abī ʿAmr** as full printed Mushafs. They are not bundled: users download the one they want once (60 to 77 MB each) with the button in the picker, or from code:
 
 ```dart
 final ctrl = QuranCtrl.instance;
@@ -1081,8 +1081,9 @@ RiwayahFilesService.baseUrl = 'https://…/riwayat';     // your own server
 
 Choosing a riwayah changes the whole Mushaf: text, page lines, ayah numbers and reciters. Things to know:
 
-- **Ayah numbers follow the riwayah.** Warsh has 6214 ayahs, so `ayahUQNumber` is not the Hafs number. `AyahModel.hafsFirstUQ`/`hafsLastUQ` give the matching Hafs ayahs and `QuranCtrl.getAyahByHafsUq` goes the other way. Tafsir, translations and saved bookmarks are matched for you.
-- **Reciters are per riwayah.** Warsh has Abdul Basit (ayahs and surahs) and Al-Husary (surahs). Add more through `ReadersConstants.riwayahAyahReaders` and `riwayahSurahReaders`. `customAyahReaders` and `customSurahReaders` stay for Hafs.
+- **Ayah numbers follow the riwayah.** Warsh and Qalun have 6214 ayahs, al-Douri 6218 and Shu'bah 6236, so `ayahUQNumber` is not the Hafs number. `AyahModel.hafsFirstUQ`/`hafsLastUQ` give the matching Hafs ayahs and `QuranCtrl.getAyahByHafsUq` goes the other way. Tafsir, translations and saved bookmarks are matched for you.
+- **Reciters are per riwayah.** Warsh has Abdul Basit (ayahs and surahs) and Al-Husary (surahs). Qalun and al-Douri have Al-Husary, Shu'bah has Al-Hudhaifi (ayahs and surahs); their ayahs are cut from the surah files, so each one is downloaded before it plays. Add more through `ReadersConstants.riwayahAyahReaders` and `riwayahSurahReaders`. `customAyahReaders` and `customSurahReaders` stay for Hafs.
+- **The pages of Qalun, Shu'bah and al-Douri are drawings,** because the King Fahd Complex has no page fonts for them. Selection, bookmarks, colors and dark mode work as on the other pages. Zoomed pages, single ayahs and tafsir show the real text in the Complex's font for that riwayah.
 - **Hafs only:** Tajweed colors and rules, the ten qirāʾāt tab, word info and Tasmeeʿ are hidden for other riwayat.
 
 Ready-made text styles that use the bundled fonts:

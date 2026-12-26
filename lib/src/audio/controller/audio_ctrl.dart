@@ -424,9 +424,12 @@ class AudioCtrl extends GetxController {
     try {
       // حجم الملف للعرض فقط: فشل HEAD لا يجب أن يمنع التنزيل.
       try {
-        final Response response = await dio.head(url);
-        final String? header =
-            response.headers.value(HttpHeaders.contentLengthHeader);
+        final piece = Mp3Piece.parse(url);
+        final String? header = piece != null
+            ? '${piece.end - piece.start}'
+            : (await dio.head(url))
+                .headers
+                .value(HttpHeaders.contentLengthHeader);
         final int? contentLength = header != null ? int.tryParse(header) : null;
         if (contentLength != null && contentLength > 0) {
           state.fileSize.value = contentLength;

@@ -534,7 +534,7 @@ class _InlineAyahTafsirItem extends StatelessWidget {
               : const SizedBox.shrink(),
           ayah.ayahNumber == 1 &&
                   surah.surahNumber != 9 &&
-                  (surah.surahNumber != 1 || !QuranCtrl.instance.isHafs)
+                  (surah.surahNumber != 1 || !QuranCtrl.instance.isBasmalahAyah)
               ? BasmallahWidget(
                   surahNumber: surah.surahNumber,
                   basmalaStyle: basmalaStyle ??

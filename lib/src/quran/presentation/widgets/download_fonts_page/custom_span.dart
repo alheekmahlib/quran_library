@@ -173,6 +173,53 @@ TextSpan _qpcV4SpanSegment({
 
 typedef _LongPressStartDetailsFunction = void Function(LongPressStartDetails)?;
 
+/// الضغط المطوّل على آية: يحذف علامتها إن وُجدت، وإلا يحددها ويفتح قائمتها.
+void _onAyahLongPress({
+  required BuildContext context,
+  required LongPressStartDetails details,
+  required int ayahUq,
+  required int index,
+  required int pageIndex,
+  required bool isDark,
+  required List<BookmarkModel> bookmarks,
+  required Function(LongPressStartDetails details, AyahModel ayah)?
+      onAyahLongPress,
+}) {
+  final quranCtrl = QuranCtrl.instance;
+  final ayah = quranCtrl.getAyahByUq(ayahUq);
+
+  if (onAyahLongPress != null) {
+    onAyahLongPress(details, ayah);
+    quranCtrl.toggleAyahSelection(ayahUq);
+    quranCtrl.state.isShowMenu.value = false;
+    return;
+  }
+
+  final bookmark = bookmarks.firstWhereOrNull((b) => b.ayahId == ayahUq);
+  if (bookmark != null) {
+    BookmarksCtrl.instance.removeBookmark(bookmark.id);
+    return;
+  }
+
+  if (quranCtrl.isMultiSelectMode.value) {
+    quranCtrl.toggleAyahSelectionMulti(ayahUq);
+  } else {
+    quranCtrl.toggleAyahSelection(ayahUq);
+  }
+  quranCtrl.state.isShowMenu.value = false;
+
+  if (!context.mounted) return;
+  showAyahMenuDialog(
+    context: context,
+    isDark: isDark,
+    ayah: ayah,
+    position: details.globalPosition,
+    index: index,
+    pageIndex: pageIndex,
+    externalTafsirStyle: TafsirTheme.of(context)?.style,
+  );
+}
+
 // ── وضع التسميع — مساعدات العرض / Tasmee display helpers ─────────────
 
 /// حالة كلمة في وضع التسميع (null = الوضع غير مفعّل لهذه الصفحة).

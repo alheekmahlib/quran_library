@@ -1,0 +1,270 @@
+{
+ "version": 1,
+ "files": [
+  {
+   "name": "shubah.json.gz",
+   "bytes": 651190,
+   "sha256": "b8e9d7e88848c96304b25b1b69f187d900412197ce1a0b1b62cca51a08c628be"
+  },
+  {
+   "name": "01.ttf.gz",
+   "bytes": 129001,
+   "sha256": "9300049c7aedbf03b17c1d233384cc7ad3e320e1964b570b98f714b589979e9c"
+  },
+  {
+   "name": "pages01.bin",
+   "bytes": 1255790,
+   "sha256": "a7552e67ee185ee4aef2c8341094136aa9ad6015168744b03ce340e84b2d04d7"
+  },
+  {
+   "name": "pages02.bin",
+   "bytes": 1392676,
+   "sha256": "35da028f4f8f9f2725717f3dce04cc2c8c0133d03cb39e38a70f4b5d4c21f1c7"
+  },
+  {
+   "name": "pages03.bin",
+   "bytes": 1442844,
+   "sha256": "99b12865a19d801c366bfdb5d81caa562072b9bdc117fcc97c886aeb1b30c39d"
+  },
+  {
+   "name": "pages04.bin",
+   "bytes": 1383978,
+   "sha256": "f88b7f8d6f88deef7e978184e6bab27c51ce1a976ab116b2c4bb94af63dd9068"
+  },
+  {
+   "name": "pages05.bin",
+   "bytes": 1423411,
+   "sha256": "9b1e096eed05a7aeb6984d77308de0068b403d1d8f4467b429cfd7019f36a37a"
+  },
+  {
+   "name": "pages06.bin",
+   "bytes": 1411920,
+   "sha256": "72eaa3552204ab04e4c81f9ceb30cd445e6b837326c34488e794fdb90bc5b520"
+  },
+  {
+   "name": "pages07.bin",
+   "bytes": 1358821,
+   "sha256": "80861cbced8fea5f96240a274fe25d73138c5c9a851909d8836ceb89c97312f8"
+  },
+  {
+   "name": "pages08.bin",
+   "bytes": 1447631,
+   "sha256": "38bdbec2bcedafbb7cd32191538e7e7d8221451fff498adb6b67f445622c2d39"
+  },
+  {
+   "name": "pages09.bin",
+   "bytes": 1410544,
+   "sha256": "0c9f914916986f769dbc1ca35521bbdbb605383accca2ff04920510c976d84ef"
+  },
+  {
+   "name": "pages10.bin",
+   "bytes": 1418146,
+   "sha256": "338fc65d4a925d4382d8eb77e8407a2736f98cf2cd6fbf28f48fe47f9fc19b6c"
+  },
+  {
+   "name": "pages11.bin",
+   "bytes": 1460994,
+   "sha256": "eccc6d72d961825586a63bcb50de09cc3ff38c98d1a94373b4f1e00eb168173e"
+  },
+  {
+   "name": "pages12.bin",
+   "bytes": 1442524,
+   "sha256": "de1acf9f61117808aa41725c187ddc234e485ef4e5c17287ecdc347ba102c35d"
+  },
+  {
+   "name": "pages13.bin",
+   "bytes": 1440540,
+   "sha256": "1950d7d181fcd7c2f43f1c48e5ef968fbfb53074047cea614d2fe9f7b921a9bc"
+  },
+  {
+   "name": "pages14.bin",
+   "bytes": 1369682,
+   "sha256": "313114538e7430419d0627291bb0762bf6c1def6eed385450b3595ad3549257b"
+  },
+  {
+   "name": "pages15.bin",
+   "bytes": 1414749,
+   "sha256": "8a5b01412dbfe337fe87b10f6dedacc465ed105613f7df63d989b7d8291346b0"
+  },
+  {
+   "name": "pages16.bin",
+   "bytes": 1362991,
+   "sha256": "f203bc8c09407e4cd5614424da191e4468565ad76efbcec6fdc45e71f967bbe3"
+  },
+  {
+   "name": "pages17.bin",
+   "bytes": 1354963,
+   "sha256": "115b6b4002aa1a58d03423f7e41f9ebe3375a1d1d432a03fb999dd9703265c6a"
+  },
+  {
+   "name": "pages18.bin",
+   "bytes": 1415745,
+   "sha256": "f4ec748954cfae189395c488bf5fd0a549c455d75a273b33d7bf528bbaf08260"
+  },
+  {
+   "name": "pages19.bin",
+   "bytes": 1450323,
+   "sha256": "35407de79e32fcb8527c97e8ee1d6a6717a0358589777d59ca33f227117389ba"
+  },
+  {
+   "name": "pages20.bin",
+   "bytes": 1413134,
+   "sha256": "cee6b1e31cb4e9684a954b0b2e454de7ee8b02b2e33964e9e8e659983a10e65c"
+  },
+  {
+   "name": "pages21.bin",
+   "bytes": 1430668,
+   "sha256": "ce71a7f51dfc53dc506b4a71b3231f826e14b9289ef52d63670399638392a502"
+  },
+  {
+   "name": "pages22.bin",
+   "bytes": 1372269,
+   "sha256": "b965b01595f1ee020c5567bab2522a140fcf3da0ec963c99441ce58fed79a2dd"
+  },
+  {
+   "name": "pages23.bin",
+   "bytes": 1406465,
+   "sha256": "0431433332e7110d2e1cd1c047557457fe88c19d199a5d650b3e64082357057c"
+  },
+  {
+   "name": "pages24.bin",
+   "bytes": 1416894,
+   "sha256": "99125aad776e9773f59e84be31401e9ab46ebba876849138d6bb02e9179f539f"
+  },
+  {
+   "name": "pages25.bin",
+   "bytes": 1440529,
+   "sha256": "71435f851c83bf19cd5e5d95dbed9baa180c2cdeb23e241e7207493f8c436024"
+  },
+  {
+   "name": "pages26.bin",
+   "bytes": 1433310,
+   "sha256": "6c41438c3a2c49a45164f4858e097b15ba9991a3f719196d3f43818ab8962406"
+  },
+  {
+   "name": "pages27.bin",
+   "bytes": 1406227,
+   "sha256": "2323bb2121d4a8a14a09a78cb1d8fbc507ec677a98cefbbc506fbabc29b627aa"
+  },
+  {
+   "name": "pages28.bin",
+   "bytes": 1324706,
+   "sha256": "d9d2aafa956b7e0c10f305296337f81f1846a750689cd1cc1bd02bfb89523aa1"
+  },
+  {
+   "name": "pages29.bin",
+   "bytes": 1414091,
+   "sha256": "217b4fbdb463200a067ed4f1a77f27735e3d3748223dc08bf3c38ae8df1cc41e"
+  },
+  {
+   "name": "pages30.bin",
+   "bytes": 1492475,
+   "sha256": "d91adfef48949ec93e77601b763f392040888556db35e137ef170b9eeb820548"
+  },
+  {
+   "name": "pages31.bin",
+   "bytes": 1411930,
+   "sha256": "71f9d36df2b59c71fd30828888c71ad0c4675f03aaee44cade4679d88b9f7de1"
+  },
+  {
+   "name": "pages32.bin",
+   "bytes": 1466573,
+   "sha256": "876400643aeb32b7fee9fbba8160a85b91ac0ec896c603ef83ad4b0777eea659"
+  },
+  {
+   "name": "pages33.bin",
+   "bytes": 1384906,
+   "sha256": "3a6edf6818ee1c1466aee1a52af1c0d70ce48ffe4008262fddd6b19919c71f52"
+  },
+  {
+   "name": "pages34.bin",
+   "bytes": 1368428,
+   "sha256": "2ad39af79dde70c228f910dce6d750c62944cf1a246b4ff01150de76ebdf030c"
+  },
+  {
+   "name": "pages35.bin",
+   "bytes": 1427975,
+   "sha256": "b79a33ef32e38875263a5d5b8f6c69dbab54b56a90acf1e888af10cd24d50c12"
+  },
+  {
+   "name": "pages36.bin",
+   "bytes": 1418328,
+   "sha256": "c208d5560e793accbf7684f8e37a062579b3a134b04076326d0b17e7eb4a51f5"
+  },
+  {
+   "name": "pages37.bin",
+   "bytes": 1436554,
+   "sha256": "875a5cd5e76b504e24a5b020652312a85a8383ed8029a05bdc2f86a40d9b724c"
+  },
+  {
+   "name": "pages38.bin",
+   "bytes": 1469916,
+   "sha256": "7fa10ac73c5627e71849aceab6487ca1fafedde0ec2c57a06b73098d2d61fa58"
+  },
+  {
+   "name": "pages39.bin",
+   "bytes": 1420467,
+   "sha256": "a64e7a4022982c6c5f90cfc939d1acbc2223ec8f1ba389ef6a03b3d53e4f6f25"
+  },
+  {
+   "name": "pages40.bin",
+   "bytes": 1369814,
+   "sha256": "13432d5dfe08eb92742a4fdcdde0c88f19c0513db055d95aeb7287723c20893b"
+  },
+  {
+   "name": "pages41.bin",
+   "bytes": 1451736,
+   "sha256": "68237c10cfcf1a5fa5c65470251ebf0158a1948ca2a2cc55a73069dc71815ad2"
+  },
+  {
+   "name": "pages42.bin",
+   "bytes": 1467293,
+   "sha256": "c958023cede8614c7d2a8ac383373d8ad3c5f50543a7146b3f5684bd5b28f815"
+  },
+  {
+   "name": "pages43.bin",
+   "bytes": 1503435,
+   "sha256": "8b8cef7296cfe006d74f07ca6effd897415fc05e3fba9682af628a76e7a25f80"
+  },
+  {
+   "name": "pages44.bin",
+   "bytes": 1478690,
+   "sha256": "d47b29a07ac1307bc642b61e65a44756d87fbfd74f3b2dfcd9659b000cc444d9"
+  },
+  {
+   "name": "pages45.bin",
+   "bytes": 1474546,
+   "sha256": "62bbbc6106ed00ab3bdd5e8a43e27b4e69b27e2633b385573bdc4fa314700a5c"
+  },
+  {
+   "name": "pages46.bin",
+   "bytes": 1530995,
+   "sha256": "6e21bae86481168cdac874aa0e91186d2a7fd7419970778418b4f0ac95c94403"
+  },
+  {
+   "name": "pages47.bin",
+   "bytes": 1458039,
+   "sha256": "9fd5acfa82e75694c79613753011871b0bec93f724a4040c87982d3272e7182d"
+  },
+  {
+   "name": "pages48.bin",
+   "bytes": 1515632,
+   "sha256": "655c1b053617773023e184dbaecadd6cb398dc158e9c5b8c406364868294d468"
+  },
+  {
+   "name": "pages49.bin",
+   "bytes": 1464398,
+   "sha256": "eb4157d61e415cd61e011eb6fe276dee9cb816d5b7b3ef20cfc8245ccf1e8194"
+  },
+  {
+   "name": "pages50.bin",
+   "bytes": 1302619,
+   "sha256": "5110fce92e94cd79bee52bf3a5f613750fb241bda7a38e77128edbf34988fd88"
+  },
+  {
+   "name": "pages51.bin",
+   "bytes": 313527,
+   "sha256": "f83901b9c1c08fd7de8c0b7b7bbb2c402e1bb53a87aa8ec325b6269d407bc7af"
+  }
+ ]
+}

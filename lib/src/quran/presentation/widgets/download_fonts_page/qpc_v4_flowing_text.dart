@@ -207,48 +207,16 @@ class _QpcV4FlowingTextState extends State<QpcV4FlowingText> {
         showAyahNumber: seg.isAyahEnd,
         wordRef: ref,
         isWordKhilaf: hasKhilaf,
-        onLongPressStart: (details) {
-          final ayahModel = quranCtrl.getAyahByUq(uq);
-
-          if (widget.onAyahLongPress != null) {
-            widget.onAyahLongPress!(details, ayahModel);
-            quranCtrl.toggleAyahSelection(uq);
-            quranCtrl.state.isShowMenu.value = false;
-            return;
-          }
-
-          int? bookmarkId;
-          for (final b in allBookmarksList) {
-            if (b.ayahId == uq) {
-              bookmarkId = b.id;
-              break;
-            }
-          }
-
-          if (bookmarkId != null) {
-            BookmarksCtrl.instance.removeBookmark(bookmarkId);
-            return;
-          }
-
-          if (quranCtrl.isMultiSelectMode.value) {
-            quranCtrl.toggleAyahSelectionMulti(uq);
-          } else {
-            quranCtrl.toggleAyahSelection(uq);
-          }
-          quranCtrl.state.isShowMenu.value = false;
-
-          if (!context.mounted) return;
-          final themedTafsirStyle = TafsirTheme.of(context)?.style;
-          showAyahMenuDialog(
-            context: context,
-            isDark: widget.isDark,
-            ayah: ayahModel,
-            position: details.globalPosition,
-            index: segmentIndex,
-            pageIndex: widget.pageIndex,
-            externalTafsirStyle: themedTafsirStyle,
-          );
-        },
+        onLongPressStart: (details) => _onAyahLongPress(
+          context: context,
+          details: details,
+          ayahUq: uq,
+          index: segmentIndex,
+          pageIndex: widget.pageIndex,
+          isDark: widget.isDark,
+          bookmarks: allBookmarksList,
+          onAyahLongPress: widget.onAyahLongPress,
+        ),
         textColor: widget.textColor ?? AppColors.getTextColor(widget.isDark),
         ayahIconColor: widget.ayahIconColor,
         allBookmarksList: allBookmarksList,

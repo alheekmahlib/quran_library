@@ -70,6 +70,7 @@ enum QuranRecitation {
     englishName: 'Warsh',
     fontFamily: 'warsh',
     dataSource: DataSource.downloaded(),
+    bannerColor: Color(0xFF2E6FBF),
   ),
 
   /// قالون عن نافع - مصحف المدينة، صفحاته مرسومة وتُنزَّل عند الطلب
@@ -79,6 +80,7 @@ enum QuranRecitation {
     englishName: 'Qalun',
     fontFamily: 'qalun',
     dataSource: DataSource.downloaded(),
+    bannerColor: Color(0xFFB83A4B),
   ),
 
   /// شعبة عن عاصم - مصحف المدينة، صفحاته مرسومة وتُنزَّل عند الطلب
@@ -88,6 +90,7 @@ enum QuranRecitation {
     englishName: 'Shubah',
     fontFamily: 'shubah',
     dataSource: DataSource.downloaded(),
+    bannerColor: Color(0xFF7E57C2),
   ),
 
   /// الدوري عن أبي عمرو - مصحف المدينة، صفحاته مرسومة وتُنزَّل عند الطلب
@@ -97,6 +100,7 @@ enum QuranRecitation {
     englishName: 'Al-Douri',
     fontFamily: 'douri',
     dataSource: DataSource.downloaded(),
+    bannerColor: Color(0xFFB26A1B),
   );
 
   const QuranRecitation({
@@ -105,6 +109,7 @@ enum QuranRecitation {
     required this.englishName,
     required this.fontFamily,
     required this.dataSource,
+    this.bannerColor,
   });
 
   /// Index for compatibility with existing font selection system
@@ -121,6 +126,11 @@ enum QuranRecitation {
 
   /// Data source configuration
   final DataSource dataSource;
+
+  /// لون بنر السورة الذي يميّز الرواية، واضح على الخلفية الفاتحة والداكنة.
+  /// `null` في حفص: يأخذ البنر لون التطبيق الأساسي.
+  /// يتقدّم عليه [BannerStyle.svgBannerColor] إن حُدّد.
+  final Color? bannerColor;
 
   /// Get recitation by index
   static QuranRecitation fromIndex(int idx) {

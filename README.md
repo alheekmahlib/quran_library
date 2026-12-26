@@ -1083,6 +1083,7 @@ Choosing a riwayah changes the whole Mushaf: text, page lines, ayah numbers and 
 
 - **Ayah numbers follow the riwayah.** Warsh and Qalun have 6214 ayahs, al-Douri 6218 and Shu'bah 6236, so `ayahUQNumber` is not the Hafs number. `AyahModel.hafsFirstUQ`/`hafsLastUQ` give the matching Hafs ayahs and `QuranCtrl.getAyahByHafsUq` goes the other way. Tafsir, translations and saved bookmarks are matched for you.
 - **Reciters are per riwayah.** Warsh has Abdul Basit (ayahs and surahs) and Al-Husary (surahs). Qalun and al-Douri have Al-Husary, Shu'bah has Al-Hudhaifi (ayahs and surahs); their ayahs are cut from the surah files, so each one is downloaded before it plays. Add more through `ReadersConstants.riwayahAyahReaders` and `riwayahSurahReaders`. `customAyahReaders` and `customSurahReaders` stay for Hafs.
+- **Each riwayah has its own surah banner color,** so users can tell which one is open: Warsh blue, Qalun red, Shu'bah purple, al-Douri ochre. Hafs keeps your theme's primary color. `BannerStyle.svgBannerColor` replaces them all, and `QuranCtrl.instance.currentRecitation.bannerColor` gives the current one.
 - **The pages of Qalun, Shu'bah and al-Douri are drawings,** because the King Fahd Complex has no page fonts for them. Selection, bookmarks, colors and dark mode work as on the other pages. Zoomed pages, single ayahs and tafsir show the real text in the Complex's font for that riwayah.
 - **Hafs only:** Tajweed colors and rules, the ten qirāʾāt tab, word info and Tasmeeʿ are hidden for other riwayat.
 

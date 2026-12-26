@@ -2,9 +2,10 @@
 
 * **ADD:**
   * Warsh ʿan Nāfiʿ as a full printed Mushaf (604 pages, 6214 ayahs), offered in the fonts dialog. It is not bundled: it is downloaded once (about 60 MB), can be resumed, cancelled and deleted, and every file is checked against its checksum.
+  * Qālūn ʿan Nāfiʿ (6214 ayahs, about 77 MB), Shuʿbah ʿan ʿĀṣim (6236 ayahs, about 72 MB) and al-Dūrī ʿan Abī ʿAmr (6218 ayahs, about 70 MB) as full printed Mushafs, downloaded the same way. Their pages are drawn from the printed Mushaf instead of page fonts.
   * `QuranCtrl.downloadRecitation`, `selectRecitation`, `cancelRecitationDownload` and `deleteRecitation` do the same from code. `RiwayahFilesService.baseUrl` points the download at your own server.
-  * Reciters follow the riwayah. Warsh has Abdul Basit (ayahs and surahs) and Al-Husary (surahs only).
-  * Tafsir, translations and bookmarks are matched between the ayah counts of Hafs and Warsh. `AyahModel.hafsFirstUQ`, `hafsLastUQ` and `QuranCtrl.getAyahByHafsUq` give the match.
+  * Reciters follow the riwayah. Warsh has Abdul Basit (ayahs and surahs) and Al-Husary (surahs only). Qalun and al-Douri have Al-Husary, Shu'bah has Al-Hudhaifi (ayahs and surahs).
+  * Tafsir, translations and bookmarks are matched between the ayah counts of Hafs and the other riwayat. `AyahModel.hafsFirstUQ`, `hafsLastUQ` and `QuranCtrl.getAyahByHafsUq` give the match.
 * **CHANGED:**
   * Tajweed colors and rules, the ten qirāʾāt, word info and Tasmeeʿ are hidden while a riwayah other than Hafs is shown.
   * `setFontsSelected` switches the whole riwayah and does nothing when it is not downloaded.

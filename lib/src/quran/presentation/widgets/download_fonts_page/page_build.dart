@@ -80,6 +80,15 @@ class PageBuild extends StatelessWidget {
       return const Center(child: CircularProgressIndicator.adaptive());
     }
 
+    final drawnPages = QuranFontsService.riwayahFonts?.drawnPages;
+    if (drawnPages != null) {
+      return RepaintBoundary(
+        child: LineRasterPage(
+          child: _DrawnPage(page: this, pages: drawnPages),
+        ),
+      );
+    }
+
     return RepaintBoundary(
       child: LineRasterPage(
         child: FittedBox(

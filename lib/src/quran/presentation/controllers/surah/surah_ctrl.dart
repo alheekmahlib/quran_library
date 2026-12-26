@@ -190,8 +190,7 @@ class SurahCtrl extends GetxController {
   /// التحقق من أن السورة ليست التوبة (لعرض البسملة)
   /// Check if surah is not At-Tawbah (for displaying Basmala)
   bool shouldShowBasmala() =>
-      // البسملة آية من الفاتحة في عدّ حفص، وسطر يسبقها في عدّ ورش.
-      (_surahNumber != 1 || !QuranCtrl.instance.isHafs) &&
+      (_surahNumber != 1 || !QuranCtrl.instance.isBasmalahAyah) &&
       _surahNumber != 9;
 
   /// الحصول على رقم الصفحة الحقيقي في القرآن الكريم

@@ -26,6 +26,7 @@ import '../service/internet_connection_controller.dart';
 import 'controller/ayah_prefetcher.dart';
 import 'core/custom_paint/custom_slider.dart';
 import 'data/audio_file_fetcher.dart';
+import 'data/mp3_piece.dart';
 
 // Export audio dependencies for main app usage
 export 'package:audio_service/audio_service.dart';

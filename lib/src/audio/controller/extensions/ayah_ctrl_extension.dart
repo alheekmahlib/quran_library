@@ -20,6 +20,27 @@ extension AyahCtrlExtension on AudioCtrl {
       Get.isRegistered<AutoScrollCtrl>() &&
       AutoScrollCtrl.instance.state.isActive.value;
 
+  /// مصدر آية غير محفوظة. المقطع من ملف سورة يُنزَّل قبل تشغيله: لا يقفز كل
+  /// مشغّل بدقة داخل ملف طويل، فتُسمع آية من غير موضعها.
+  Future<AudioSource> _remoteAyahSource(
+      String url, String fileName, MediaItem tag) async {
+    final Mp3Piece? piece = Mp3Piece.parse(url);
+    if (piece == null) return AudioSource.uri(Uri.parse(url), tag: tag);
+    if (kIsWeb) {
+      final Uint8List bytes = await piece.fetch(AudioFileFetcher.newDio());
+      return AudioSource.uri(Uri.dataFromBytes(bytes, mimeType: 'audio/mpeg'),
+          tag: tag);
+    }
+    final String path = join(
+        (await getTemporaryDirectory()).path, 'quran_library_ayahs', fileName);
+    if (!await _hasContent(path) &&
+        !await AudioFileFetcher.fetch(url, path,
+            tempSuffix: '.${state.playRequestId}.part')) {
+      throw Exception('تعذّر تنزيل الآية');
+    }
+    return AudioSource.file(path, tag: tag);
+  }
+
   /// single Ayah
   ///
   Future<void> _playSingleAyahFile(
@@ -41,10 +62,8 @@ extension AyahCtrlExtension on AudioCtrl {
       if (kIsWeb) {
         state.loadedAyahUq = state.currentAyahUniqueNumber.value;
         await state.audioPlayer.setAudioSource(
-          AudioSource.uri(
-            Uri.parse(currentAyahUrl),
-            tag: mediaItemForCurrentAyah,
-          ),
+          await _remoteAyahSource(
+              currentAyahUrl, currentAyahFileName, mediaItemForCurrentAyah),
         );
       } else {
         // في "تشغيل فقط" (أو عند منع الحفظ عبر بيانات الجوال) لا تنزيل:
@@ -78,10 +97,8 @@ extension AyahCtrlExtension on AudioCtrl {
                   saved,
                   tag: mediaItemForCurrentAyah,
                 )
-              : AudioSource.uri(
-                  Uri.parse(currentAyahUrl),
-                  tag: mediaItemForCurrentAyah,
-                ),
+              : await _remoteAyahSource(
+                  currentAyahUrl, currentAyahFileName, mediaItemForCurrentAyah),
         );
       }
       if (requestId != state.playRequestId) return;
@@ -266,15 +283,12 @@ extension AyahCtrlExtension on AudioCtrl {
             );
 
       // آية محلية عند وجود ملفها، وإلا بث مباشر من الشبكة.
-      AudioSource sourceAt(int i) {
+      Future<AudioSource> sourceAt(int i) async {
         final MediaItem tag = mediaItems[i];
         final bool isLocal =
             !kIsWeb && (prefetcher?.isAvailable(i) ?? localIndexes.contains(i));
         if (!isLocal) {
-          return AudioSource.uri(
-            Uri.parse(ayahsUrls[i]),
-            tag: tag,
-          );
+          return _remoteAyahSource(ayahsUrls[i], ayahsFilesNames[i], tag);
         }
         return AudioSource.file(
           join(directoryPath!, ayahsFilesNames[i]),
@@ -282,10 +296,13 @@ extension AyahCtrlExtension on AudioCtrl {
         );
       }
 
-      final List<AudioSource> audioSources = List<AudioSource>.generate(
-        batchCount,
-        (i) => sourceAt(initialIndex + i),
-      );
+      final List<AudioSource> audioSources = await Future.wait([
+        for (var i = 0; i < batchCount; i++) sourceAt(initialIndex + i),
+      ]);
+      if (requestId != state.playRequestId) {
+        prefetcher?.cancel();
+        return;
+      }
 
       log('Created initial window of $batchCount ayahs (from index $initialIndex) out of $totalAyahs for surah $currentSurahNumber.',
           name: 'AudioController');
@@ -371,7 +388,8 @@ extension AyahCtrlExtension on AudioCtrl {
             if (nextGlobalIndex >= 0 && nextGlobalIndex < totalAyahsCount) {
               Future(() async {
                 try {
-                  final source = sourceAt(nextGlobalIndex);
+                  final source = await sourceAt(nextGlobalIndex);
+                  if (requestId != state.playRequestId) return;
                   await state.audioPlayer.addAudioSource(source);
                   audioSources.add(source);
                   log('Appended ayah at global index $nextGlobalIndex to playlist for surah $currentSurahNumber.',

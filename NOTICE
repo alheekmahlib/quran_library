@@ -29,6 +29,16 @@ Copyright and attribution:
   were converted to the format of this package by tool/riwayat/build_warsh.py.
 - The glyph of each Warsh word comes from typst-quran-package
   (https://github.com/NaifAlsultan/typst-quran-package), MIT License.
+- The Mushafs of Qalun from Nafi', Shu'bah from 'Asim and Al-Douri from Abu
+  'Amr, their page drawings and text fonts are also the work of the Complex.
+  They are not bundled: the app downloads them when the user picks a riwayah. The pages come from quran-svg
+  (https://github.com/quran-ws/quran-svg) and the text, positions and ayah map
+  from quran-text, both licensed under CC BY 4.0. The drawings were only stored
+  in a smaller format by tool/riwayat/build_drawn.py, point by point the same,
+  and the font files are kept unmodified.
+- The recitations of these riwayat by Mahmoud Khalil Al-Husary (Qalun, Al-Douri)
+  and Ali Al-Hudhaifi (Shu'bah) and their ayah timings are streamed from and
+  provided by mp3quran.net (https://www.mp3quran.net/).
 - Nothing in the LICENSE file grants any right in these resources. Applications
   that bundle them are encouraged to credit the Complex in their interface.
 

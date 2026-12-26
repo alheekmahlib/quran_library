@@ -71,7 +71,11 @@ class SurahPageViewBuild extends StatelessWidget {
 
     // عرض البنر/البسملة مرة واحدة فقط في أول صفحة للسورة داخل هذا العرض.
     final bool showHeader = surahPage.numberOfNewSurahs > 0;
-    final bool showBasmala = showHeader && surahNumber != 1 && surahNumber != 9;
+    // البسملة في الصفحات المرسومة سطر من أسطر السورة.
+    final bool showBasmala = showHeader &&
+        surahNumber != 1 &&
+        surahNumber != 9 &&
+        QuranFontsService.riwayahFonts?.drawnPages == null;
 
     return LayoutBuilder(
       builder: (context, constraints) {

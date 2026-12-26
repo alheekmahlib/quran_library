@@ -4,6 +4,7 @@ import 'package:dio/dio.dart';
 import 'package:path/path.dart' as p;
 
 import '../../core/platform/io_helpers.dart' show Directory, File;
+import 'mp3_piece.dart';
 
 /// منزّل مخصّص يحقنه التطبيق بدل Dio لتنزيل ملفات الصوت (السور والآيات)، مثل
 /// خدمة تحميل تعمل في الخلفية فيستمر التنزيل إن خرج المستخدم من التطبيق.
@@ -90,7 +91,9 @@ class AudioFileFetcher {
     ProgressCallback? onReceiveProgress,
     String tempSuffix = '.part',
   }) async {
-    final AudioFileDownloader? custom = downloader;
+    // المقاطع صغيرة، والمنزّل المخصّص ينزّل ملفات كاملة.
+    final Mp3Piece? piece = Mp3Piece.parse(url);
+    final AudioFileDownloader? custom = piece == null ? downloader : null;
     final File tempFile = File('$path$tempSuffix');
     // الملف الذي سيُنقل إلى [path]: المؤقت مع Dio، أو ما يُرجعه المنزّل المخصّص.
     File source = tempFile;
@@ -98,7 +101,13 @@ class AudioFileFetcher {
       await Directory(p.dirname(path)).create(recursive: true);
       if (await tempFile.exists()) await tempFile.delete();
 
-      if (custom != null) {
+      if (piece != null) {
+        await tempFile.writeAsBytes(await piece.fetch(
+          dio ?? newDio(),
+          cancelToken: cancelToken,
+          onReceiveProgress: onReceiveProgress,
+        ));
+      } else if (custom != null) {
         final String downloaded = await custom(
           url,
           cancelToken: cancelToken,

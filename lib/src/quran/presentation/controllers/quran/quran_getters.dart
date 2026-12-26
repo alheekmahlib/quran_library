@@ -94,6 +94,8 @@ extension QuranGetters on QuranCtrl {
       final page = samePlace();
       await fonts.ensurePages(page, 2);
       if (!fonts.isPageReady(page)) return;
+      final drawnPages = fonts.drawnPages;
+      if (drawnPages != null && await drawnPages.load(page) == null) return;
     }
     if (request != _recitationRequest) return;
     final page = samePlace();

@@ -28,6 +28,33 @@ class ReadersConstants {
         ayahUrlBuilder: _abdulBasitWarshUrl,
       ),
     ],
+    QuranRecitation.qalun: [
+      const ReaderInfo(
+        index: 0,
+        name: 'محمود الحصري',
+        readerNamePath: 'mahmoud-husary/r5',
+        url: surahUrl7,
+        ayahUrlBuilder: _surahPieceUrl,
+      ),
+    ],
+    QuranRecitation.shubah: [
+      const ReaderInfo(
+        index: 0,
+        name: 'علي الحذيفي',
+        readerNamePath: 'ali-hudhaifi/r3',
+        url: surahUrl7,
+        ayahUrlBuilder: _surahPieceUrl,
+      ),
+    ],
+    QuranRecitation.douri: [
+      const ReaderInfo(
+        index: 0,
+        name: 'محمود الحصري',
+        readerNamePath: 'mahmoud-husary/r4',
+        url: surahUrl7,
+        ayahUrlBuilder: _surahPieceUrl,
+      ),
+    ],
   };
   static final Map<QuranRecitation, List<ReaderInfo>> riwayahSurahReaders = {
     QuranRecitation.warsh: [
@@ -41,6 +68,30 @@ class ReadersConstants {
         index: 1,
         name: 'محمود الحصري',
         readerNamePath: 'mahmoud-husary/r3/',
+        url: surahUrl7,
+      ),
+    ],
+    QuranRecitation.qalun: [
+      const ReaderInfo(
+        index: 0,
+        name: 'محمود الحصري',
+        readerNamePath: 'mahmoud-husary/r5/',
+        url: surahUrl7,
+      ),
+    ],
+    QuranRecitation.shubah: [
+      const ReaderInfo(
+        index: 0,
+        name: 'علي الحذيفي',
+        readerNamePath: 'ali-hudhaifi/r3/',
+        url: surahUrl7,
+      ),
+    ],
+    QuranRecitation.douri: [
+      const ReaderInfo(
+        index: 0,
+        name: 'محمود الحصري',
+        readerNamePath: 'mahmoud-husary/r4/',
         url: surahUrl7,
       ),
     ],
@@ -65,6 +116,23 @@ class ReadersConstants {
     }
     return '${reader.url}${fileName.substring(0, slash)}$surah'
         '${'$fileNumber'.padLeft(3, '0')}.mp3';
+  }
+
+  /// لهذه التلاوة ملفات سور فقط: الآية مقطع من ملف سورتها، موضعه مع بيانات
+  /// الرواية.
+  static String _surahPieceUrl(ReaderInfo reader, String fileName) {
+    final slash = fileName.lastIndexOf('/') + 1;
+    final surah = fileName.substring(slash, slash + 3);
+    final ayah = int.parse(fileName.substring(slash + 3, slash + 6));
+    final surahs =
+        QuranFontsService.riwayahFonts!.ayahAudio[reader.readerNamePath]!;
+    final [size, ...starts] = surahs[int.parse(surah) - 1];
+    return Mp3Piece(
+      url: '${reader.url}${fileName.substring(0, slash)}$surah.mp3',
+      start: starts[ayah - 1],
+      end: starts[ayah],
+      fileSize: size,
+    ).toString();
   }
 
   /// الحصول على قائمة قراء الآيات للرواية المعروضة (المخصصة أو الافتراضية)

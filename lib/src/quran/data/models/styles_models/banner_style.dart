@@ -22,7 +22,8 @@ class BannerStyle {
   ///[bannerSvgHeight] if you wanna add the height for the banner svg
   final double? bannerSvgHeight;
 
-  ///[svgBannerColor] if you wanna change the color for the banner svg
+  ///[svgBannerColor] if you wanna change the color for the banner svg.
+  ///It replaces the color of every riwayah ([QuranRecitation.bannerColor]).
   final Color? svgBannerColor;
 
   BannerStyle({

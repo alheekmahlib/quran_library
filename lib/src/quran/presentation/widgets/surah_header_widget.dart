@@ -62,6 +62,15 @@ class SurahHeaderWidget extends StatelessWidget {
         ),
       );
     } else {
+      final svgPath =
+          bannerStyle?.bannerSvgPath ?? AssetsPath.assets.surahSvgBanner;
+      final riwayahColor = quranCtrl.currentRecitation.bannerColor;
+      // البنر الداكن مرسوم بلون أخضر، فضرب لون آخر فيه يُسوّده: يُستبدل لونه.
+      final recolored = riwayahColor != null &&
+              bannerStyle?.svgBannerColor == null &&
+              svgPath == AssetsPath.assets.surahSvgBannerDark
+          ? _DarkBannerColor(riwayahColor)
+          : null;
       return Center(
         child: Padding(
           padding: const EdgeInsets.symmetric(
@@ -83,17 +92,16 @@ class SurahHeaderWidget extends StatelessWidget {
               alignment: Alignment.center,
               children: [
                 SvgPicture.asset(
-                  bannerStyle?.bannerSvgPath ??
-                      AssetsPath.assets.surahSvgBanner,
+                  svgPath,
                   width: bannerStyle?.bannerSvgWidth,
                   height: bannerStyle?.bannerSvgHeight,
-                  colorFilter: bannerStyle?.svgBannerColor != null
-                      ? ColorFilter.mode(
-                          bannerStyle!.svgBannerColor!,
-                          BlendMode.modulate,
-                        )
+                  colorMapper: recolored,
+                  colorFilter: recolored != null
+                      ? null
                       : ColorFilter.mode(
-                          Theme.of(context).colorScheme.primary,
+                          bannerStyle?.svgBannerColor ??
+                              riwayahColor ??
+                              Theme.of(context).colorScheme.primary,
                           BlendMode.modulate,
                         ),
                 ),
@@ -129,4 +137,24 @@ class SurahHeaderWidget extends StatelessWidget {
       );
     }
   }
+}
+
+/// يضع لون الرواية مكان اللون الأخضر في البنر الداكن.
+@immutable
+class _DarkBannerColor extends ColorMapper {
+  const _DarkBannerColor(this.color);
+
+  final Color color;
+
+  @override
+  Color substitute(
+          String? id, String elementName, String attributeName, Color color) =>
+      color == const Color(0xFF008080) ? this.color : color;
+
+  @override
+  bool operator ==(Object other) =>
+      other is _DarkBannerColor && other.color == color;
+
+  @override
+  int get hashCode => color.hashCode;
 }

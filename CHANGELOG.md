@@ -15,6 +15,7 @@
   * `playSurah` ignored `surahNumber` and played the surah selected in the list.
   * Surah names showed as digits when the app theme set a letter spacing.
   * The surah screen loads the fonts of nearby pages instead of all 604.
+  * Tapping the screen during auto-scroll did not pause it on the drawn pages of Qālūn, Shuʿbah and al-Dūrī, nor in the empty space around the lines of any riwayah.
 
 ## 5.3.1+1
 

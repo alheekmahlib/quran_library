@@ -5,6 +5,7 @@ import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:get/get.dart' show Get, Inst;
 import 'package:quran_library/quran.dart' show LineRaster;
 import 'package:quran_library/quran_library.dart';
 import 'package:quran_library/src/audio/data/audio_file_fetcher.dart';
@@ -314,6 +315,52 @@ void _pagesTest(QuranRecitation r, String audio, String readerName) {
       counts.add(find.byType(LineRaster).evaluate().length);
     }
     expect(counts.reduce((a, b) => a + b), 14);
+
+    // اللمس أثناء التمرير التلقائي يوقفه ثم يستأنفه.
+    final scroll = Get.put(AutoScrollCtrl())..startAutoScroll(3);
+    await tester.pumpWidget(MaterialApp(
+      // خط الاختبار أعرض من خطوط رأس الصفحة.
+      builder: (_, child) =>
+          MediaQuery.withClampedTextScaling(maxScaleFactor: .5, child: child!),
+      home: Scaffold(
+        body: Builder(
+          builder: (context) => AutoScrollPageView(
+            quranCtrl: ctrl,
+            autoScrollCtrl: scroll,
+            isDark: false,
+            languageCode: 'ar',
+            onPagePress: null,
+            circularProgressWidget: null,
+            bookmarkList: const [],
+            ayahSelectedFontColor: null,
+            textColor: Colors.black,
+            ayahIconColor: Colors.brown,
+            showAyahBookmarkedIcon: true,
+            onAyahLongPress: null,
+            bookmarksColor: null,
+            surahNameStyle: null,
+            bannerStyle: null,
+            basmalaStyle: null,
+            onSurahBannerPress: null,
+            surahNumber: null,
+            ayahSelectedBackgroundColor: null,
+            fontsName: '',
+            ayahBookmarked: const [],
+            isAyahBookmarked: null,
+            parentContext: context,
+            isFontsLocal: false,
+          ),
+        ),
+      ),
+    ));
+    await pumpUntil(
+        tester, () => find.byType(LineRaster).evaluate().isNotEmpty);
+    for (final isPaused in [true, false]) {
+      await tester.tapAt(tester.getCenter(find.byType(LineRaster).at(3)));
+      await tester.pump();
+      expect(scroll.state.isPaused.value, isPaused);
+    }
+    scroll.stopAutoScroll();
 
     // البحث بعدّ الرواية: «الم» آية مستقلة في شعبة وجزء من أول آية في غيره.
     final found = ctrl.search('ذلك الكتاب لا ريب').single;

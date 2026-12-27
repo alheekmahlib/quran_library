@@ -70,47 +70,53 @@ class AutoScrollPageView extends StatelessWidget {
 
     return Directionality(
       textDirection: TextDirection.rtl,
-      child: ListView.builder(
-        controller: autoScrollCtrl.scrollController,
-        physics: const ClampingScrollPhysics(),
-        // ignore: deprecated_member_use
-        cacheExtent: screenHeight * 3,
-        itemCount: pageCount,
-        itemBuilder: (ctx, index) {
-          final pageIndex = startPage - 1 + index; // 0-based
-          return RepaintBoundary(
-            key: ValueKey('auto_scroll_page_$pageIndex'),
-            child: SingleChildScrollView(
-              child: PageViewBuild(
-                circularProgressWidget: circularProgressWidget,
-                languageCode: languageCode,
-                bookmarkList: bookmarkList,
-                ayahSelectedFontColor: ayahSelectedFontColor,
-                textColor: textColor,
-                ayahIconColor: ayahIconColor,
-                showAyahBookmarkedIcon: showAyahBookmarkedIcon,
-                onAyahLongPress: onAyahLongPress,
-                bookmarksColor: bookmarksColor,
-                customBookmarksColor: customBookmarksColor,
-                surahNameStyle: surahNameStyle,
-                bannerStyle: bannerStyle,
-                basmalaStyle: basmalaStyle,
-                onSurahBannerPress: onSurahBannerPress,
-                surahNumber: surahNumber,
-                ayahSelectedBackgroundColor: ayahSelectedBackgroundColor,
-                onPagePress: onPagePress,
-                isDark: isDark,
-                fontsName: fontsName,
-                ayahBookmarked: ayahBookmarked,
-                isAyahBookmarked: isAyahBookmarked,
-                userContext: parentContext,
-                pageIndex: pageIndex,
-                quranCtrl: quranCtrl,
-                isFontsLocal: isFontsLocal ?? false,
+      // الصفحات المرسومة لا تستقبل اللمس، ولا الفراغ حول الأسطر، فتستقبله المساحة
+      // كلها. وحيث تستقبله كلمات الصفحة تسبق هي، فلا يُبدَّل مرتين.
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTap: autoScrollCtrl.togglePause,
+        child: ListView.builder(
+          controller: autoScrollCtrl.scrollController,
+          physics: const ClampingScrollPhysics(),
+          // ignore: deprecated_member_use
+          cacheExtent: screenHeight * 3,
+          itemCount: pageCount,
+          itemBuilder: (ctx, index) {
+            final pageIndex = startPage - 1 + index; // 0-based
+            return RepaintBoundary(
+              key: ValueKey('auto_scroll_page_$pageIndex'),
+              child: SingleChildScrollView(
+                child: PageViewBuild(
+                  circularProgressWidget: circularProgressWidget,
+                  languageCode: languageCode,
+                  bookmarkList: bookmarkList,
+                  ayahSelectedFontColor: ayahSelectedFontColor,
+                  textColor: textColor,
+                  ayahIconColor: ayahIconColor,
+                  showAyahBookmarkedIcon: showAyahBookmarkedIcon,
+                  onAyahLongPress: onAyahLongPress,
+                  bookmarksColor: bookmarksColor,
+                  customBookmarksColor: customBookmarksColor,
+                  surahNameStyle: surahNameStyle,
+                  bannerStyle: bannerStyle,
+                  basmalaStyle: basmalaStyle,
+                  onSurahBannerPress: onSurahBannerPress,
+                  surahNumber: surahNumber,
+                  ayahSelectedBackgroundColor: ayahSelectedBackgroundColor,
+                  onPagePress: onPagePress,
+                  isDark: isDark,
+                  fontsName: fontsName,
+                  ayahBookmarked: ayahBookmarked,
+                  isAyahBookmarked: isAyahBookmarked,
+                  userContext: parentContext,
+                  pageIndex: pageIndex,
+                  quranCtrl: quranCtrl,
+                  isFontsLocal: isFontsLocal ?? false,
+                ),
               ),
-            ),
-          );
-        },
+            );
+          },
+        ),
       ),
     );
   }

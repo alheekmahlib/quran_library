@@ -36,9 +36,9 @@ Copyright and attribution:
   from quran-text, both licensed under CC BY 4.0. The drawings were only stored
   in a smaller format by tool/riwayat/build_drawn.py, point by point the same,
   and the font files are kept unmodified.
-- The recitations of these riwayat by Mahmoud Khalil Al-Husary (Qalun, Al-Douri)
-  and Ali Al-Hudhaifi (Shu'bah) and their ayah timings are streamed from and
-  provided by mp3quran.net (https://www.mp3quran.net/).
+- The recitations of these riwayat, except the Warsh one by Abdul Basit ayah by
+  ayah, and their ayah timings are streamed from and provided by mp3quran.net
+  (https://www.mp3quran.net/). The reciters are listed in README.md.
 - Nothing in the LICENSE file grants any right in these resources. Applications
   that bundle them are encouraged to credit the Complex in their interface.
 

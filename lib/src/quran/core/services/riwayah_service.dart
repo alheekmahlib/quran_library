@@ -38,11 +38,22 @@ class RiwayahData {
   static Iterable<String> _words(String text) =>
       text.replaceAll('۞ ', '۞\u00A0').split(' ').map((w) => '$w ');
 
+  static Map<String, dynamic> _decode(Uint8List gz) =>
+      jsonDecode(utf8.decode(const GZipDecoder().decodeBytes(gz, verify: true)))
+          as Map<String, dynamic>;
+
+  /// يقرأ مواضع الآيات من ملف `<riwayah>_ayah_audio.json.gz`: انظر [ayahAudio].
+  static Map<String, List<List<int>>> parseAyahAudio(Uint8List gz) =>
+      _ayahAudio(_decode(gz));
+
+  static Map<String, List<List<int>>> _ayahAudio(Map<String, dynamic> json) => {
+        for (final MapEntry(:key, :value) in json.entries)
+          key: [for (final s in value as List) (s as List).cast<int>()],
+      };
+
   /// يبني المحتوى من ملف `<riwayah>.json.gz`.
   static RiwayahData parse(Uint8List gz) {
-    final json = jsonDecode(
-            utf8.decode(const GZipDecoder().decodeBytes(gz, verify: true)))
-        as Map<String, dynamic>;
+    final json = _decode(gz);
     final names = json['names'] as List;
     final pagesPerFile = json['pagesPerFile'] as int?;
     final surahs = <SurahModel>[];
@@ -127,11 +138,8 @@ class RiwayahData {
           ? _rtl(json['basmala'] as String)
           : json['basmala'] as String,
       pagesPerFile: pagesPerFile,
-      ayahAudio: {
-        for (final MapEntry(:key, :value)
-            in (json['ayahAudio'] as Map<String, dynamic>? ?? const {}).entries)
-          key: [for (final s in value as List) (s as List).cast<int>()],
-      },
+      ayahAudio:
+          _ayahAudio(json['ayahAudio'] as Map<String, dynamic>? ?? const {}),
     );
   }
 }
@@ -276,8 +284,21 @@ class RiwayahFilesService {
   }
 
   /// يقرأ بيانات الرواية (النص والصفحات والأسطر) خارج خيط الواجهة.
-  static Future<RiwayahData> load(QuranRecitation r) async =>
-      compute(RiwayahData.parse, await read(r, '${r.name}.json.gz'));
+  ///
+  /// مواضع الآيات عند القراء المضافين بعد رفع ملفات الرواية مضمّنة في المكتبة،
+  /// فلا يعيد المستخدم تنزيل الرواية كلما أُضيف قارئ.
+  static Future<RiwayahData> load(QuranRecitation r) async {
+    final (data, bundled) = await (
+      read(r, '${r.name}.json.gz').then((gz) => compute(RiwayahData.parse, gz)),
+      rootBundle
+          .load('packages/quran_library/assets/jsons/'
+              '${r.name}_ayah_audio.json.gz')
+          .then((d) => compute(RiwayahData.parseAyahAudio,
+              d.buffer.asUint8List(d.offsetInBytes, d.lengthInBytes))),
+    ).wait;
+    data.ayahAudio.addAll(bundled);
+    return data;
+  }
 
   /// يحذف ملفات الرواية من الجهاز.
   static Future<void> delete(QuranRecitation r) async {

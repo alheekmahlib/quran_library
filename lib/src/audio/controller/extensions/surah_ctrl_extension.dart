@@ -1,32 +1,23 @@
 part of '../../audio.dart';
 
 extension SurahCtrlExtension on AudioCtrl {
-  Future<void> playPreviousSurah() async {
-    state.isPlayingSurahsMode = true;
-    enableSurahAutoNextListener();
-    enableSurahPositionSaving();
-    if (state.currentAudioListSurahNum.value > 1) {
-      state.currentAudioListSurahNum.value -= 1;
-      state.selectedSurahIndex.value -= 1;
-      state.isPlaying.value = true;
-      saveLastSurahListen(state.currentAudioListSurahNum.value);
-      await updateMediaItemAndPlay();
-      await changeAudioSource()
-          .then((_) async => await state.audioPlayer.play());
-    } else {
-      await state.audioPlayer.pause();
-    }
-  }
+  Future<void> playPreviousSurah() => _playAdjacentSurah(-1);
 
-  Future<void> playNextSurah() async {
+  Future<void> playNextSurah() => _playAdjacentSurah(1);
+
+  /// ينتقل إلى السورة المجاورة، متجاوزًا ما لا تسجيل له عند القارئ.
+  Future<void> _playAdjacentSurah(int step) async {
     state.isPlayingSurahsMode = true;
     enableSurahAutoNextListener();
     enableSurahPositionSaving();
-    if (state.currentAudioListSurahNum.value < 114) {
-      state.currentAudioListSurahNum.value += 1;
-      state.selectedSurahIndex.value += 1;
+    var surah = state.currentAudioListSurahNum.value + step;
+    while (surah >= 1 && surah <= 114 && !_surahReader.hasSurah(surah)) {
+      surah += step;
+    }
+    if (surah >= 1 && surah <= 114) {
+      state.selectedSurahIndex.value = surah - 1;
       state.isPlaying.value = true;
-      saveLastSurahListen(state.currentAudioListSurahNum.value);
+      saveLastSurahListen(surah);
       await updateMediaItemAndPlay();
       await changeAudioSource()
           .then((_) async => await state.audioPlayer.play());
@@ -39,6 +30,7 @@ extension SurahCtrlExtension on AudioCtrl {
       {required BuildContext context,
       required int surahNumber,
       SurahAudioStyle? style}) async {
+    if (_isSurahMissing(context, _surahReader, surahNumber)) return;
     final isConnected = InternetConnectionController.instance.isConnected;
 
     // إذا كانت نفس السورة محمّلة والمشغّل جاهز (إيقاف مؤقت)، استأنف فقط

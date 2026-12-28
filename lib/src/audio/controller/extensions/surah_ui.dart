@@ -7,6 +7,11 @@ extension SurahUi on AudioCtrl {
     try {
       // أوقف أي تشغيل/تحميل جارٍ قبل تبديل المصدر
       await state.audioPlayer.stop();
+      if (!_surahReader.hasSurah(state.currentAudioListSurahNum.value)) {
+        // لا يبقى مصدر قارئ سابق يشغّله زر شاشة القفل.
+        await state.audioPlayer.clearAudioSources();
+        return;
+      }
       if (state
           .isSurahDownloadedByNumber(state.currentAudioListSurahNum.value)
           .value) {
@@ -32,6 +37,7 @@ extension SurahUi on AudioCtrl {
   /// اختيار سورة من القائمة مع ضبط الحالة المناسبة لوضع السور
   Future<void> selectSurahFromList(BuildContext context, int index,
       {bool autoPlay = false, SurahAudioStyle? style}) async {
+    if (_isSurahMissing(context, _surahReader, index + 1)) return;
     final isConnected = InternetConnectionController.instance.isConnected;
     if (isConnected || state.isSurahDownloadedByNumber(index + 1).value) {
       // التحويل إلى وضع السور وتعطيل أي مستمعات قديمة
@@ -97,6 +103,10 @@ extension SurahUi on AudioCtrl {
 
   Future<void> lastListenSurahOnTap(
       {required BuildContext context, SurahAudioStyle? style}) async {
+    if (_isSurahMissing(
+        context, _surahReader, state.currentAudioListSurahNum.value)) {
+      return;
+    }
     final isConnected = InternetConnectionController.instance.isConnected;
     if (isConnected ||
         state

@@ -10,11 +10,13 @@ silence. A file with a variable bit rate has no fixed bytes per second, so it
 is downloaded whole and its frames are counted.
 
 Output: {"path": PATH, "surahs": [[file size, start 1, start 2, ..., end]]}.
-An ayah runs to the start of the next one. Needs ffmpeg.
+An ayah runs to the start of the next one. A missing surah is an empty list.
+Needs ffmpeg.
 """
 import argparse
 import array
 import bisect
+import collections
 import concurrent.futures
 import http.client
 import json
@@ -89,6 +91,8 @@ class Source:
 
 def surah_starts(job):
     number, args = job
+    if number in args.missing:
+        return {'row': [], 'moved': 0, 'unsure': [], 'constant': True}
     cache = os.path.join(args.work, f'{number:03d}.json')
     if os.path.exists(cache):
         return json.load(open(cache))
@@ -100,32 +104,44 @@ def surah_starts(job):
         tag = 0
     rows = [r for r in json.load(open(os.path.join(args.timing, f'{number:03d}.json')))
             if r['ayah']]
-    times = [r['start_time'] for r in rows]
-    end = rows[-1]['end_time']
+    right = {a: t for s, a, t in args.start if s == number}
+    times = [right.get(r['ayah'], r['start_time']) for r in rows]
+    end = right.get(rows[-1]['ayah'] + 1, rows[-1]['end_time'])
     # Ayahs that the timings join.
     times = sorted(times + [t for s, t in args.split if s == number])
 
     windows, whole, position = [], None, None
-    found = {(head[a + 1] & 254, head[a + 2] >> 2 & 3, head[a + 2] >> 4)
-             for a, _ in frames(head, tag)}
-    if len({f[:2] for f in found}) != 1:
+    found = collections.Counter(
+        (head[a + 1] & 254, head[a + 2] >> 2 & 3, head[a + 2] >> 4)
+        for a, _ in frames(head, tag))
+    if not found:
+        raise RuntimeError(f'surah {number}: no mp3 frames')
+    kind, sampling, rate = found.most_common(1)[0][0]
+    if sum(n for f, n in found.items() if f[:2] != (kind, sampling)) > 2:
         raise RuntimeError(f'surah {number}: unknown format {found}')
-    kind, sampling, rate = next(iter(found))
     factor, samples, rates = KINDS[kind]
     samples = samples[sampling]
     frame = factor * rates[rate] / samples
-    per_ms = rates[rate] // 8
+    # Some encoders leave out the padding byte that makes up the exact rate.
+    sizes = [n for _, n in frames(head, tag)]
+    if len(set(sizes)) == 1:
+        frame = sizes[0]
     samples *= 1 if kind == 250 else 2
     frame_ms = 1152000 / samples
-    constant = len(found) == 1
+    per_ms = frame / frame_ms
+    constant = (len(found) == 1 and b'Xing' not in head[tag:tag + 200]
+                and abs(sum(sizes) / len(sizes) - frame) < .01)
     if constant:
         for t in times:
-            first = tag + max(0, t - AROUND) * per_ms
-            windows.append((first, source.get(first, min(size, first + 2 * AROUND * per_ms) - 1)))
+            first = tag + int(max(0, t - AROUND) * per_ms)
+            last = min(size, first + int(2 * AROUND * per_ms)) - 1
+            windows.append((first, source.get(first, last)))
         # A constant rate gives the same number of frames in every window.
         constant = all(abs(len(list(frames(d))) - len(d) / frame) < 3 for _, d in windows)
+        # And the last ayah ends within the file.
+        constant &= tag + end * per_ms < size + 1000 * per_ms
     if constant:
-        position = lambda t: tag + t * per_ms
+        position = lambda t: tag + int(t * per_ms)
     else:
         whole = b''.join(source.get(a, min(size, a + 8000000) - 1)
                          for a in range(0, size, 8000000))
@@ -179,13 +195,19 @@ def main():
     p.add_argument('--split', nargs='*', default=[], metavar='SURAH:MS',
                    type=lambda v: tuple(int(n) for n in v.split(':')),
                    help='the start of an ayah that the timings join to the one before')
+    p.add_argument('--start', nargs='*', default=[], metavar='SURAH:AYAH:MS',
+                   type=lambda v: tuple(int(n) for n in v.split(':')),
+                   help='the right start of an ayah whose timing is wrong; '
+                        'the one after the last ayah is the end')
+    p.add_argument('--missing', nargs='*', default=[], type=int, metavar='SURAH',
+                   help='surahs that the reciter has no file for')
     args = p.parse_args()
     os.makedirs(args.work, exist_ok=True)
     with concurrent.futures.ThreadPoolExecutor(8) as pool:
         found = list(pool.map(surah_starts, [(n, args) for n in range(1, 115)]))
     json.dump({'path': args.path, 'surahs': [f['row'] for f in found]},
               open(args.out, 'w'), separators=(',', ':'))
-    print(sum(len(f['row']) - 2 for f in found), 'ayahs,',
+    print(sum(max(0, len(f['row']) - 2) for f in found), 'ayahs,',
           sum(f['moved'] for f in found), 'starts moved to silence, variable rate:',
           [n + 1 for n, f in enumerate(found) if not f['constant']])
     print('no silence near:', [u for f in found for u in f['unsure']])

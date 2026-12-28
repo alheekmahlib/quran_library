@@ -27,6 +27,10 @@ class ReadersConstants {
         url: ayahs2ndSource,
         ayahUrlBuilder: _abdulBasitWarshUrl,
       ),
+      _pieces(1, 'القارئ ياسين', 'yassen-jazairi/r1'),
+      _pieces(2, 'هشام الهراز', 'hicham-lharraz/r1', missingSurahs: {33}),
+      _pieces(3, 'العيون الكوشي', 'laayoun-kouchi/r1'),
+      _pieces(4, 'إبراهيم الدوسري', 'ibrahim-dosari/r1'),
     ],
     QuranRecitation.qalun: [
       const ReaderInfo(
@@ -36,6 +40,10 @@ class ReadersConstants {
         url: surahUrl7,
         ayahUrlBuilder: _surahPieceUrl,
       ),
+      _pieces(1, 'الدوكالي محمد العالم', 'dokali-alim/r1'),
+      _pieces(2, 'علي الحذيفي', 'ali-hudhaifi/r2'),
+      _pieces(3, 'أحمد الطرابلسي', 'ahmad-tarabulsi/r1'),
+      _pieces(4, 'إبراهيم كشيدان', 'ibrahim-kshidan/r1'),
     ],
     QuranRecitation.shubah: [
       const ReaderInfo(
@@ -45,6 +53,8 @@ class ReadersConstants {
         url: surahUrl7,
         ayahUrlBuilder: _surahPieceUrl,
       ),
+      _pieces(1, 'أحمد ديبان', 'ahmad-deeban/r2'),
+      _pieces(2, 'مفتاح السلطني', 'muftah-saltani/r4', missingSurahs: _from78),
     ],
     QuranRecitation.douri: [
       const ReaderInfo(
@@ -54,6 +64,9 @@ class ReadersConstants {
         url: surahUrl7,
         ayahUrlBuilder: _surahPieceUrl,
       ),
+      _pieces(1, 'أحمد ديبان', 'ahmad-deeban/r6'),
+      _pieces(2, 'الفاتح محمد الزبير', 'fateh-zubair/r1'),
+      _pieces(3, 'مفتاح السلطني', 'muftah-saltani/r1'),
     ],
   };
   static final Map<QuranRecitation, List<ReaderInfo>> riwayahSurahReaders = {
@@ -70,6 +83,10 @@ class ReadersConstants {
         readerNamePath: 'mahmoud-husary/r3/',
         url: surahUrl7,
       ),
+      _surahs(2, 'القارئ ياسين', 'yassen-jazairi/r1/'),
+      _surahs(3, 'هشام الهراز', 'hicham-lharraz/r1/', missingSurahs: {33}),
+      _surahs(4, 'العيون الكوشي', 'laayoun-kouchi/r1/'),
+      _surahs(5, 'إبراهيم الدوسري', 'ibrahim-dosari/r1/'),
     ],
     QuranRecitation.qalun: [
       const ReaderInfo(
@@ -78,6 +95,10 @@ class ReadersConstants {
         readerNamePath: 'mahmoud-husary/r5/',
         url: surahUrl7,
       ),
+      _surahs(1, 'الدوكالي محمد العالم', 'dokali-alim/r1/'),
+      _surahs(2, 'علي الحذيفي', 'ali-hudhaifi/r2/'),
+      _surahs(3, 'أحمد الطرابلسي', 'ahmad-tarabulsi/r1/'),
+      _surahs(4, 'إبراهيم كشيدان', 'ibrahim-kshidan/r1/'),
     ],
     QuranRecitation.shubah: [
       const ReaderInfo(
@@ -86,6 +107,8 @@ class ReadersConstants {
         readerNamePath: 'ali-hudhaifi/r3/',
         url: surahUrl7,
       ),
+      _surahs(1, 'أحمد ديبان', 'ahmad-deeban/r2/'),
+      _surahs(2, 'مفتاح السلطني', 'muftah-saltani/r4/', missingSurahs: _from78),
     ],
     QuranRecitation.douri: [
       const ReaderInfo(
@@ -94,8 +117,36 @@ class ReadersConstants {
         readerNamePath: 'mahmoud-husary/r4/',
         url: surahUrl7,
       ),
+      _surahs(1, 'أحمد ديبان', 'ahmad-deeban/r6/'),
+      _surahs(2, 'الفاتح محمد الزبير', 'fateh-zubair/r1/'),
+      _surahs(3, 'مفتاح السلطني', 'muftah-saltani/r1/'),
     ],
   };
+
+  static final Set<int> _from78 = {for (var s = 78; s <= 114; s++) s};
+
+  /// تلاوة سور كاملة من mp3quran.net.
+  static ReaderInfo _surahs(int index, String name, String path,
+          {Set<int> missingSurahs = const {}}) =>
+      ReaderInfo(
+        index: index,
+        name: name,
+        readerNamePath: path,
+        url: surahUrl7,
+        missingSurahs: missingSurahs,
+      );
+
+  /// تلاوة آيات مقتطعة من ملفات السور نفسها.
+  static ReaderInfo _pieces(int index, String name, String path,
+          {Set<int> missingSurahs = const {}}) =>
+      ReaderInfo(
+        index: index,
+        name: name,
+        readerNamePath: path,
+        url: surahUrl7,
+        ayahUrlBuilder: _surahPieceUrl,
+        missingSurahs: missingSurahs,
+      );
 
   /// ملفات هذه التلاوة مرقّمة بعدّ ورش إلا في الشعراء والملك: آية ورش 26:210
   /// في ملفين، وآيتاه 67:9 و67:10 في ملف واحد. هذه الثلاث مجهّزة مع ملفات
@@ -119,7 +170,7 @@ class ReadersConstants {
   }
 
   /// لهذه التلاوة ملفات سور فقط: الآية مقطع من ملف سورتها، موضعه مع بيانات
-  /// الرواية.
+  /// الرواية أو مضمّن في المكتبة ([RiwayahFilesService.load]).
   static String _surahPieceUrl(ReaderInfo reader, String fileName) {
     final slash = fileName.lastIndexOf('/') + 1;
     final surah = fileName.substring(slash, slash + 3);

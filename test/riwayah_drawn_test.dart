@@ -196,9 +196,9 @@ void _pagesTest(QuranRecitation r, String audio, String readerName) {
     expect(ctrl.currentRecitation, r);
     // البسملة آية من الفاتحة في شعبة، فلا تُعرض سطرًا قبلها.
     expect(ctrl.isBasmalahAyah, r == QuranRecitation.shubah);
-    expect(ReadersConstants.activeAyahReaders.single.name, readerName);
-    expect(ReadersConstants.activeSurahReaders.single.name, readerName);
-    final reader = ReadersConstants.activeAyahReaders.single;
+    expect(ReadersConstants.activeAyahReaders.first.name, readerName);
+    expect(ReadersConstants.activeSurahReaders.first.name, readerName);
+    final reader = ReadersConstants.activeAyahReaders.first;
     final piece =
         Mp3Piece.parse(reader.ayahUrl('${reader.readerNamePath}/002007.mp3'))!;
     final baqarah = riwayah.ayahAudio[audio]![1];

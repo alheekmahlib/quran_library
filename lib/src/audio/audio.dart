@@ -2,6 +2,8 @@ import 'dart:async';
 import 'dart:developer' show log;
 import 'dart:io' show HttpHeaders;
 
+import 'package:audio_session/audio_session.dart'
+    show AudioInterruptionEvent, AudioInterruptionType, AudioSession;
 import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart';
 // ignore: deprecated_member_use

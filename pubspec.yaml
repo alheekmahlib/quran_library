@@ -13,6 +13,7 @@ dependencies:
   arabic_justified_text: ^1.0.4
   archive: ^4.3.0
   audio_service: ^0.18.19
+  audio_session: ^0.2.0
   connectivity_plus: ^7.3.1
   crypto: ^3.0.6
   dio: ^5.11.1

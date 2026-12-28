@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- audio_service looks its notification icons up by name at run time, so the
+     resource shrinker of release builds sees no use of them and removes them.
+     Without them the audio service never starts and the system stops playback
+     in the background. -->
+<resources xmlns:tools="http://schemas.android.com/tools"
+    tools:keep="@drawable/audio_service_*,@mipmap/ic_launcher" />

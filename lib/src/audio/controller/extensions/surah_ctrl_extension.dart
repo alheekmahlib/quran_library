@@ -15,12 +15,24 @@ extension SurahCtrlExtension on AudioCtrl {
       surah += step;
     }
     if (surah >= 1 && surah <= 114) {
-      state.selectedSurahIndex.value = surah - 1;
-      state.isPlaying.value = true;
-      saveLastSurahListen(surah);
-      await updateMediaItemAndPlay();
-      await changeAudioSource()
-          .then((_) async => await state.audioPlayer.play());
+      state.invalidatePlayRequests();
+      final int requestId = state.playRequestId;
+      await _changeSource(() async {
+        // يُوقف أولًا كي لا يُسمع أول المصدر الجديد قبل ضبط موضعه.
+        await state.audioPlayer.stop();
+        state.selectedSurahIndex.value = surah - 1;
+        state.isPlaying.value = true;
+        saveLastSurahListen(surah);
+        await updateMediaItemAndPlay();
+        await changeAudioSource();
+        // أوقفه المستخدم أو انتقل إلى سورة أخرى أثناء التحميل.
+        if (requestId != state.playRequestId) return;
+        _startPlayback();
+      });
+    } else if (state.audioPlayer.processingState == ProcessingState.completed) {
+      // انتهت آخر سورة: لا يبقى ما يُستأنف، فتنتهي الخدمة وإشعارها.
+      state.isPlaying.value = false;
+      await state.audioPlayer.stop();
     } else {
       await state.audioPlayer.pause();
     }

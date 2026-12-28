@@ -357,6 +357,7 @@ class SurahDisplayScreen extends StatelessWidget {
                           onScaleEnd: (_) {
                             if (quranCtrl.state.isScaling.value) {
                               quranCtrl.state.isScaling.value = false;
+                              quranCtrl.saveTextScale();
                               quranCtrl.update();
                             }
                           },
@@ -412,6 +413,7 @@ class SurahDisplayScreen extends StatelessWidget {
       quranCtrl.update();
     } else if (details.pointerCount < 2 && quranCtrl.state.isScaling.value) {
       quranCtrl.state.isScaling.value = false;
+      quranCtrl.saveTextScale();
       quranCtrl.update();
     }
     quranCtrl.updateTextScale(details);

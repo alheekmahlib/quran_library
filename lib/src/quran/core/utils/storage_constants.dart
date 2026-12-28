@@ -11,6 +11,7 @@ class _StorageConstants {
   final String fontsDownloadedList = 'fontsDownloadedList';
   final String loadedFontPages = 'loadedFontPages';
   final String isBold = 'IS_BOLD_BOOL';
+  final String textScale = 'QURAN_TEXT_SCALE';
 
   /// Tafsir & Translation Constants
   final String radioValue = 'TAFSEER_VAL';

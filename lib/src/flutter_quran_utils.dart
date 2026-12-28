@@ -102,6 +102,8 @@ class QuranLibrary {
         storage.read(storageConstants.isDownloadedCodeV4Fonts) ?? false;
     quranCtrl.state.isBold.value =
         storage.read(storageConstants.isBold) ?? false;
+    quranCtrl.setTextScale(
+        storage.read<num>(storageConstants.textScale)?.toDouble() ?? 1.0);
     // الرواية المختارة يقرؤها loadQuranDataV3 أدناه مع بياناتها.
     unawaited(quranCtrl.refreshDownloadedRecitations());
     quranCtrl.state.fontsDownloadedList.value = (storage

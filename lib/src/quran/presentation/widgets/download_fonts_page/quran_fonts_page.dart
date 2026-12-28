@@ -72,7 +72,8 @@ class _QuranFontsPage extends StatelessWidget {
               const CircularProgressIndicator.adaptive();
         }
 
-        final isScaled = quranCtrl.state.scaleFactor.value > 1.3;
+        final isScaled =
+            quranCtrl.state.scaleFactor.value > QuranCtrl.pageTextScaleLimit;
 
         return Center(
           child: Container(

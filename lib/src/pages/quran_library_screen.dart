@@ -488,6 +488,7 @@ class QuranLibraryScreen extends StatelessWidget {
                             onScaleEnd: (_) {
                               if (quranCtrl.state.isScaling.value) {
                                 quranCtrl.state.isScaling.value = false;
+                                quranCtrl.saveTextScale();
                                 quranCtrl.update();
                               }
                             },
@@ -708,6 +709,7 @@ class QuranLibraryScreen extends StatelessWidget {
         quranCtrl.state.isScaling.value == true) {
       // عاد المستخدم لإصبع واحد -> أعِد تفعيل السحب
       quranCtrl.state.isScaling.value = false;
+      quranCtrl.saveTextScale();
       quranCtrl.update();
     }
     quranCtrl.updateTextScale(details);

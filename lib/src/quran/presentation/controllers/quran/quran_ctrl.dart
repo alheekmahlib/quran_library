@@ -974,16 +974,34 @@ class QuranCtrl extends GetxController {
     update();
   }
 
-  void updateTextScale(ScaleUpdateDetails details) {
-    double newScaleFactor = state.baseScaleFactor.value * details.scale;
-    if (newScaleFactor < 1.0) {
-      newScaleFactor = 1.0;
-    } else if (newScaleFactor < 4) {
-      state.scaleFactor.value = newScaleFactor;
-    }
+  /// حتى هذا التكبير تُعرض صفحة المصحف كما طُبعت، وبعده النص متصلًا بخط أكبر.
+  ///
+  /// Up to this scale the printed page is shown; above it, flowing larger text.
+  static const double pageTextScaleLimit = 1.3;
 
+  /// أكبر تكبير للنص.
+  ///
+  /// The largest text scale.
+  static const double maxTextScale = 3.9;
+
+  void updateTextScale(ScaleUpdateDetails details) =>
+      setTextScale(state.baseScaleFactor.value * details.scale);
+
+  /// يضبط حجم الخط: 1 صفحة المصحف، وأكبره [maxTextScale]. لا يحفظه؛ احفظه
+  /// بـ [saveTextScale] عند انتهاء التغيير.
+  ///
+  /// Sets the text size, from 1 (the Mushaf page) to [maxTextScale]. Call
+  /// [saveTextScale] once the change is over to keep it between sessions.
+  void setTextScale(double scale) {
+    state.scaleFactor.value = scale.clamp(1.0, maxTextScale).toDouble();
     update(['_pageViewBuild']);
   }
+
+  /// يحفظ حجم الخط الحالي للجلسات القادمة.
+  ///
+  /// Saves the current text size for the next sessions.
+  void saveTextScale() => GetStorage()
+      .write(_StorageConstants().textScale, state.scaleFactor.value);
 
   String removeDiacriticsQuran(String input) {
     final diacriticsMap = {

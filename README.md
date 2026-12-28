@@ -1451,6 +1451,7 @@ The package uses GetX internally. These singletons are public for advanced use c
 | --- | --- |
 | Layout looks off with Material 3 | Material 3 is supported since 3.2.0. If you still see spacing issues in your theme, try `ThemeData(useMaterial3: false)`, which the example app uses. |
 | No notification or lock-screen controls on Android | Make `MainActivity` extend `AudioServiceActivity` ([Android setup](#android)). |
+| Audio stops in the background on Android, in release builds only | The resource shrinker removed the notification icons. The package keeps them since the version after 5.3.1; before it, add `res/raw/keep.xml` with `tools:keep="@drawable/audio_service_*"` to your app. |
 | Audio stops when the app goes to the background on iOS | Add `UIBackgroundModes → audio` to `Info.plist`. |
 | Network requests fail on macOS | Add `com.apple.security.network.client` to both entitlements files. |
 | The Tasmeeʿ button is missing | It is hidden on the web by design. On other platforms, check `QuranTopBarStyle.showTasmeeButton`. |

@@ -8,6 +8,7 @@
   * `ReaderInfo.missingSurahs` lists the surahs a reciter has no recording for. They are dimmed in the surah list, skipped by next and previous, and a message replaces playing or downloading them.
   * Each riwayah has its own surah banner color (`QuranRecitation.bannerColor`). Hafs keeps the theme's primary color, and `BannerStyle.svgBannerColor` still replaces them all.
   * Tafsir, translations and bookmarks are matched between the ayah counts of Hafs and the other riwayat. `AyahModel.hafsFirstUQ`, `hafsLastUQ` and `QuranCtrl.getAyahByHafsUq` give the match.
+  * A font size slider in the fonts dialog. It starts at the printed Mushaf page and goes up to flowing text at 390%, follows pinch-to-zoom, and the size is now kept between sessions. Its texts are `fontSizeText`, `mushafPageSizeText` and `largerFontText` in `DownloadFontsDialogStyle`; `QuranCtrl.setTextScale` and `saveTextScale` do the same from code.
 * **CHANGED:**
   * Tajweed colors and rules, the ten qirāʾāt, word info and Tasmeeʿ are hidden while a riwayah other than Hafs is shown.
   * `setFontsSelected` switches the whole riwayah and does nothing when it is not downloaded.
@@ -17,6 +18,9 @@
   * Surah names showed as digits when the app theme set a letter spacing.
   * The surah screen loads the fonts of nearby pages instead of all 604.
   * Tapping the screen during auto-scroll did not pause it on the drawn pages of Qālūn, Shuʿbah and al-Dūrī, nor in the empty space around the lines of any riwayah.
+  * Android: background audio did not work in release builds that shrink resources (the default). The notification icons were removed from the app, so the audio service never started. The package now keeps them.
+  * Android 12+: playback in the background lost its service, and could be stopped by the system, when one surah ended and the next began, or when it resumed after a phone call. The service now stays while the next surah loads and during the call.
+  * Page 580 of Qālūn showed parts of the printed header and page number over its text.
 
 ## 5.3.1+1
 

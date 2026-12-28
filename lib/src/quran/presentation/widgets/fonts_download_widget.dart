@@ -96,6 +96,12 @@ class FontsDownloadWidget extends StatelessWidget {
                     textColor: textColor,
                     accent: accent),
             ],
+            FontSizeSettingsWidget(
+              accent: accent,
+              outlineColor: outlineColor,
+              textColor: textColor,
+              style: downloadFontsDialogStyle,
+            ),
             AutoScrollSettingsWidget(
               isDark: isDark,
               accent: accent,

@@ -601,11 +601,11 @@ extension AyahCtrlExtension on AudioCtrl {
     }
     if (single) {
       _followAyahPage(from, to);
-      return _playSingleAyahFile(context, to);
+      return _changeSource(() => _playSingleAyahFile(context, to));
     }
     if (rebuild) {
       state.invalidatePlayRequests();
-      return _playAyahsFile(context, to, resume: true);
+      return _changeSource(() => _playAyahsFile(context, to, resume: true));
     }
     return forward ? player.seekToNext() : player.seekToPrevious();
   }

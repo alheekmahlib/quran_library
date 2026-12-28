@@ -150,6 +150,17 @@ class SurahState {
 
   void invalidatePlayRequests() => playRequestId++;
 
+  /// عمليات استبدال المقطع الجارية، انظر [AudioCtrl._changeSource].
+  final Set<Object> _sourceChanges = {};
+
+  /// قاطع التلاوةَ أمر عابر كمكالمة، وستعود من تلقاء نفسها بعده.
+  bool _isInterrupted = false;
+
+  /// المشغّل متوقف الآن وسيبدأ من تلقاء نفسه: يُستبدل المقطع أو تجري مكالمة.
+  /// The player is stopped but will start by itself: its source is being
+  /// swapped, or a phone call has interrupted it.
+  bool get isAboutToPlay => _isInterrupted || _sourceChanges.isNotEmpty;
+
   /// إيقاف جميع الاشتراكات / Cancel all subscriptions
   void cancelAllSubscriptions() {
     cancelAyahPrefetch();
@@ -164,6 +175,7 @@ class SurahState {
   /// إيقاف جميع الأصوات / Stop all audio
   Future<void> stopAllAudio() async {
     invalidatePlayRequests();
+    _isInterrupted = false;
     await audioPlayer.stop();
     isPlaying.value = false;
     cancelAllSubscriptions();

@@ -159,8 +159,6 @@ class AudioCtrl extends GetxController {
       }
       state.lastTime = now;
       try {
-        // أوقف أي تحميل/تشغيل قائم قبل إعداد السورة التالية لتفادي Loading interrupted
-        await state.audioPlayer.stop();
         await playNextSurah();
       } catch (e, s) {
         log('Auto-next failed: $e', name: 'AudioCtrl', stackTrace: s);
@@ -741,9 +739,37 @@ class AudioCtrl extends GetxController {
     }
   }
 
+  /// يستبدل المقطع الجاري بآخر يبدأ من تلقاء نفسه، ويُبقي خدمة الصوت قائمة
+  /// أثناء ذلك: انظر [AudioHandler._currentState].
+  Future<void> _changeSource(Future<void> Function() change) async {
+    final token = Object();
+    state._sourceChanges.add(token);
+    try {
+      await change();
+    } finally {
+      if (state._sourceChanges.remove(token)) _refreshSystemState();
+    }
+  }
+
+  /// يتخلى عن بدء مرتقب لأن المستخدم أوقف التلاوة قبله.
+  void _cancelPendingStart() {
+    if (!state.isAboutToPlay) return;
+    state._sourceChanges.clear();
+    state._isInterrupted = false;
+    state.invalidatePlayRequests();
+    _refreshSystemState();
+  }
+
+  void _refreshSystemState() {
+    if (state.audioServiceInitialized.value) {
+      AudioHandler.instance._refreshState();
+    }
+  }
+
   Future<void> pausePlayer() async {
     // أي تشغيل ما زال ينتظر تنزيلًا أو تجهيزًا يتخلى عن البدء.
     state.invalidatePlayRequests();
+    _cancelPendingStart();
     state.isPlaying.value = false;
     await state.audioPlayer.pause();
     // إيقاف جميع الاشتراكات عند الإيقاف / Cancel all subscriptions when pausing

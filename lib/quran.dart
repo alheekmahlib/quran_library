@@ -121,6 +121,7 @@ part 'src/quran/presentation/controllers/quran/quran_state.dart';
 part 'src/quran/presentation/controllers/surah/surah_ctrl.dart';
 part 'src/quran/presentation/controllers/word_info/word_info_ctrl.dart';
 part 'src/quran/presentation/widgets/auto_scroll/auto_scroll_settings_widget.dart';
+part 'src/quran/presentation/widgets/font_size_settings_widget.dart';
 part 'src/quran/presentation/widgets/auto_scroll/auto_scroll_speed_slider.dart';
 part 'src/quran/presentation/widgets/ayah_menu_dialog.dart';
 part 'src/quran/presentation/widgets/bsmallah_widget.dart';

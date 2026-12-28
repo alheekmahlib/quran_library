@@ -1,4 +1,6 @@
+import 'dart:convert';
 import 'dart:io' as io;
+import 'dart:typed_data';
 
 import 'package:dio/dio.dart';
 // ignore: deprecated_member_use
@@ -40,6 +42,45 @@ void main() {
     expect(mulk, hasLength(31));
     expect(mulk[9].ayaTextEmlaey, mulk[8].ayaTextEmlaey);
     expect(mulk[8].hafsFirstUQ, mulk[9].hafsFirstUQ);
+  });
+
+  test('ما طُبع خارج حدود الصفحة لا يُرسم', () async {
+    TestWidgetsFlutterBinding.ensureInitialized();
+    // مثلث واحد بين 10 و20، يُرسم ثلاث مرات بإزاحات مختلفة.
+    final header = utf8.encode(jsonEncode({
+      'box': [0, 0, 100, 100],
+      'rows': [
+        [0, 100]
+      ],
+      'paths': [
+        [4, 0, 0]
+      ],
+      'draws': [
+        for (final dy in [0, -15, -60])
+          [
+            0,
+            0,
+            [1, 1, 0, dy],
+            0,
+            -1
+          ],
+      ],
+      'ayahs': <Object>[],
+    }));
+    List<int> number(int v) =>
+        [for (v <<= 1; v > 127; v >>= 7) v & 127 | 128, v];
+    final file = io.gzip.encode([
+      ...'QPG1'.codeUnits,
+      ...(ByteData(4)..setUint32(0, header.length, Endian.little))
+          .buffer
+          .asUint8List(),
+      ...header,
+      ...[0, 1, 1, 4],
+      for (final v in [10000, 10000, 10000, 0, 0, 10000]) ...number(v),
+    ]);
+    final page = await DrawnPageData.load(Uint8List.fromList(file));
+    // الأول داخلها، والثاني على حافتها، والثالث فوقها كترويسة الصفحة.
+    expect(page.drawCounts, [2]);
   });
 
   test('ملف صفحة تالف يُرفض', () async {

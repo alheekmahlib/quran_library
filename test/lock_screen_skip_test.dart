@@ -1,6 +1,8 @@
 import 'dart:async';
 import 'dart:io' as io;
 
+import 'package:audio_session/audio_session.dart'
+    show AudioInterruptionEvent, AudioInterruptionType;
 // ignore: deprecated_member_use
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -227,6 +229,88 @@ void main() {
     await finish(tester);
   });
 
+  scenario('السورة التالية تبدأ دون أن يرى أندرويد التلاوة متوقفة',
+      (tester) async {
+    await pumpMushaf(tester);
+    bool isPlaying(int surah) =>
+        handler.mediaItem.value?.title ==
+            QuranCtrl.instance.surahs[surah - 1].arabicName &&
+        audio.state.audioPlayer.playing &&
+        audio.state.audioPlayer.processingState == ProcessingState.ready;
+
+    final connection = InternetConnectionController.instance.connectionStatus;
+    connection.value = ConnectivityStatus.connected;
+    unawaited(audio.playSurah(context: context, surahNumber: 113));
+    await pumpUntil(tester, () => isPlaying(113));
+    await pumpFrames(tester, 5);
+
+    // توقف الحالة لحظةً يُنهي خدمة الصوت، ولا تعود والتطبيق في الخلفية.
+    final states = <PlaybackState>[];
+    final subscription = handler.playbackState.skip(1).listen(states.add);
+    completePlayback();
+    await pumpUntil(tester, () => isPlaying(114));
+    await pumpFrames(tester, 5);
+    expect(states, isNotEmpty);
+    expect(states.where((s) => !s.playing), isEmpty);
+    expect(states.map((s) => s.processingState),
+        isNot(contains(AudioProcessingState.idle)));
+
+    // وبعد آخر سورة تنتهي الخدمة وإشعارها.
+    await tester
+        .runAsync(() => Future<void>.delayed(const Duration(seconds: 1)));
+    completePlayback();
+    await pumpUntil(tester, () => !handler.playbackState.value.playing);
+    await pumpUntil(
+        tester,
+        () =>
+            handler.playbackState.value.processingState ==
+            AudioProcessingState.idle);
+    unawaited(subscription.cancel());
+    connection.value = ConnectivityStatus.disconnected;
+    await finish(tester);
+  });
+
+  scenario('المكالمة لا تُخرج خدمة الصوت من المقدمة', (tester) async {
+    await pumpMushaf(tester);
+    await play(tester, 5, single: false);
+    // كما في التطبيق بعد تجهيز الخدمة الأصلية.
+    audio.state.audioServiceInitialized.value = true;
+    final player = audio.state.audioPlayer;
+    PlaybackState state() => handler.playbackState.value;
+    void call({required bool begin}) => unawaited(handler.onInterruption(
+        AudioInterruptionEvent(begin, AudioInterruptionType.pause)));
+
+    // خبر التوقف يسبق خبر المكالمة التي سببته، وكذلك الاستئناف قد يتأخر عنها.
+    final states = <PlaybackState>[];
+    final subscription = handler.playbackState.skip(1).listen(states.add);
+    unawaited(player.pause());
+    call(begin: true);
+    await pumpFrames(tester, 5);
+    expect(player.playing, isFalse);
+    expect(state().processingState, AudioProcessingState.buffering);
+    call(begin: false);
+    unawaited(player.play());
+    await pumpFrames(tester, 5);
+    expect(states, isNotEmpty);
+    expect(states.where((s) => !s.playing), isEmpty);
+    expect(state().processingState, AudioProcessingState.ready);
+    unawaited(subscription.cancel());
+
+    // الإيقاف أثناء المكالمة إيقاف، ولا يعود بعدها.
+    unawaited(player.pause());
+    call(begin: true);
+    await pumpFrames(tester, 5);
+    expect(state().playing, isTrue);
+    unawaited(handler.pause());
+    await pumpFrames(tester, 5);
+    expect(state().playing, isFalse);
+    call(begin: false);
+    await pumpFrames(tester, 5);
+    expect(state().playing, isFalse);
+    audio.state.audioServiceInitialized.value = false;
+    await finish(tester);
+  });
+
   scenario('playSurah تشغّل السورة المطلوبة لا المحددة في القائمة',
       (tester) async {
     await pumpMushaf(tester);
@@ -294,6 +378,6 @@ void main() {
       printOnFailure('سيناريو: $name');
       await body(tester);
     }
-    expect(scenarios, hasLength(14));
+    expect(scenarios, hasLength(16));
   });
 }

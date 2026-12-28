@@ -140,6 +140,21 @@ class DownloadFontsDialogStyle {
   // final String? withoutTajweedText;
   final String? tajweedOptionNames;
 
+  /// عنوان سلايدر حجم الخط، وافتراضيه «حجم الخط».
+  ///
+  /// The title of the font size slider.
+  final String? fontSizeText;
+
+  /// اسم أول السلايدر، حيث تُعرض صفحة المصحف كما طُبعت، وافتراضيه «صفحة المصحف».
+  ///
+  /// The name of the slider's start, where the printed Mushaf page is shown.
+  final String? mushafPageSizeText;
+
+  /// اسم آخر السلايدر، وافتراضيه «أكبر».
+  ///
+  /// The name of the slider's end.
+  final String? largerFontText;
+
   /// A class representing the style for the download fonts dialog.
   ///
   /// This class is used to define the visual appearance and behavior of the
@@ -171,6 +186,9 @@ class DownloadFontsDialogStyle {
     this.closeIconColor,
     this.backgroundGradient,
     this.tajweedOptionNames,
+    this.fontSizeText,
+    this.mushafPageSizeText,
+    this.largerFontText,
   });
 
   /// Creates a copy of the current [DownloadFontsDialogStyle] instance with the
@@ -204,6 +222,9 @@ class DownloadFontsDialogStyle {
     Color? closeIconColor,
     Gradient? backgroundGradient,
     String? tajweedOptionNames,
+    String? fontSizeText,
+    String? mushafPageSizeText,
+    String? largerFontText,
   }) {
     return DownloadFontsDialogStyle(
         backgroundColor: backgroundColor ?? this.backgroundColor,
@@ -230,7 +251,10 @@ class DownloadFontsDialogStyle {
         headerTitle: headerTitle ?? this.headerTitle,
         closeIconColor: closeIconColor ?? this.closeIconColor,
         backgroundGradient: backgroundGradient ?? this.backgroundGradient,
-        tajweedOptionNames: tajweedOptionNames ?? this.tajweedOptionNames);
+        tajweedOptionNames: tajweedOptionNames ?? this.tajweedOptionNames,
+        fontSizeText: fontSizeText ?? this.fontSizeText,
+        mushafPageSizeText: mushafPageSizeText ?? this.mushafPageSizeText,
+        largerFontText: largerFontText ?? this.largerFontText);
   }
 
   /// A method to create default styles for the download fonts dialog.

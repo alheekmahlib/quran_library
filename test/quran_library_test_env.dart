@@ -38,13 +38,23 @@ void _simulatePlayer(String channel, ByteData? message) {
     _ => null,
   };
   if (index == null) return;
-  final id = channel.substring(_playerMethods.length);
+  _playerId = channel.substring(_playerMethods.length);
+  _sendPlayerEvent(ProcessingState.ready, index);
+}
+
+late String _playerId;
+
+/// يُبلغ just_audio بأن المقطع الجاري بلغ آخره.
+void completePlayback() => _sendPlayerEvent(ProcessingState.completed, 0);
+
+void _sendPlayerEvent(ProcessingState state, int index) {
+  final id = _playerId;
   Future<void>(() => TestDefaultBinaryMessengerBinding
           .instance.defaultBinaryMessenger
           .handlePlatformMessage(
         'com.ryanheise.just_audio.events.$id',
         const StandardMethodCodec().encodeSuccessEnvelope(<String, Object?>{
-          'processingState': ProcessingState.ready.index,
+          'processingState': state.index,
           'updateTime': DateTime.now().millisecondsSinceEpoch,
           'updatePosition': 0,
           'bufferedPosition': 0,

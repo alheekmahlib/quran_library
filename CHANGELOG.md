@@ -1,4 +1,4 @@
-## Unreleased
+## 6.0.0
 
 * **ADD:**
   * Warsh ʿan Nāfiʿ as a full printed Mushaf (604 pages, 6214 ayahs), offered in the fonts dialog. It is not bundled: it is downloaded once (about 60 MB), can be resumed, cancelled and deleted, and every file is checked against its checksum.
@@ -9,6 +9,7 @@
   * Each riwayah has its own surah banner color (`QuranRecitation.bannerColor`). Hafs keeps the theme's primary color, and `BannerStyle.svgBannerColor` still replaces them all.
   * Tafsir, translations and bookmarks are matched between the ayah counts of Hafs and the other riwayat. `AyahModel.hafsFirstUQ`, `hafsLastUQ` and `QuranCtrl.getAyahByHafsUq` give the match.
   * A font size slider in the fonts dialog. It starts at the printed Mushaf page and goes up to flowing text at 390%, follows pinch-to-zoom, and the size is now kept between sessions. Its texts are `fontSizeText`, `mushafPageSizeText` and `largerFontText` in `DownloadFontsDialogStyle`; `QuranCtrl.setTextScale` and `saveTextScale` do the same from code.
+  * `QuranLibrary.init(appIconPathForPlayAudioInBackground:)` sets the app icon of the media notification for audio started from any screen. Passed to `QuranLibraryScreen` only, the package logo showed until the Mushaf was opened.
 * **CHANGED:**
   * Tajweed colors and rules, the ten qirāʾāt, word info and Tasmeeʿ are hidden while a riwayah other than Hafs is shown.
   * `setFontsSelected` switches the whole riwayah and does nothing when it is not downloaded.
@@ -20,6 +21,7 @@
   * Tapping the screen during auto-scroll did not pause it on the drawn pages of Qālūn, Shuʿbah and al-Dūrī, nor in the empty space around the lines of any riwayah.
   * Android: background audio did not work in release builds that shrink resources (the default). The notification icons were removed from the app, so the audio service never started. The package now keeps them.
   * Android 12+: playback in the background lost its service, and could be stopped by the system, when one surah ended and the next began, or when it resumed after a phone call. The service now stays while the next surah loads and during the call.
+  * The notification went back to the previous icon on the next ayah when the app icon was set while ayahs were playing.
   * Page 580 of Qālūn showed parts of the printed header and page number over its text.
 
 ## 5.3.1+1

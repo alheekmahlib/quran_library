@@ -45,7 +45,7 @@
   <a href="https://quran-library.vexaltech.dev/es/docs/"><img alt="Español" src="https://img.shields.io/badge/Español-2cacbf" height="28" /></a>
 </p>
 
-A complete Flutter package for displaying the Holy Qur'an, identical to the Madinah Mushaf (Hafs ʿan ʿĀṣim), with tafsir, translations, audio recitation, word-by-word analysis, and AI-powered recitation checking (tasmeeʿ).
+A complete Flutter package for displaying the Holy Qur'an, identical to the Madinah Mushaf, in five riwayat (Hafs, Warsh, Qālūn, Shuʿbah and al-Dūrī), with tafsir, translations, audio recitation, word-by-word analysis, and AI-powered recitation checking (tasmeeʿ).
 
 ---
 
@@ -53,7 +53,8 @@ A complete Flutter package for displaying the Holy Qur'an, identical to the Madi
 
 | Area | What you get |
 | --- | --- |
-| **Mushaf** | All 604 pages rendered with the bundled QPC v4 fonts, with Tajweed colors. No font download needed. |
+| **Mushaf** | All 604 pages of Hafs ʿan ʿĀṣim rendered with the bundled QPC v4 fonts, with Tajweed colors. No font download needed. |
+| **Riwayat** | Warsh and Qālūn ʿan Nāfiʿ, Shuʿbah ʿan ʿĀṣim and al-Dūrī ʿan Abī ʿAmr as full printed Mushafs, each with its own ayah numbers and reciters, downloaded on demand (see [Riwayat](#riwayat)). |
 | **Display modes** | Swipeable pages, a vertically scrolling page, two pages side by side, Qur'an + tafsir side panel, and ayahs with inline tafsir. |
 | **Auto-scroll** | Hands-free reading with adjustable speed. Stops at the next hizb, the next juzʾ, after N pages, or manually. |
 | **Ready-made screens** | `QuranLibraryScreen`, `QuranPagesScreen` (one page or a range), `SurahDisplayScreen`, `GetSingleAyah`, `SurahAudioScreen`. |
@@ -62,7 +63,7 @@ A complete Flutter package for displaying the Holy Qur'an, identical to the Madi
 | **Bookmarks** | Color-grouped bookmarks, stored automatically, with custom bookmark callbacks. |
 | **Tafsir & translation** | Downloadable tafsir and translation sources. Bottom sheet, side panel, or inline. |
 | **Word info** | Tap any word for recitations (qirāʾāt), morphology (taṣrīf), grammar (iʿrāb), and meanings, downloaded on demand. |
-| **Audio** | Ayah-by-ayah and full-surah playback, 12 ayah reciters and 22 surah reciters, offline downloads, background and lock-screen controls, and resume from the last position. |
+| **Audio** | Ayah-by-ayah and full-surah playback, 12 ayah reciters and 22 surah reciters for Hafs and 3 to 6 for each other riwayah (see [Reciters](#reciters)), offline downloads, background and lock-screen controls, and resume from the last position. |
 | **Word audio** | Play a single word, or every word of an ayah in order. |
 | **Tasmeeʿ (AI)** | Live recitation checking with tajweed, pronunciation, and tashkeel error detection. Works offline or with a server. |
 | **Theming** | Every surface has a style class with `.defaults(...)` and `.copyWith(...)`, plus dark mode. |
@@ -82,6 +83,7 @@ A complete Flutter package for displaying the Holy Qur'an, identical to the Madi
   - [GetSingleAyah — a single ayah](#getsingleayah--a-single-ayah)
   - [SurahAudioScreen — surah player](#surahaudioscreen--surah-player)
 - [Display Modes](#display-modes)
+- [Riwayat](#riwayat)
 - [Auto-Scroll](#auto-scroll)
 - [Navigation](#navigation)
 - [Qur'an Data](#quran-data)
@@ -92,6 +94,7 @@ A complete Flutter package for displaying the Holy Qur'an, identical to the Madi
 - [Word Audio (Word-by-Word)](#word-audio-word-by-word)
 - [Tajweed (Ayah-Level)](#tajweed-ayah-level)
 - [Audio Playback](#audio-playback)
+  - [Reciters](#reciters)
 - [Fonts & Text Styles](#fonts--text-styles)
 - [Theming & Styles](#theming--styles)
 - [AI Recitation Checking (Tasmee)](#ai-recitation-checking-tasmee)
@@ -119,7 +122,7 @@ Add the dependency to your `pubspec.yaml`:
 
 ```yaml
 dependencies:
-  quran_library: ^5.3.1+1
+  quran_library: ^6.0.0
 ```
 
 Then import it:
@@ -222,6 +225,7 @@ Future<void> main() async {
 | `userBookmarks` | `Map<int, List<BookmarkModel>>?` | Initial bookmarks, grouped by color code (see [Bookmarks](#bookmarks)). |
 | `overwriteBookmarks` | `bool` (default `false`) | If `true`, replaces the saved bookmarks with `userBookmarks`. |
 | `numberConverter` | `NumberConverterCallback?` | A custom function that converts digits for display (see [Custom number conversion](#custom-number-conversion)). |
+| `appIconPathForPlayAudioInBackground` | `String?` | Your app icon for the media notification and lock screen (see [Notification icon](#notification-icon)). |
 
 `init` is idempotent. Calling it again has no effect.
 
@@ -573,6 +577,39 @@ QuranCtrl.instance.setDisplayMode(QuranDisplayMode.ayahWithTafsirInline);
 ```
 
 Customize them with `displayModeBarStyle`, `quranTafsirSideStyle`, and `ayahTafsirInlineStyle`, or hide the bar with `isShowDisplayModeBar: false`.
+
+---
+
+## Riwayat
+
+| Riwayah | `QuranRecitation` | Ayahs | Download | Banner color |
+| --- | --- | --- | --- | --- |
+| Hafs ʿan ʿĀṣim (default) | `hafsMushafTajweed` | 6236 | Bundled | Theme's primary color |
+| Warsh ʿan Nāfiʿ | `warsh` | 6214 | About 60 MB | Blue |
+| Qālūn ʿan Nāfiʿ | `qalun` | 6214 | About 77 MB | Red |
+| Shuʿbah ʿan ʿĀṣim | `shubah` | 6236 | About 72 MB | Purple |
+| Al-Dūrī ʿan Abī ʿAmr | `douri` | 6218 | About 70 MB | Ochre |
+
+Each one is a full printed Mushaf of 604 pages. Users download a riwayah once with its button in the font picker, or you do it from code:
+
+```dart
+final ctrl = QuranCtrl.instance;
+await ctrl.downloadRecitation(QuranRecitation.warsh);  // resumes if interrupted
+await ctrl.selectRecitation(QuranRecitation.warsh);    // needs the download
+ctrl.cancelRecitationDownload();
+await ctrl.deleteRecitation(QuranRecitation.warsh);    // back to Hafs if shown
+
+ctrl.state.recitationDownloadProgress;                 // RxDouble, 0.0-1.0
+RiwayahFilesService.baseUrl = 'https://…/riwayat';     // your own server
+```
+
+Choosing a riwayah changes the whole Mushaf: text, page lines, ayah numbers and reciters. Things to know:
+
+- **Ayah numbers follow the riwayah.** The counts differ, so `ayahUQNumber` is not always the Hafs number. `AyahModel.hafsFirstUQ`/`hafsLastUQ` give the matching Hafs ayahs and `QuranCtrl.getAyahByHafsUq` goes the other way. Tafsir, translations and saved bookmarks are matched for you.
+- **Reciters are per riwayah.** They are listed in [Reciters](#reciters).
+- **Each riwayah has its own surah banner color,** so users can tell which one is open. `BannerStyle.svgBannerColor` replaces them all, and `QuranCtrl.instance.currentRecitation.bannerColor` gives the current one.
+- **The pages of Qālūn, Shuʿbah and al-Dūrī are drawings,** because the King Fahd Complex has no page fonts for them. Selection, bookmarks, colors and dark mode work as on the other pages. Zoomed pages, single ayahs and tafsir show the real text in the Complex's font for that riwayah.
+- **Hafs only:** Tajweed colors and rules, the ten qirāʾāt tab, word info and Tasmeeʿ are hidden for other riwayat.
 
 ---
 
@@ -936,11 +973,30 @@ await quran.playLastPosition();
 
 ### Reciters
 
+The reciter list follows the riwayah being shown.
+
+#### Hafs
+
 | Ayah-by-ayah (12) | Full surah (22) |
 | --- | --- |
 | Abdul Basit, Al-Minshawi, Al-Husary, Ahmed Al-Ajmi, Maher Al-Muaiqly, Saud Al-Shuraim, Abdullah Al-Juhany, Fares Abbad, Muhammad Ayyub, Maher Al-Muaiqly (Mujawwad), Yasser Al-Dosari (Mujawwad), Ali Jaber | All ayah reciters, plus Saad Al-Ghamdi, Mustafa Al-Azzawi, Nasser Al-Qatami, Qader Al-Kurdi, Shirzad Taher, Abdulrahman Al-Ousi, Wadee Al-Yamani, Yasser Al-Dosari, Ahmed Al-Nufais (Mujawwad), Badr Al-Turki |
 
-Users pick a reciter from the audio player. To use your own list, set it **before** opening any Qur'an screen:
+#### Other riwayat
+
+| Riwayah | Reciters (ayah-by-ayah and full surah) |
+| --- | --- |
+| **Warsh** | Abdul Basit, Al-Qari' Yassen, Hicham Lharraz ¹, Laayoun El Kouchi, Ibrahim Al-Dosari, and Al-Husary (full surah only) |
+| **Qālūn** | Al-Husary, Al-Dokali Mohammad Al-Alim, Al-Hudhaifi, Ahmad Al-Tarabulsi, Ibrahim Kshidan |
+| **Shuʿbah** | Al-Hudhaifi, Ahmad Deban, Muftah Al-Sultani ² |
+| **Al-Dūrī** | Al-Husary, Ahmad Deban, Al-Fateh Mohammad Al-Zubair, Muftah Al-Sultani |
+
+¹ No recording of surah 33. ² Surahs 1 to 77 only. `ReaderInfo.missingSurahs` lists the missing ones; the player dims and skips them.
+
+Except for Abdul Basit, the ayahs of these reciters are cut from the surah files, so each ayah is downloaded before it plays.
+
+#### Custom reciters
+
+Users pick a reciter from the audio player. To use your own list for Hafs, set it **before** opening any Qur'an screen:
 
 ```dart
 ReadersConstants.customAyahReaders = [
@@ -954,9 +1010,29 @@ ReadersConstants.customAyahReaders = [
 ReadersConstants.customSurahReaders = [ /* … */ ];
 ```
 
+For the other riwayat, change the lists in `ReadersConstants.riwayahAyahReaders` and `riwayahSurahReaders`. The `index` of each reciter is its position in its list:
+
+```dart
+final warsh = ReadersConstants.riwayahSurahReaders[QuranRecitation.warsh]!;
+warsh.add(ReaderInfo(
+  index: warsh.length,
+  name: 'My Reciter',
+  readerNamePath: 'reciter_folder/', // 001.mp3 … 114.mp3
+  url: 'https://example.com/quran/',
+));
+```
+
 ### Notification icon
 
-The background-playback notification (Android, iOS, macOS) shows the package logo by default. It is bundled, so it works offline. To show your own icon, pass it to the screen: `appIconPathForPlayAudioInBackground` on `QuranLibraryScreen`, or `appIconUrlForPlayAudioInBackground` on `QuranPagesScreen` and `SurahDisplayScreen`. You can also set it from code:
+The background-playback notification (Android, iOS, macOS) shows the package logo by default. It is bundled, so it works offline. To show your own icon, pass it to `init`, so it is used whichever screen starts the audio:
+
+```dart
+await QuranLibrary.init(
+  appIconPathForPlayAudioInBackground: 'assets/images/app_icon.png',
+);
+```
+
+The screens accept it too: `appIconPathForPlayAudioInBackground` on `QuranLibraryScreen`, or `appIconUrlForPlayAudioInBackground` on `QuranPagesScreen` and `SurahDisplayScreen`. It then applies only after that screen has been opened, so audio started from `SurahAudioScreen` or your own player before that shows the package logo. You can also set it from code:
 
 ```dart
 await AudioCtrl.instance.updateAppIconUrl('assets/images/app_icon.png');
@@ -1044,7 +1120,7 @@ class AudioControlExample extends StatelessWidget {
 
 ## Fonts & Text Styles
 
-The Hafs Mushaf fonts (QPC v4 with Tajweed) are **bundled with the package**. Nothing needs to be downloaded, and the Mushaf works offline right away.
+The Hafs Mushaf fonts (QPC v4 with Tajweed) are **bundled with the package**. Nothing needs to be downloaded, and the Mushaf works offline right away. The other riwayat are downloaded on demand (see [Riwayat](#riwayat)).
 
 ```dart
 final quran = QuranLibrary();
@@ -1063,29 +1139,6 @@ Widget dialog = quran.getFontsDownloadDialog(
 );
 Widget picker = quran.getFontsDownloadWidget(context, languageCode: 'ar');
 ```
-
-### Riwayat
-
-The font picker also offers **Warsh** and **Qālūn ʿan Nāfiʿ**, **Shuʿbah ʿan ʿĀṣim** and **al-Dūrī ʿan Abī ʿAmr** as full printed Mushafs. They are not bundled: users download the one they want once (60 to 77 MB each) with the button in the picker, or from code:
-
-```dart
-final ctrl = QuranCtrl.instance;
-await ctrl.downloadRecitation(QuranRecitation.warsh);  // resumes if interrupted
-await ctrl.selectRecitation(QuranRecitation.warsh);    // needs the download
-ctrl.cancelRecitationDownload();
-await ctrl.deleteRecitation(QuranRecitation.warsh);    // back to Hafs if shown
-
-ctrl.state.recitationDownloadProgress;                 // RxDouble, 0.0-1.0
-RiwayahFilesService.baseUrl = 'https://…/riwayat';     // your own server
-```
-
-Choosing a riwayah changes the whole Mushaf: text, page lines, ayah numbers and reciters. Things to know:
-
-- **Ayah numbers follow the riwayah.** Warsh and Qalun have 6214 ayahs, al-Douri 6218 and Shu'bah 6236, so `ayahUQNumber` is not the Hafs number. `AyahModel.hafsFirstUQ`/`hafsLastUQ` give the matching Hafs ayahs and `QuranCtrl.getAyahByHafsUq` goes the other way. Tafsir, translations and saved bookmarks are matched for you.
-- **Reciters are per riwayah.** Warsh has Abdul Basit, Al-Qari' Yassen, Hicham Lharraz, Laayoun El Kouchi and Ibrahim Al-Dosari (ayahs and surahs) and Al-Husary (surahs only). Qalun has Al-Husary, Al-Dokali Mohammad Al-Alim, Al-Hudhaifi, Ahmad Al-Tarabulsi and Ibrahim Kshidan, Shu'bah has Al-Hudhaifi, Ahmad Deban and Muftah Al-Sultani, al-Douri has Al-Husary, Ahmad Deban, Al-Fateh Mohammad Al-Zubair and Muftah Al-Sultani (all ayahs and surahs). Except for Abdul Basit, the ayahs are cut from the surah files, so each one is downloaded before it plays. Two recordings are incomplete: Hicham Lharraz has no surah 33, and Muftah Al-Sultani's Shu'bah stops at surah 77 (`ReaderInfo.missingSurahs`). Add more through `ReadersConstants.riwayahAyahReaders` and `riwayahSurahReaders`. `customAyahReaders` and `customSurahReaders` stay for Hafs.
-- **Each riwayah has its own surah banner color,** so users can tell which one is open: Warsh blue, Qalun red, Shu'bah purple, al-Douri ochre. Hafs keeps your theme's primary color. `BannerStyle.svgBannerColor` replaces them all, and `QuranCtrl.instance.currentRecitation.bannerColor` gives the current one.
-- **The pages of Qalun, Shu'bah and al-Douri are drawings,** because the King Fahd Complex has no page fonts for them. Selection, bookmarks, colors and dark mode work as on the other pages. Zoomed pages, single ayahs and tafsir show the real text in the Complex's font for that riwayah.
-- **Hafs only:** Tajweed colors and rules, the ten qirāʾāt tab, word info and Tasmeeʿ are hidden for other riwayat.
 
 Ready-made text styles that use the bundled fonts:
 
@@ -1465,6 +1518,8 @@ The package uses GetX internally. These singletons are public for advanced use c
 
 - **Qur'an text and metadata:** King Fahd Glorious Qur'an Printing Complex, Qur'an Developer Portal: https://qurancomplex.gov.sa/quran-dev/
 - **Fonts, tafsir, and translations:** Quranic Universal Library (QUL) by Tarteel: https://qul.tarteel.ai/
+- **Text and pages of the other riwayat:** [quran-text](https://github.com/quran-ws/quran-text) and [quran-svg](https://github.com/quran-ws/quran-svg) (CC BY 4.0), from the Mushafs of the King Fahd Complex
+- **Recitations of the other riwayat:** [mp3quran.net](https://www.mp3quran.net/), and [EveryAyah](https://everyayah.com/) for the ayahs of Abdul Basit in Warsh
 - **Tasmeeʿ model:** Quran-Lab Zipformer v3.1 ([NPL-1.2](https://github.com/alheekmahlib/quran_audio))
 - **Server engine:** [quran-muaalem](https://github.com/obadx/quran-muaalem)
 

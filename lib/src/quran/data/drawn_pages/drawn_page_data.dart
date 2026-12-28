@@ -17,8 +17,7 @@ class DrawnPageData {
   /// يفك الملف في خيط مستقل، ثم يبني المسارات هنا لأنها لا تنتقل بين الخيوط.
   static Future<DrawnPageData> load(Uint8List file) async {
     final (header, commands, coords) = await compute(_unpack, file);
-    final [left, top, width, height] = _doubles(header['box']);
-    final box = Rect.fromLTWH(left, top, width, height);
+    final box = _doubles(header['box']);
     final rows = [
       for (final r in header['rows'] as List)
         (top: _doubles(r)[0], height: _doubles(r)[1]),
@@ -33,15 +32,15 @@ class DrawnPageData {
         row = d[0] as int;
       }
       final index = d[1] as int;
-      final path = _path(commands[index], coords[index], _doubles(d[2]))
-        ..fillType =
-            evenOdd[index] ? PathFillType.evenOdd : PathFillType.nonZero;
-      // بقايا الطباعة خارج الصفحة، كترويسة صفحة 580 في قالون ورقمها.
-      if (!box.overlaps(path.getBounds())) continue;
-      draws[row].add((path: path, ayah: d[4] as int));
+      draws[row].add((
+        path: _path(commands[index], coords[index], _doubles(d[2]))
+          ..fillType =
+              evenOdd[index] ? PathFillType.evenOdd : PathFillType.nonZero,
+        ayah: d[4] as int,
+      ));
     }
     return DrawnPageData._(
-      box,
+      Rect.fromLTWH(box[0], box[1], box[2], box[3]),
       rows,
       [
         for (final a in (header['ayahs'] as List).cast<List>())

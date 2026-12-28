@@ -18,13 +18,20 @@ class ReaderInfo {
   /// يستقبل المسار المعتاد (`readerNamePath/SSSAAA.mp3`) ويُرجع الرابط كاملًا.
   final String Function(ReaderInfo reader, String fileName)? ayahUrlBuilder;
 
+  /// أرقام السور التي لا تسجيل لها عند هذا القارئ.
+  final Set<int> missingSurahs;
+
   const ReaderInfo({
     required this.index,
     required this.name,
     required this.readerNamePath,
     required this.url,
     this.ayahUrlBuilder,
+    this.missingSurahs = const {},
   });
+
+  /// هل للقارئ تسجيل لهذه السورة؟
+  bool hasSurah(int surahNumber) => !missingSurahs.contains(surahNumber);
 
   /// رابط ملف آية من مساره.
   String ayahUrl(String fileName) =>
@@ -37,6 +44,7 @@ class ReaderInfo {
       name: map['name'] as String,
       readerNamePath: map['readerNamePath'] as String,
       url: map['url'] as String,
+      missingSurahs: {...?(map['missingSurahs'] as List?)?.cast<int>()},
     );
   }
 
@@ -47,6 +55,7 @@ class ReaderInfo {
       'name': name,
       'readerNamePath': readerNamePath,
       'url': url,
+      if (missingSurahs.isNotEmpty) 'missingSurahs': [...missingSurahs],
     };
   }
 
@@ -56,6 +65,7 @@ class ReaderInfo {
     String? name,
     String? readerNamePath,
     String? url,
+    Set<int>? missingSurahs,
   }) {
     return ReaderInfo(
       index: index ?? this.index,
@@ -63,6 +73,7 @@ class ReaderInfo {
       readerNamePath: readerNamePath ?? this.readerNamePath,
       url: url ?? this.url,
       ayahUrlBuilder: ayahUrlBuilder,
+      missingSurahs: missingSurahs ?? this.missingSurahs,
     );
   }
 

@@ -254,14 +254,13 @@ void main() {
       expect(ctrl.getFontPath(0, isDark: false), 'warsh1');
       expect(ctrl.getFontPath(603, isDark: false), 'warsh50');
       expect(ctrl.getQpcLayoutBlocksForPageSync(page), isNotEmpty);
-      expect(ReadersConstants.activeAyahReaders.map((r) => r.name),
-          ['عبد الباسط']);
-      expect(ReadersConstants.activeSurahReaders.map((r) => r.name),
+      expect(ReadersConstants.activeAyahReaders.first.name, 'عبد الباسط');
+      expect(ReadersConstants.activeSurahReaders.map((r) => r.name).take(2),
           ['عبد الباسط', 'محمود الحصري']);
     });
 
     test('ملفات آيات عبد الباسط، ومنها السورتان المختلف ترقيمهما', () {
-      final reader = ReadersConstants.activeAyahReaders.single;
+      final reader = ReadersConstants.activeAyahReaders.first;
       const base =
           'https://everyayah.com/data/warsh/warsh_Abdul_Basit_128kbps/';
       final own = '${RiwayahFilesService.baseUrl}/warsh/audio/';

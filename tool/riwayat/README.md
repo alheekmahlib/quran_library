@@ -53,5 +53,44 @@ Al-Husary recites the two ayahs without a pause, so `--split` gives the start of
 the second one. It was found by aligning the recording with his Qalun one.
 
 After a build, copy `manifest.json` to `assets/jsons/<riwayah>_files.json` and
-upload the output folder as `riwayat/<riwayah>/`. If a recording changes on the
-server, its ayahs stop playing until the positions are built again.
+upload the output folder as `riwayat/<riwayah>/`.
+
+## More reciters
+
+The ayah positions of reciters added later ship with the library, so users do
+not download their riwayah again. Run `ayah_audio.py` for each of them, pack the
+outputs with `bundle_audio.py` into `assets/jsons/<riwayah>_ayah_audio.json.gz`
+(always all of them, it replaces the file), run `check_audio.py --fix <riwayah>`,
+and add the reciter to `ReadersConstants.riwayahAyahReaders` and
+`riwayahSurahReaders`.
+
+| Riwayah | `read` | `--path` | Reciter | Options |
+|---|---|---|---|---|
+| Warsh | 14 | `yassen-jazairi/r1/` | Al-Qari' Yassen | |
+| Warsh | 317 | `hicham-lharraz/r1/` | Hicham Lharraz | `--missing 33` |
+| Warsh | 16 | `laayoun-kouchi/r1/` | Laayoun El Kouchi | |
+| Warsh | 178 | `ibrahim-dosari/r1/` | Ibrahim Al-Dosari | |
+| Qalun | 208 | `dokali-alim/r1/` | Al-Dokali Mohammad Al-Alim | |
+| Qalun | 75 | `ali-hudhaifi/r2/` | Al-Hudhaifi | `--start 2:46:834050` |
+| Qalun | 199 | `ahmad-tarabulsi/r1/` | Ahmad Al-Tarabulsi | |
+| Qalun | 291 | `ibrahim-kshidan/r1/` | Ibrahim Kshidan | |
+| Shu'bah | 276 | `ahmad-deeban/r2/` | Ahmad Deban | `--split 1:600` |
+| Shu'bah | 195 | `muftah-saltani/r4/` | Muftah Al-Sultani | `--missing 78 ... 114` |
+| al-Douri | 285 | `ahmad-deeban/r6/` | Ahmad Deban | `--split 67:104580` |
+| al-Douri | 211 | `fateh-zubair/r1/` | Al-Fateh Mohammad Al-Zubair | `--split 67:88600` |
+| al-Douri | 129 | `muftah-saltani/r1/` | Muftah Al-Sultani | `--split 67:115250` |
+| al-Douri | 269 | `mahmoud-husary/r4/` | Al-Husary | see below |
+
+Ahmad Deban's Shu'bah timings leave out the basmala of al-Fatiha, which is ayah
+1 there. The three al-Douri splits of 67:9 were found by aligning the recordings
+with the Qalun ones of Al-Dokali and Al-Hudhaifi, whose timings have it.
+
+Some timings of mp3quran.net are wrong. `check_audio.py` finds them by comparing
+the reciters of a riwayah; most were in Al-Dokali's recording, where starts were
+two to five seconds early. Al-Husary's al-Douri positions are also inside the
+uploaded `douri.json.gz`. The copy that ships with the library replaces them,
+because the last four ayahs of surah 39 and the start of 2:257 were wrong
+(`--start 39:69:1754100 39:70:1772300 39:71:1809600 39:72:1836600 39:73:1869600`).
+
+If a recording changes on the server, its ayahs stop playing until the positions
+are built again.

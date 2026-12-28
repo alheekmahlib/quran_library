@@ -223,6 +223,10 @@ class AudioCtrl extends GetxController {
   /// an interrupted download is discarded instead of being played, and a failed
   /// download no longer leaves the player stuck in the "playing" state.
   Future<void> downloadSurah({int? surahNum}) async {
+    if (_isSurahMissing(
+        null, _surahReader, surahNum ?? state.currentAudioListSurahNum.value)) {
+      return;
+    }
     final isConnected = InternetConnectionController.instance.isConnected;
     // إيقاف أي صوت نشط أولاً / Stop any active audio first
     await state.stopAllAudio();

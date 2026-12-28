@@ -13,6 +13,22 @@ extension SurahGetters on AudioCtrl {
     );
   }
 
+  ReaderInfo get _surahReader =>
+      ReadersConstants.activeSurahReaders[state.surahReaderIndex.value];
+
+  ReaderInfo get _ayahReader =>
+      ReadersConstants.activeAyahReaders[state.ayahReaderIndex.value];
+
+  /// يُعلم المستخدم إن لم يكن للقارئ تسجيل لهذه السورة، ويعيد true عندها.
+  bool _isSurahMissing(BuildContext? context, ReaderInfo reader, int surah) {
+    if (reader.hasSurah(surah)) return false;
+    _showAyahToast(
+        context,
+        '${QuranCtrl.instance.surahs[surah - 1].arabicName}: '
+        'لا يوجد تسجيل لها بصوت ${reader.name.tr} في هذه الرواية');
+    return true;
+  }
+
   String get urlSurahFilePath {
     return '${state.surahReaderUrl}${state.surahReaderNamePath}${state.currentAudioListSurahNum.value.toString().padLeft(3, "0")}.mp3';
   }
@@ -69,6 +85,10 @@ extension SurahGetters on AudioCtrl {
     final isDownloaded = state
         .isSurahDownloadedByNumber(state.currentAudioListSurahNum.value)
         .value;
+    if (!_surahReader.hasSurah(state.currentAudioListSurahNum.value)) {
+      await state.audioPlayer.clearAudioSources();
+      return;
+    }
     // إذا لم تكن السورة محمّلة وتبين عدم وجود اتصال، لا نحاول تحميل الشبكة
     if (!isDownloaded && !InternetConnectionController.instance.isConnected) {
       log('Skipped setting audio source: offline and file not downloaded',

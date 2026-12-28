@@ -69,15 +69,23 @@ class SurahAudioList extends StatelessWidget {
 
             return Container(
               margin: const EdgeInsets.symmetric(vertical: 4.0),
-              child: BuildEnhancedSurahItem(
-                  surahAudioCtrl: surahAudioCtrl,
-                  style: style,
-                  languageCode: languageCode,
-                  context: context,
-                  surah: surah,
-                  index: index,
-                  surahNumber: surahNumber,
-                  isDark: isDark),
+              child: Obx(
+                () => Opacity(
+                  // سورة لا تسجيل لها عند القارئ تظهر باهتة.
+                  opacity: surahAudioCtrl._surahReader.hasSurah(surahNumber)
+                      ? 1
+                      : 0.4,
+                  child: BuildEnhancedSurahItem(
+                      surahAudioCtrl: surahAudioCtrl,
+                      style: style,
+                      languageCode: languageCode,
+                      context: context,
+                      surah: surah,
+                      index: index,
+                      surahNumber: surahNumber,
+                      isDark: isDark),
+                ),
+              ),
             );
           },
         ),

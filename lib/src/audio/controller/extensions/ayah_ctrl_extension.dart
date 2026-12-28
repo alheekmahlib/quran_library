@@ -471,6 +471,15 @@ extension AyahCtrlExtension on AudioCtrl {
       AyahDownloadManagerStyle? ayahDownloadManagerStyle,
       bool? isDarkMode}) async {
     // getAyahUQNumber(QuranCtrl.instance.state.currentPageNumber.value - 1);
+    final int surahNumber = QuranCtrl.instance
+        .getSurahDataByAyahUQ(currentAyahUniqueNumber)
+        .surahNumber;
+    if (_isSurahMissing(context, _ayahReader, surahNumber)) {
+      // تلاوة جارية بصوت القارئ السابق، أو تحضير بدأه زر التشغيل.
+      if (state.audioPlayer.playing) await pausePlayer();
+      state.isAudioPreparing.value = false;
+      return;
+    }
     if (!await validateBeforePlayAyah) {
       ToastUtils().showToast(
           context,
@@ -779,6 +788,7 @@ extension AyahCtrlExtension on AudioCtrl {
       // على الويب لا ندير تنزيلات محلية
       return;
     }
+    if (_isSurahMissing(context, _ayahReader, surahNumber)) return;
     // منع تشغيل صوت أثناء التحميل لتجنّب إلغاء التحميل
     await state.audioPlayer.pause();
     state.isPlaying.value = false;

@@ -52,6 +52,10 @@ text does not. The build follows the print, which gives 6218 ayahs and not 6217.
 Al-Husary recites the two ayahs without a pause, so `--split` gives the start of
 the second one. It was found by aligning the recording with his Qalun one.
 
+On pages 282, 587 and 589 of Qalun the kasra of the printed surah title is
+stored with the basmala below it. The app leaves it out
+(`DrawnPages._titleRemains`), because the uploaded files cannot be replaced.
+
 After a build, copy `manifest.json` to `assets/jsons/<riwayah>_files.json` and
 upload the output folder as `riwayat/<riwayah>/`.
 

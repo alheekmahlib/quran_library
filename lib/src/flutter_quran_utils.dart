@@ -67,10 +67,19 @@ class QuranLibrary {
   ///
   /// [init] initializes the FlutterQuran,
   /// and must be called before starting using the package
+  ///
+  /// [appIconPathForPlayAudioInBackground] شعار التطبيق في إشعار الصوت وشاشة
+  /// القفل، بالصيغ التي يقبلها [AudioCtrl.updateAppIconUrl]. تمريره هنا يشمل
+  /// التشغيل من أي شاشة، أما تمريره لشاشة المصحف فلا يعمل إلا بعد فتحها.
+  ///
+  /// The app icon for the audio notification and lock screen, in any form
+  /// [AudioCtrl.updateAppIconUrl] accepts. Set here it covers playback from
+  /// every screen; passed to a Mushaf screen it applies once that screen opens.
   static Future<void> init({
     Map<int, List<BookmarkModel>>? userBookmarks,
     bool overwriteBookmarks = false,
     NumberConverterCallback? numberConverter,
+    String? appIconPathForPlayAudioInBackground,
   }) async {
     if (_isInitialized) return;
     customNumberConverter = numberConverter;
@@ -143,7 +152,11 @@ class QuranLibrary {
     await Future.wait<void>(futures);
 
     /// must be initilized after QuranCtrl, because it uses it
-    AudioCtrl.instance;
+    final audioCtrl = AudioCtrl.instance;
+    if (appIconPathForPlayAudioInBackground?.trim().isNotEmpty ?? false) {
+      unawaited(
+          audioCtrl.updateAppIconUrl(appIconPathForPlayAudioInBackground!));
+    }
 
     // تسجيل الخطوط المحفوظة دفعة واحدة في الخلفية إن كانت متاحة
     // if (kIsWeb) {

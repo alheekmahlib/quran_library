@@ -29,7 +29,10 @@ class AudioHandler extends BaseAudioHandler with QueueHandler, SeekHandler {
         .cast<MediaItem>()
         // المساواة بالمعرّف وحده، ورقم السورة قد يطابق رقم الآية.
         .distinct(identical)
-        .listen(mediaItem.add);
+        // الوسم يحمل شعار لحظة إنشائه، وقد يمرّر التطبيق شعاره بعدها.
+        // A tag keeps the art it was built with; the app may set its icon later.
+        .listen((tag) =>
+            mediaItem.add(tag.copyWith(artUri: surahCtrl.state.cachedArtUri)));
 
     if (defaultTargetPlatform == TargetPlatform.android) {
       AudioSession.instance.then(

@@ -6,6 +6,7 @@ import 'package:dio/dio.dart';
 // ignore: deprecated_member_use
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_svg/flutter_svg.dart' show SvgPicture;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:get/get.dart' show Get, Inst;
 import 'package:quran_library/quran.dart' show LineRaster;
@@ -44,19 +45,19 @@ void main() {
     expect(mulk[8].hafsFirstUQ, mulk[9].hafsFirstUQ);
   });
 
-  test('ما طُبع خارج حدود الصفحة لا يُرسم', () async {
-    TestWidgetsFlutterBinding.ensureInitialized();
-    // مثلث واحد بين 10 و20، يُرسم ثلاث مرات بإزاحات مختلفة.
+  /// ملف صفحة من مثلث واحد بين 10 و20 يُرسم مرة لكل إزاحة في [shifts].
+  /// [parts]: عدد المثلثات في الرسم الواحد، بين كل اثنين 50.
+  Uint8List pageFile(List<int> shifts, {int parts = 1}) {
     final header = utf8.encode(jsonEncode({
       'box': [0, 0, 100, 100],
       'rows': [
         [0, 100]
       ],
       'paths': [
-        [4, 0, 0]
+        [4 * parts, 0, 0]
       ],
       'draws': [
-        for (final dy in [0, -15, -60])
+        for (final dy in shifts)
           [
             0,
             0,
@@ -67,20 +68,41 @@ void main() {
       ],
       'ayahs': <Object>[],
     }));
-    List<int> number(int v) =>
-        [for (v <<= 1; v > 127; v >>= 7) v & 127 | 128, v];
-    final file = io.gzip.encode([
+    List<int> number(int v) => [
+          for (v = v < 0 ? -v * 2 - 1 : v * 2; v > 127; v >>= 7) v & 127 | 128,
+          v
+        ];
+    return Uint8List.fromList(io.gzip.encode([
       ...'QPG1'.codeUnits,
       ...(ByteData(4)..setUint32(0, header.length, Endian.little))
           .buffer
           .asUint8List(),
       ...header,
-      ...[0, 1, 1, 4],
-      for (final v in [10000, 10000, 10000, 0, 0, 10000]) ...number(v),
-    ]);
-    final page = await DrawnPageData.load(Uint8List.fromList(file));
+      for (var i = 0; i < parts; i++) ...[0, 1, 1, 4],
+      for (var i = 0; i < parts; i++)
+        for (final v in [
+          if (i == 0) ...[10000, 10000] else ...[-10000, 40000],
+          ...[10000, 0, 0, 10000],
+        ])
+          ...number(v),
+    ]));
+  }
+
+  test('ما طُبع خارج حدود الصفحة لا يُرسم', () async {
+    TestWidgetsFlutterBinding.ensureInitialized();
+    final page = await DrawnPageData.load(pageFile([0, -15, -60]));
     // الأول داخلها، والثاني على حافتها، والثالث فوقها كترويسة الصفحة.
     expect(page.drawCounts, [2]);
+  });
+
+  test('بقية عنوان السورة فوق البسملة لا تُرسم', () async {
+    TestWidgetsFlutterBinding.ensureInitialized();
+    final file = pageFile([0], parts: 2);
+    expect((await DrawnPageData.load(file)).rowBounds(0),
+        const Rect.fromLTRB(10, 10, 20, 70));
+    // ما ينتهي في الثلث الأعلى من السطر بقية من العنوان، والباقي كما هو.
+    final cleaned = await DrawnPageData.load(file, titleRemainsRow: 0);
+    expect(cleaned.rowBounds(0), const Rect.fromLTRB(10, 60, 20, 70));
   });
 
   test('ملف صفحة تالف يُرفض', () async {
@@ -276,7 +298,7 @@ void _pagesTest(QuranRecitation r, String audio, String readerName) {
 
     final pressed = <(int, int)>[];
     var pageTaps = 0;
-    Future<void> show(int page, {int? surah}) async {
+    Future<void> show(int page, {int? surah, BannerStyle? banner}) async {
       await tester.pumpWidget(MaterialApp(
         home: Scaffold(
           body: GestureDetector(
@@ -287,7 +309,7 @@ void _pagesTest(QuranRecitation r, String audio, String readerName) {
                   pageIndex: page - 1,
                   surahNumber: null,
                   surahFilterNumber: surah,
-                  bannerStyle: null,
+                  bannerStyle: banner,
                   isDark: false,
                   surahNameStyle: null,
                   onSurahBannerPress: null,
@@ -349,6 +371,32 @@ void _pagesTest(QuranRecitation r, String audio, String readerName) {
     await show(106);
     expect(find.byType(SurahHeaderWidget), findsOneWidget);
     expect(find.byType(LineRaster), findsNWidgets(14));
+    // بنر السورة في الفراغ بين السطرين، أيًّا كانت مقاسات نمطه.
+    for (final style in [
+      null,
+      BannerStyle(bannerSvgWidth: 900, bannerSvgHeight: 90),
+      BannerStyle(bannerSvgWidth: 60),
+    ]) {
+      await show(106, banner: style);
+      final ornament = tester.getRect(find.descendant(
+          of: find.byType(SurahHeaderWidget),
+          matching: find.byType(SvgPicture)));
+      final lines = [
+        for (final e in find.byType(LineRaster).evaluate())
+          tester.getRect(find.byWidget(e.widget)),
+      ];
+      final title = ctrl
+          .getQpcLayoutBlocksForPageSync(106)
+          .indexWhere((b) => b is QpcV4SurahHeaderBlock);
+      expect(ornament.center.dy,
+          closeTo((lines[title - 1].bottom + lines[title].top) / 2, 1));
+      expect(ornament.top, greaterThan(lines[title - 1].bottom));
+      expect(ornament.bottom, lessThan(lines[title].top));
+      // ولا يصغر حتى يخالف حجم السطر.
+      final pitch = tester.getSize(find.byType(AspectRatio).first).height / 15;
+      expect(ornament.height, closeTo(pitch * .95, pitch * .02));
+    }
+
     final counts = <int>[];
     for (final surah in [4, 5]) {
       await show(106, surah: surah);

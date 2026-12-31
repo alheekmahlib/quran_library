@@ -1,3 +1,9 @@
+## 6.0.1
+
+* **FIX:**
+  * Surah banners overlapped the ayahs around them on the pages of Qālūn, Shuʿbah and al-Dūrī. They now sit in the middle of the printed space between the two lines, at one size on every screen. Users do not need to download these riwayat again.
+  * Qālūn: a mark left from the printed surah title showed under the banners of al-Isrāʾ, al-Infiṭār and al-Inshiqāq.
+
 ## 6.0.0
 
 * **ADD:**

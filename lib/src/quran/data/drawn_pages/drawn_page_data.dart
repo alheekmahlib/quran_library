@@ -18,8 +18,31 @@ class DrawnPageData {
   @visibleForTesting
   List<int> get drawCounts => [for (final row in _draws) row.length];
 
+  /// حدود حبر سطر.
+  @visibleForTesting
+  Rect rowBounds(int row) => _boundsOf(_draws[row]);
+
+  /// الفراغ المطبوع حول عنوان السورة في السطر [row]: من آخر حبر السطر الذي
+  /// فوقه إلى أول حبر السطر الذي تحته. أسطر المطبوع ليست على مسافات متساوية،
+  /// فموضع السطر في [rows] لا يكفي لمعرفته.
+  ({double top, double bottom}) titleSpace(int row) => (
+        top: row == 0 ? box.top : _boundsOf(_draws[row - 1]).bottom,
+        bottom: row == rows.length - 1
+            ? box.bottom
+            : _boundsOf(_draws[row + 1]).top,
+      );
+
+  static Rect _boundsOf(Iterable<_Draw> draws) => draws
+      .map((d) => d.path.getBounds())
+      .reduce((a, b) => a.expandToInclude(b));
+
   /// يفك الملف في خيط مستقل، ثم يبني المسارات هنا لأنها لا تنتقل بين الخيوط.
-  static Future<DrawnPageData> load(Uint8List file) async {
+  ///
+  /// [titleRemainsRow]: سطر في أعلاه بقية من عنوان السورة المطبوع فوقه.
+  static Future<DrawnPageData> load(
+    Uint8List file, {
+    int? titleRemainsRow,
+  }) async {
     final (header, commands, coords) = await compute(_unpack, file);
     final [left, top, width, height] = _doubles(header['box']);
     final box = Rect.fromLTWH(left, top, width, height);
@@ -37,9 +60,15 @@ class DrawnPageData {
         row = d[0] as int;
       }
       final index = d[1] as int;
-      final path = _path(commands[index], coords[index], _doubles(d[2]))
-        ..fillType =
-            evenOdd[index] ? PathFillType.evenOdd : PathFillType.nonZero;
+      final path = _path(
+        commands[index],
+        coords[index],
+        _doubles(d[2]),
+        below: row == titleRemainsRow
+            ? rows[row].top + rows[row].height / 3
+            : null,
+      )..fillType =
+          evenOdd[index] ? PathFillType.evenOdd : PathFillType.nonZero;
       // بقايا الطباعة خارج الصفحة، كترويسة صفحة 580 في قالون ورقمها.
       if (!box.overlaps(path.getBounds())) continue;
       draws[row].add((path: path, ayah: d[4] as int));
@@ -105,15 +134,22 @@ class DrawnPageData {
     return (header, commands, coords);
   }
 
-  /// [m]: مقياس x وy ثم إزاحتهما.
-  static Path _path(Uint8List commands, Float64List c, List<double> m) {
+  /// [m]: مقياس x وy ثم إزاحتهما. [below]: تُترك الأجزاء التي تنتهي فوقه.
+  static Path _path(
+    Uint8List commands,
+    Float64List c,
+    List<double> m, {
+    double? below,
+  }) {
     double x(int i) => c[i] * m[0] + m[2];
     double y(int i) => c[i] * m[1] + m[3];
-    final path = Path();
+    final parts = <Path>[];
+    var path = Path();
     var i = 0;
     for (final command in commands) {
       switch (command) {
         case 0:
+          if (below != null) parts.add(path = Path());
           path.moveTo(x(i), y(i + 1));
           i += 2;
         case 1:
@@ -129,7 +165,10 @@ class DrawnPageData {
           path.close();
       }
     }
-    return path;
+    if (below == null) return path;
+    return parts
+        .where((p) => p.getBounds().bottom > below)
+        .fold(Path(), (all, p) => all..addPath(p, Offset.zero));
   }
 }
 
@@ -154,6 +193,12 @@ class DrawnPages {
   static const int _keptPages = 14;
   static const int _keptFiles = 2;
 
+  /// أسطر بسملة فيها كسرة من عنوان السورة المطبوع: الإسراء والانفطار
+  /// والانشقاق. ملفات الرواية لا تُستبدل بعد نشرها، فتُترك الكسرة هنا.
+  static const Map<QuranRecitation, Map<int, int>> _titleRemains = {
+    QuranRecitation.qalun: {282: 1, 587: 1, 589: 3},
+  };
+
   final QuranRecitation recitation;
   final int pagesPerFile;
   final Map<int, DrawnPageData> _ready = {};
@@ -176,7 +221,9 @@ class DrawnPages {
     final file = (page - 1) ~/ pagesPerFile;
     try {
       final data = await DrawnPageData.load(
-          _slice(await _read(file), (page - 1) % pagesPerFile));
+        _slice(await _read(file), (page - 1) % pagesPerFile),
+        titleRemainsRow: _titleRemains[recitation]?[page],
+      );
       _ready[page] = data;
       while (_ready.length > _keptPages) {
         _ready.remove(_ready.keys.first);

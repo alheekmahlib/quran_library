@@ -222,26 +222,59 @@ class _DrawnPageState extends State<_DrawnPage> {
   Widget _header(BuildContext context, int surahNumber, DrawnPageData data,
       int row, Rect area, double scale) {
     final page = widget.page;
-    final (:top, :height) = data.rows[row];
+    final style = page.bannerStyle ??
+        BannerStyle.downloadFonts(isDark: page.isDark, context: context);
+    // مقاسات النمط تتبع الشاشة لا أسطر الصفحة: يبقى منها تناسب الزخرفة
+    // والاسم، ويُكبَّران معًا حتى تملأ الزخرفة سطرها دون أن تلمس ما حولها.
+    final banner = _bannerSize(style);
+    final factor = math.min(
+          data.rows[row].height * .95 / banner.height,
+          area.width / banner.width,
+        ) *
+        scale;
+    final space = data.titleSpace(row);
+    final height = banner.height * factor;
     return Positioned(
       left: 0,
       right: 0,
-      // نصف ارتفاع العنوان فراغ حول زخرفته، فتكاد الزخرفة تملأ سطرها.
-      top: (top - area.top - height * .35) * scale,
-      height: height * 1.7 * scale,
-      child: FittedBox(
-        child: SurahHeaderWidget(
-          surahNumber,
-          bannerStyle: page.bannerStyle ??
-              BannerStyle.downloadFonts(isDark: page.isDark, context: context),
-          surahNameStyle: page.surahNameStyle ??
-              SurahNameStyle.downloadFonts(
-                  isDark: page.isDark, context: context),
-          onSurahBannerPress: page.onSurahBannerPress,
-          isDark: page.isDark,
+      top: ((space.top + space.bottom) / 2 - area.top) * scale - height / 2,
+      height: height,
+      child: OverflowBox(
+        minWidth: 0,
+        minHeight: 0,
+        // عرض الصورة قد يكون بلا حدّ.
+        maxWidth: style.isImage ?? false ? banner.width : double.infinity,
+        maxHeight: double.infinity,
+        child: Transform.scale(
+          scale: factor,
+          child: SurahHeaderWidget(
+            surahNumber,
+            bannerStyle: style.copyWith(bannerSvgHeight: banner.height),
+            surahNameStyle: page.surahNameStyle ??
+                SurahNameStyle.downloadFonts(
+                  isDark: page.isDark,
+                  context: context,
+                ),
+            onSurahBannerPress: page.onSurahBannerPress,
+            isDark: page.isDark,
+          ),
         ),
       ),
     );
+  }
+
+  /// مقاس الزخرفة الظاهرة بلا الفراغ حولها. الارتفاع وحده يحدد مقاس الرسم
+  /// ([SvgPicture] يحسب العرض من تناسبه)، فلا بدّ منه.
+  static Size _bannerSize(BannerStyle style) {
+    const ours = Size(373, 39);
+    if (style.isImage ?? false) {
+      final width = style.bannerImageWidth ?? double.infinity;
+      final height = style.bannerImageHeight ?? 50;
+      return Size(width.isFinite ? width : height * ours.aspectRatio, height);
+    }
+    final height = style.bannerSvgHeight ??
+        (style.bannerSvgWidth ?? ours.width) / ours.aspectRatio;
+    return Size(height * ours.aspectRatio, height);
   }
 
   Iterable<Widget> _row(
@@ -254,9 +287,6 @@ class _DrawnPageState extends State<_DrawnPage> {
     Color iconColor,
     Set<int> hidden,
   ) sync* {
-    Rect boundsOf(Iterable<_Draw> draws) => draws
-        .map((d) => d.path.getBounds())
-        .reduce((a, b) => a.expandToInclude(b));
     Widget at(Rect r, Widget child) => Positioned(
           left: (r.left - area.left) * scale,
           top: (r.top - area.top) * scale,
@@ -273,7 +303,7 @@ class _DrawnPageState extends State<_DrawnPage> {
               if (!hidden.contains(d.ayah)) d,
           ];
     if (draws.isNotEmpty) {
-      final bounds = boundsOf(draws);
+      final bounds = DrawnPageData._boundsOf(draws);
       yield at(
         bounds,
         LineRaster(
@@ -297,7 +327,9 @@ class _DrawnPageState extends State<_DrawnPage> {
       final mark = all.where((d) => d.ayah == ayah);
       if (mark.isNotEmpty) {
         yield at(
-            boundsOf(mark), SvgPicture.asset(AssetsPath.assets.ayahBookmarked));
+          DrawnPageData._boundsOf(mark),
+          SvgPicture.asset(AssetsPath.assets.ayahBookmarked),
+        );
       }
     }
   }

@@ -266,7 +266,7 @@ class _DrawnPageState extends State<_DrawnPage> {
   /// مقاس الزخرفة الظاهرة بلا الفراغ حولها. الارتفاع وحده يحدد مقاس الرسم
   /// ([SvgPicture] يحسب العرض من تناسبه)، فلا بدّ منه.
   static Size _bannerSize(BannerStyle style) {
-    const ours = Size(373, 39);
+    const ours = _BannerOrnament.art;
     if (style.isImage ?? false) {
       final width = style.bannerImageWidth ?? double.infinity;
       final height = style.bannerImageHeight ?? 50;

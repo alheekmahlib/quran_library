@@ -69,13 +69,37 @@ class SurahPageViewBuild extends StatelessWidget {
     final deviceSize = MediaQuery.of(userContext).size;
     // final bookmarksCtrl = BookmarksCtrl.instance;
 
+    final isDrawn = QuranFontsService.riwayahFonts?.drawnPages != null;
     // عرض البنر/البسملة مرة واحدة فقط في أول صفحة للسورة داخل هذا العرض.
     final bool showHeader = surahPage.numberOfNewSurahs > 0;
     // البسملة في الصفحات المرسومة سطر من أسطر السورة.
-    final bool showBasmala = showHeader &&
-        surahNumber != 1 &&
-        surahNumber != 9 &&
-        QuranFontsService.riwayahFonts?.drawnPages == null;
+    final bool showBasmala =
+        showHeader && surahNumber != 1 && surahNumber != 9 && !isDrawn;
+
+    final header = SurahHeaderWidget(
+      surahNumber,
+      bannerStyle: bannerStyle ??
+          BannerStyle(
+            isImage: false,
+            bannerSvgPath: AssetsPath.assets.surahSvgBanner,
+            bannerSvgHeight: Responsive.isDesktop(context)
+                ? 50.0.h.clamp(70, 150)
+                : 35.0.h.clamp(35, 90),
+            bannerSvgWidth: 150.0.w.clamp(150, 250),
+            bannerImagePath: '',
+            bannerImageHeight: 50,
+            bannerImageWidth: double.infinity,
+          ),
+      surahNameStyle: surahNameStyle ??
+          SurahNameStyle(
+            surahNameSize: Responsive.isDesktop(context)
+                ? 40.sp.clamp(40, 80)
+                : 27.sp.clamp(27, 64),
+            surahNameColor: AppColors.getTextColor(isDark),
+          ),
+      onSurahBannerPress: onSurahBannerPress,
+      isDark: isDark,
+    );
 
     return LayoutBuilder(
       builder: (context, constraints) {
@@ -90,31 +114,7 @@ class SurahPageViewBuild extends StatelessWidget {
                 mainAxisAlignment: MainAxisAlignment.center,
                 crossAxisAlignment: CrossAxisAlignment.center,
                 children: [
-                  if (showHeader)
-                    SurahHeaderWidget(
-                      surahNumber,
-                      bannerStyle: bannerStyle ??
-                          BannerStyle(
-                            isImage: false,
-                            bannerSvgPath: AssetsPath.assets.surahSvgBanner,
-                            bannerSvgHeight: Responsive.isDesktop(context)
-                                ? 50.0.h.clamp(70, 150)
-                                : 35.0.h.clamp(35, 90),
-                            bannerSvgWidth: 150.0.w.clamp(150, 250),
-                            bannerImagePath: '',
-                            bannerImageHeight: 50,
-                            bannerImageWidth: double.infinity,
-                          ),
-                      surahNameStyle: surahNameStyle ??
-                          SurahNameStyle(
-                            surahNameSize: Responsive.isDesktop(context)
-                                ? 40.sp.clamp(40, 80)
-                                : 27.sp.clamp(27, 64),
-                            surahNameColor: AppColors.getTextColor(isDark),
-                          ),
-                      onSurahBannerPress: onSurahBannerPress,
-                      isDark: isDark,
-                    ),
+                  if (showHeader) isDrawn ? header : _WideBanner.of(header),
                   if (showBasmala)
                     BasmallahWidget(
                       surahNumber: surahNumber,

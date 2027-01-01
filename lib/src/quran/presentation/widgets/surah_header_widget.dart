@@ -71,6 +71,8 @@ class SurahHeaderWidget extends StatelessWidget {
               svgPath == AssetsPath.assets.surahSvgBannerDark
           ? _DarkBannerColor(riwayahColor)
           : null;
+      final nameSize = surahNameStyle?.surahNameSize ?? 120.0;
+      final ornament = _BannerOrnament.sizeOf(bannerStyle);
       return Center(
         child: Padding(
           padding: const EdgeInsets.symmetric(
@@ -116,19 +118,29 @@ class SurahHeaderWidget extends StatelessWidget {
                 //     package: "quran_library",
                 //   ),
                 // ),
-                Text(
-                  surahNumber.toString(),
-                  style: TextStyle(
-                    color: surahNameStyle?.surahNameColor ??
-                        (AppColors.getTextColor(isDark)),
-                    fontFamily: "surahName",
-                    fontSize: surahNameStyle?.surahNameSize ?? 120.0,
-                    height: 1.3,
-                    fontFamilyFallback: const ["surahName"],
-                    inherit: false,
-                    package: "quran_library",
+                // يُصغَّر رسمه لا خطه، فيبقى ارتفاع العنوان وما حوله كما هو.
+                Transform.scale(
+                  scale: ornament == null
+                      ? 1
+                      : math.min(
+                          1,
+                          _BannerOrnament.maxNameSize *
+                              ornament.height /
+                              nameSize),
+                  child: Text(
+                    surahNumber.toString(),
+                    style: TextStyle(
+                      color: surahNameStyle?.surahNameColor ??
+                          (AppColors.getTextColor(isDark)),
+                      fontFamily: "surahName",
+                      fontSize: nameSize,
+                      height: 1.3,
+                      fontFamilyFallback: const ["surahName"],
+                      inherit: false,
+                      package: "quran_library",
+                    ),
+                    textAlign: TextAlign.center,
                   ),
-                  textAlign: TextAlign.center,
                 ),
               ],
             ),
@@ -137,6 +149,108 @@ class SurahHeaderWidget extends StatelessWidget {
       );
     }
   }
+}
+
+/// مقاس زخرفة بنر المكتبة.
+abstract final class _BannerOrnament {
+  static const Size art = Size(373, 39);
+
+  /// أكبر حجم خط لاسم السورة نسبةً إلى ارتفاع الزخرفة: يبقى به حبر الأسماء
+  /// كلها داخل إطارها، وأطولها «الجن» و«المزمل».
+  static const double maxNameSize = .72;
+
+  /// مقاس الزخرفة الظاهرة بلا الفراغ حولها، أو null لبنر من التطبيق لا يُعرف
+  /// تناسبه. الارتفاع وحده يحدد المقاس: [SvgPicture] يحسب العرض من التناسب.
+  static Size? sizeOf(BannerStyle? style) {
+    if (style?.isImage ?? false) return null;
+    final path = style?.bannerSvgPath;
+    if (path != null &&
+        path != AssetsPath.assets.surahSvgBanner &&
+        path != AssetsPath.assets.surahSvgBannerDark) {
+      return null;
+    }
+    final height = style?.bannerSvgHeight ??
+        (style?.bannerSvgWidth ?? art.width) / art.aspectRatio;
+    return Size(height * art.aspectRatio, height);
+  }
+}
+
+/// يكبّر عنوان السورة داخل خانته من عمود الصفحة حتى تبلغ زخرفته عرض الكلام.
+///
+/// حول الزخرفة في خانتها فراغ، فالتكبير في الرسم وحده: لا يتغير مقاس الخانة،
+/// فلا يصغر كلام الصفحة ولا يتحرك.
+class _WideBanner extends SingleChildRenderObjectWidget {
+  const _WideBanner({required this.ornament, required super.child});
+
+  /// [header] مكبَّرًا، أو كما هو إن كان بنره من التطبيق.
+  static Widget of(SurahHeaderWidget header) {
+    final ornament = _BannerOrnament.sizeOf(header.bannerStyle);
+    return ornament == null
+        ? header
+        : _WideBanner(ornament: ornament, child: header);
+  }
+
+  final Size ornament;
+
+  @override
+  _RenderWideBanner createRenderObject(BuildContext context) =>
+      _RenderWideBanner(ornament);
+
+  @override
+  void updateRenderObject(
+          BuildContext context, _RenderWideBanner renderObject) =>
+      renderObject.ornament = ornament;
+}
+
+class _RenderWideBanner extends RenderProxyBox {
+  _RenderWideBanner(this._ornament);
+
+  Size _ornament;
+  set ornament(Size value) {
+    if (value == _ornament) return;
+    _ornament = value;
+    markNeedsPaint();
+  }
+
+  /// عرض الكلام عرض أطول أسطره، ولا يُعرف إلا بعد ترتيبها كلها. والعمود نفسه
+  /// قد يكون أوسع منها، وكذلك البسملة لأنها تتوسط عرضه. الآيات وحدها في
+  /// [RepaintBoundary]: أسطرًا في صفحة المصحف، وصفحةً كاملة في شاشة السورة.
+  Matrix4 get _transform {
+    var width = 0.0;
+    parent?.visitChildren((child) {
+      if (child is RenderRepaintBoundary) {
+        width = math.max(width, child.size.width);
+      }
+    });
+    final scale = math.max(
+        1.0,
+        math.min(
+            width / _ornament.width, size.height * .92 / _ornament.height));
+    final center = size.center(Offset.zero);
+    return Matrix4.translationValues(
+        center.dx * (1 - scale), center.dy * (1 - scale), 0)
+      ..multiply(Matrix4.diagonal3Values(scale, scale, 1));
+  }
+
+  @override
+  void paint(PaintingContext context, Offset offset) {
+    layer = context.pushTransform(
+        needsCompositing, offset, _transform, super.paint,
+        oldLayer: layer as TransformLayer?);
+  }
+
+  @override
+  void applyPaintTransform(RenderBox child, Matrix4 transform) =>
+      transform.multiply(_transform);
+
+  @override
+  bool hitTest(BoxHitTestResult result, {required Offset position}) =>
+      result.addWithPaintTransform(
+        transform: _transform,
+        position: position,
+        hitTest: (result, position) =>
+            super.hitTest(result, position: position),
+      );
 }
 
 /// يضع لون الرواية مكان اللون الأخضر في البنر الداكن.

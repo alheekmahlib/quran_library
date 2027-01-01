@@ -105,7 +105,7 @@ class PageBuild extends StatelessWidget {
                 }
 
                 if (b is QpcV4SurahHeaderBlock) {
-                  return SurahHeaderWidget(
+                  return _WideBanner.of(SurahHeaderWidget(
                     b.surahNumber,
                     bannerStyle: bannerStyle ??
                         BannerStyle.downloadFonts(
@@ -115,7 +115,7 @@ class PageBuild extends StatelessWidget {
                             isDark: isDark, context: context),
                     onSurahBannerPress: onSurahBannerPress,
                     isDark: isDark,
-                  );
+                  ));
                 }
 
                 if (b is QpcV4BasmallahBlock) {

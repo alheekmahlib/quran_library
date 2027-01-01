@@ -1,3 +1,10 @@
+## 6.0.2
+
+* **CHANGED:**
+  * Hafs and Warsh: the surah banner is as wide as the text of the page, on the Mushaf pages and the surah screen. The text keeps its size and place.
+* **FIX:**
+  * Surah names went slightly outside the banner. They are now limited to its height, in every riwayah.
+
 ## 6.0.1
 
 * **FIX:**

@@ -201,7 +201,7 @@ extension SurahInfoExtension on void {
                                 letterSpacing: 0,
                                 fontSize: 38,
                                 package: "quran_library",
-                              ),
+                              ).withFontShapes,
                             ),
                           ),
                         ],

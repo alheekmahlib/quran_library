@@ -51,7 +51,21 @@ class PageFontSizeHelper {
     return base.clamp(16.0, 48.0);
   }
 
-  static double getFontSize(int pageIndex, BuildContext context) {
+  static double getFontSize(int pageIndex, BuildContext context) =>
+      _designFontSize(pageIndex, context).sp;
+
+  /// نسبة خط الصفحة إلى خطها على الهاتف، لتصغر معه عناوين السور والبسملة
+  /// فتبقى الصفحات متقاربة الحجم. وخط الصفحة يكبر بارتفاع الشاشة أيضًا.
+  static double headerScale(int pageIndex, BuildContext context) =>
+      MediaQuery.orientationOf(context) == Orientation.landscape
+          ? 1
+          : math.min(
+              1,
+              _designFontSize(pageIndex, context) /
+                  23.1 *
+                  math.max(1.0, 1.0.h));
+
+  static double _designFontSize(int pageIndex, BuildContext context) {
     final isPortrait =
         MediaQuery.of(context).orientation == Orientation.portrait;
 
@@ -60,39 +74,39 @@ class PageFontSizeHelper {
 
     // للوضع الأفقي
     if (!isPortrait) {
-      return 35.sp;
+      return 35;
     }
 
     // للأجهزة اللوحية أو الشاشات الكبيرة
     if (MediaQuery.of(context).size.shortestSide > 600) {
-      return 15.sp;
+      return 15;
     }
 
     // للشاشات الصغيرة
     final screenWidth = MediaQuery.of(context).size.width;
     if (screenWidth < 360) {
-      return 20.sp;
+      return 20;
     }
 
     // الصفحة الأولى والثانية
     if (page == 1 || page == 2) {
-      return 25.sp;
+      return 25;
     }
 
     // الأحجام التالية لصفحات في خطوط حفص أسطرها أعرض من غيرها.
-    if (!QuranCtrl.instance.isHafs) return 23.1.sp;
+    if (!QuranCtrl.instance.isHafs) return 23.1;
 
     // صفحات خاصة تحتاج أحجام مخصصة
     if (page == 145 || page == 585) {
-      return 22.7.sp;
+      return 22.7;
     }
 
     if (page == 532 || page == 533 || page == 523 || page == 577) {
-      return 22.5.sp;
+      return 22.5;
     }
 
     if (page == 116 || page == 156) {
-      return 23.4.sp;
+      return 23.4;
     }
 
     // مجموعة صفحات بحجم 23.sp
@@ -126,28 +140,28 @@ class PageFontSizeHelper {
       34
     ];
     if (size23Pages.contains(page)) {
-      return 23.sp;
+      return 23;
     }
 
     if (page == 70) {
-      return 23.5.sp;
+      return 23.5;
     }
 
     if (page == 51 || page == 501) {
-      return 23.7.sp;
+      return 23.7;
     }
 
     if (page == 575) {
-      return 23.sp;
+      return 23;
     }
 
     // مجموعة صفحات بحجم 22.8.sp
     final size228Pages = [576, 567, 371, 446, 447];
     if (size228Pages.contains(page)) {
-      return 22.8.sp;
+      return 22.8;
     }
 
     // الحجم الافتراضي - مطابق لمكنون
-    return 23.1.sp;
+    return 23.1;
   }
 }

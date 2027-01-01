@@ -69,7 +69,7 @@ TextSpan _qpcV4SpanSegment({
   // الخط السفلي لكلمات التسميع لا يُرسم عبر TextStyle (موضعه يأتي من
   // مقاييس خط QCF فيقع فوق الحروف) — بل يرسمه صندوق السطر الموجود
   // _AyahSelectionRenderBox تحت صندوق الحروف مباشرة.
-  final baseTextStyle = TextStyle(
+  final wordStyle = TextStyle(
     fontFamily: fontFamily,
     package: fontPackageOverride,
     fontSize: fontSize,
@@ -77,6 +77,8 @@ TextSpan _qpcV4SpanSegment({
     // wordSpacing: 50,
     color: effectiveGlyphColor,
   );
+  // خطوط حفص ملوّنة بألوانها، واتجاه حوافها واحد.
+  final baseTextStyle = quranCtrl.isHafs ? wordStyle : wordStyle.withFontShapes;
 
   InlineSpan? tail;
   final hasBookmark = isAyahBookmarked != null

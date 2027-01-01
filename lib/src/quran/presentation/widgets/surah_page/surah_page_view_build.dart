@@ -79,89 +79,106 @@ class SurahPageViewBuild extends StatelessWidget {
     final header = SurahHeaderWidget(
       surahNumber,
       bannerStyle: bannerStyle ??
-          BannerStyle(
-            isImage: false,
-            bannerSvgPath: AssetsPath.assets.surahSvgBanner,
-            bannerSvgHeight: Responsive.isDesktop(context)
-                ? 50.0.h.clamp(70, 150)
-                : 35.0.h.clamp(35, 90),
-            bannerSvgWidth: 150.0.w.clamp(150, 250),
-            bannerImagePath: '',
-            bannerImageHeight: 50,
-            bannerImageWidth: double.infinity,
-          ),
+          (isDrawn
+              ? BannerStyle(
+                  isImage: false,
+                  bannerSvgPath: AssetsPath.assets.surahSvgBanner,
+                  bannerSvgHeight: Responsive.isDesktop(context)
+                      ? 50.0.h.clamp(70, 150)
+                      : 35.0.h.clamp(35, 90),
+                  bannerSvgWidth: 150.0.w.clamp(150, 250),
+                  bannerImagePath: '',
+                  bannerImageHeight: 50,
+                  bannerImageWidth: double.infinity,
+                )
+              : _PageHeaderStyles.banner(globalPageIndex, context, isDark)
+                  .copyWith(bannerSvgPath: AssetsPath.assets.surahSvgBanner)),
       surahNameStyle: surahNameStyle ??
-          SurahNameStyle(
-            surahNameSize: Responsive.isDesktop(context)
-                ? 40.sp.clamp(40, 80)
-                : 27.sp.clamp(27, 64),
-            surahNameColor: AppColors.getTextColor(isDark),
-          ),
+          (isDrawn
+              ? SurahNameStyle(
+                  surahNameSize: Responsive.isDesktop(context)
+                      ? 40.sp.clamp(40, 80)
+                      : 27.sp.clamp(27, 64),
+                  surahNameColor: AppColors.getTextColor(isDark),
+                )
+              : _PageHeaderStyles.name(globalPageIndex, context, isDark)),
       onSurahBannerPress: onSurahBannerPress,
       isDark: isDark,
     );
 
     return LayoutBuilder(
       builder: (context, constraints) {
-        Widget pageBody = RepaintBoundary(
-          child: FittedBox(
-            fit: BoxFit.fitWidth,
-            child: SizedBox(
-              width: Responsive.isDesktop(context)
-                  ? deviceSize.width - 120.w
-                  : deviceSize.width - 20,
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                crossAxisAlignment: CrossAxisAlignment.center,
-                children: [
-                  if (showHeader) isDrawn ? header : _WideBanner.of(header),
-                  if (showBasmala)
-                    BasmallahWidget(
-                      surahNumber: surahNumber,
-                      basmalaStyle: basmalaStyle ??
-                          BasmalaStyle(
-                            basmalaColor: AppColors.getTextColor(isDark),
-                            basmalaFontSize: 22.0.sp.clamp(22, 50),
-                            verticalPadding: 0.0,
-                          ),
-                    ),
-                  GetBuilder<BookmarksCtrl>(
-                    id: 'bookmarks',
-                    builder: (bookmarksCtrl) => PageBuild(
-                      pageIndex: globalPageIndex,
-                      surahNumber: surahNumber,
-                      surahFilterNumber: surahNumber,
-                      bannerStyle: bannerStyle,
-                      isDark: isDark,
-                      surahNameStyle: surahNameStyle,
-                      onSurahBannerPress: onSurahBannerPress,
-                      basmalaStyle: basmalaStyle,
-                      textColor: ayahSelectedFontColor ?? textColor,
-                      bookmarks: bookmarksCtrl.bookmarks,
-                      onAyahLongPress: onAyahLongPress,
-                      bookmarkList: bookmarkList,
-                      ayahIconColor: ayahIconColor,
-                      showAyahBookmarkedIcon: showAyahBookmarkedIcon,
-                      bookmarksAyahs: bookmarksCtrl.bookmarksAyahs,
-                      bookmarksColor: bookmarksColor,
-                      customBookmarksColor: customBookmarksColor,
-                      ayahSelectedBackgroundColor: ayahSelectedBackgroundColor,
-                      isFontsLocal: false,
-                      fontsName: '',
-                      ayahBookmarked: ayahBookmarked,
-                      isAyahBookmarked: isAyahBookmarked,
-                      context: context,
-                      quranCtrl: QuranCtrl.instance,
-                    ),
-                  ),
-                ],
+        final isLandscape =
+            MediaQuery.orientationOf(context) == Orientation.landscape;
+        final column = Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          crossAxisAlignment: CrossAxisAlignment.center,
+          children: [
+            if (showHeader) isDrawn ? header : _WideBanner.of(header),
+            if (showBasmala)
+              BasmallahWidget(
+                surahNumber: surahNumber,
+                basmalaStyle: basmalaStyle ??
+                    _PageHeaderStyles.basmala(globalPageIndex, context, isDark),
+              ),
+            GetBuilder<BookmarksCtrl>(
+              id: 'bookmarks',
+              builder: (bookmarksCtrl) => PageBuild(
+                pageIndex: globalPageIndex,
+                surahNumber: surahNumber,
+                surahFilterNumber: surahNumber,
+                bannerStyle: bannerStyle,
+                isDark: isDark,
+                surahNameStyle: surahNameStyle,
+                onSurahBannerPress: onSurahBannerPress,
+                basmalaStyle: basmalaStyle,
+                textColor: ayahSelectedFontColor ?? textColor,
+                bookmarks: bookmarksCtrl.bookmarks,
+                onAyahLongPress: onAyahLongPress,
+                bookmarkList: bookmarkList,
+                ayahIconColor: ayahIconColor,
+                showAyahBookmarkedIcon: showAyahBookmarkedIcon,
+                bookmarksAyahs: bookmarksCtrl.bookmarksAyahs,
+                bookmarksColor: bookmarksColor,
+                customBookmarksColor: customBookmarksColor,
+                ayahSelectedBackgroundColor: ayahSelectedBackgroundColor,
+                isFontsLocal: false,
+                fontsName: '',
+                ayahBookmarked: ayahBookmarked,
+                isAyahBookmarked: isAyahBookmarked,
+                context: context,
+                quranCtrl: QuranCtrl.instance,
               ),
             ),
-          ),
+          ],
         );
-
-        final isLandscape =
-            MediaQuery.of(context).orientation == Orientation.landscape;
+        // الصفحات المرسومة تأخذ عرضها من المساحة المتاحة. أما الأسطر فلها
+        // مقاسها، ويملأ عمودها الصفحة كما في المصحف. وأقل ارتفاعه خمسة عشر
+        // سطرًا كي لا يكبر كلام الصفحة القليلة الأسطر عن غيرها.
+        Widget pageBody = RepaintBoundary(
+          child: isDrawn
+              ? FittedBox(
+                  fit: BoxFit.fitWidth,
+                  child: SizedBox(
+                    width: Responsive.isDesktop(context)
+                        ? deviceSize.width - 120.w
+                        : deviceSize.width - 20,
+                    child: column,
+                  ),
+                )
+              : _FillPage(
+                  child: ConstrainedBox(
+                    constraints: BoxConstraints(
+                      minHeight: isLandscape
+                          ? 0
+                          : 15 *
+                              QpcV4RichTextLine.lineHeight(
+                                  globalPageIndex, context),
+                    ),
+                    child: column,
+                  ),
+                ),
+        );
 
         if (isLandscape &&
             (Responsive.isMobile(context) ||

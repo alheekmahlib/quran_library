@@ -55,6 +55,15 @@ class QpcV4RichTextLine extends StatefulWidget {
   final bool isCentered;
   final VoidCallback? onPagePress;
 
+  static double _fontSize(int pageIndex, BuildContext context) =>
+      MediaQuery.orientationOf(context) == Orientation.landscape
+          ? 100.0
+          : PageFontSizeHelper.getFontSize(pageIndex, context).h;
+
+  /// ارتفاع سطر الصفحة قبل تكبيرها أو تصغيرها.
+  static double lineHeight(int pageIndex, BuildContext context) =>
+      _fontSize(pageIndex, context) * 2;
+
   @override
   State<QpcV4RichTextLine> createState() => _QpcV4RichTextLineState();
 }
@@ -117,8 +126,6 @@ class _QpcV4RichTextLineState extends State<QpcV4RichTextLine> {
   @override
   Widget build(BuildContext context) {
     final wordInfoCtrl = WordInfoCtrl.instance;
-    final isLandscape =
-        MediaQuery.of(context).orientation == Orientation.landscape;
 
     // GetBuilder بمعرّف خاص بالصفحة — لا يُعاد بناؤه من update() بدون id
     return GetBuilder<QuranCtrl>(
@@ -151,12 +158,7 @@ class _QpcV4RichTextLineState extends State<QpcV4RichTextLine> {
 
             _cachedWidget = LayoutBuilder(
               builder: (ctx, constraints) {
-                final fs = isLandscape
-                    ? 100.0
-                    : PageFontSizeHelper.getFontSize(
-                        widget.pageIndex,
-                        ctx,
-                      ).h;
+                final fs = QpcV4RichTextLine._fontSize(widget.pageIndex, ctx);
 
                 return _buildRichText(
                   wordInfoCtrl,

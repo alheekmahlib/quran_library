@@ -73,7 +73,7 @@ class BasmallahWidget extends StatelessWidget {
             height: 2,
             color: basmalaStyle?.basmalaColor ?? Colors.black,
             package: riwayah == null ? 'quran_library' : null,
-          ),
+          ).withFontShapes,
         ),
       ),
     );

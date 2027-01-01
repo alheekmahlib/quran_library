@@ -54,7 +54,7 @@ class SurahCollapsedPlayWidget extends StatelessWidget {
                         letterSpacing: 0,
                         fontSize: 42.sp.clamp(32, 42),
                         package: "quran_library",
-                      ),
+                      ).withFontShapes,
                       textAlign: TextAlign.center,
                     ),
                   ),

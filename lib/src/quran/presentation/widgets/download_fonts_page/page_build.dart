@@ -91,8 +91,7 @@ class PageBuild extends StatelessWidget {
 
     return RepaintBoundary(
       child: LineRasterPage(
-        child: FittedBox(
-          fit: BoxFit.scaleDown,
+        child: _FillPage(
           child: LineRasterPage(
             child: Column(
               mainAxisSize: MainAxisSize.min,
@@ -108,11 +107,9 @@ class PageBuild extends StatelessWidget {
                   return _WideBanner.of(SurahHeaderWidget(
                     b.surahNumber,
                     bannerStyle: bannerStyle ??
-                        BannerStyle.downloadFonts(
-                            isDark: isDark, context: context),
+                        _PageHeaderStyles.banner(pageIndex, context, isDark),
                     surahNameStyle: surahNameStyle ??
-                        SurahNameStyle.downloadFonts(
-                            isDark: isDark, context: context),
+                        _PageHeaderStyles.name(pageIndex, context, isDark),
                     onSurahBannerPress: onSurahBannerPress,
                     isDark: isDark,
                   ));
@@ -122,8 +119,7 @@ class PageBuild extends StatelessWidget {
                   return BasmallahWidget(
                     surahNumber: b.surahNumber,
                     basmalaStyle: basmalaStyle ??
-                        BasmalaStyle.downloadFonts(
-                            isDark: isDark, context: context),
+                        _PageHeaderStyles.basmala(pageIndex, context, isDark),
                   );
                 }
 
@@ -174,6 +170,58 @@ class PageBuild extends StatelessWidget {
           ),
         ),
       ),
+    );
+  }
+}
+
+/// يكبّر عمود الصفحة أو يصغّره حتى يملأ المساحة المتاحة عرضًا أو ارتفاعًا.
+///
+/// حجم الخط المحسوب من مقاس الشاشة له حد أعلى، فكان الكلام يبقى صغيرًا على
+/// النوافذ والأجهزة اللوحية العمودية.
+class _FillPage extends StatelessWidget {
+  const _FillPage({required this.child});
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => LayoutBuilder(
+        builder: (context, constraints) => SizedBox(
+          width: constraints.hasBoundedWidth ? constraints.maxWidth : null,
+          height: constraints.hasBoundedHeight ? constraints.maxHeight : null,
+          child: FittedBox(child: child),
+        ),
+      );
+}
+
+/// أنماط عنوان السورة والبسملة حين لا يمرّرها التطبيق، بنسبة خط الصفحة.
+abstract final class _PageHeaderStyles {
+  static BannerStyle banner(int pageIndex, BuildContext context, bool isDark) {
+    final style = BannerStyle.downloadFonts(isDark: isDark, context: context);
+    final scale = PageFontSizeHelper.headerScale(pageIndex, context);
+    return style.copyWith(
+      bannerSvgHeight: style.bannerSvgHeight! * scale,
+      bannerSvgWidth: style.bannerSvgWidth! * scale,
+    );
+  }
+
+  static SurahNameStyle name(int pageIndex, BuildContext context, bool isDark) {
+    final style =
+        SurahNameStyle.downloadFonts(isDark: isDark, context: context);
+    return SurahNameStyle(
+      surahNameColor: style.surahNameColor,
+      surahNameSize: style.surahNameSize! *
+          PageFontSizeHelper.headerScale(pageIndex, context),
+    );
+  }
+
+  static BasmalaStyle basmala(
+      int pageIndex, BuildContext context, bool isDark) {
+    final style = BasmalaStyle.downloadFonts(isDark: isDark, context: context);
+    return BasmalaStyle(
+      basmalaColor: style.basmalaColor,
+      basmalaFontSize: style.basmalaFontSize! *
+          PageFontSizeHelper.headerScale(pageIndex, context),
+      verticalPadding: style.verticalPadding,
     );
   }
 }

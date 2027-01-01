@@ -185,20 +185,22 @@ class AyahDownloadManagerSheet extends StatelessWidget {
                                 children: [
                                   Text(
                                     s.surahNumber.toString(),
-                                    style: effectiveStyle.surahTitleStyle ??
-                                        TextStyle(
-                                          color: AppColors.getTextColor(dark),
-                                          fontFamily: "surahName",
-                                          fontSize:
-                                              effectiveStyle.surahNameSize ??
+                                    style: (effectiveStyle.surahTitleStyle ??
+                                            TextStyle(
+                                              color:
+                                                  AppColors.getTextColor(dark),
+                                              fontFamily: "surahName",
+                                              fontSize: effectiveStyle
+                                                      .surahNameSize ??
                                                   30,
-                                          height: 1.2,
-                                          fontFamilyFallback: const [
-                                            "surahName"
-                                          ],
-                                          inherit: false,
-                                          package: "quran_library",
-                                        ),
+                                              height: 1.2,
+                                              fontFamilyFallback: const [
+                                                "surahName"
+                                              ],
+                                              inherit: false,
+                                              package: "quran_library",
+                                            ))
+                                        .withFontShapes,
                                   ),
                                   DownloadedTextWidget(
                                     style: effectiveStyle,

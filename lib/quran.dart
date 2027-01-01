@@ -31,6 +31,7 @@ import 'src/audio/audio.dart';
 import 'src/audio/data/audio_file_fetcher.dart' show AudioFileFetcher;
 import 'src/core/platform/io_helpers.dart';
 import 'src/core/utils/app_colors.dart';
+import 'src/core/utils/glyph_shapes.dart';
 import 'src/core/utils/ui_helper.dart';
 import 'src/core/widgets/download_button_widget.dart';
 import 'src/core/widgets/header_dialog_widget.dart';

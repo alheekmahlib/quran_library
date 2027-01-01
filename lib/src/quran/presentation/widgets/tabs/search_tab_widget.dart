@@ -171,15 +171,16 @@ class _SearchTabState extends State<_SearchTab> {
                           ),
                           child: Text(
                             search.surahNumber.toString(),
-                            style: s.surahChipTextStyle ??
-                                const TextStyle(
-                                  color: Colors.white,
-                                  fontFamily: 'surahName',
-                                  // تباعد الحروف الموروث من سمة Material يعطّل ligature اسم السورة.
-                                  letterSpacing: 0,
-                                  fontSize: 28,
-                                  package: 'quran_library',
-                                ),
+                            style: (s.surahChipTextStyle ??
+                                    const TextStyle(
+                                      color: Colors.white,
+                                      fontFamily: 'surahName',
+                                      // تباعد الحروف الموروث من سمة Material يعطّل ligature اسم السورة.
+                                      letterSpacing: 0,
+                                      fontSize: 28,
+                                      package: 'quran_library',
+                                    ))
+                                .withFontShapes,
                             textAlign: TextAlign.center,
                           ),
                         ),

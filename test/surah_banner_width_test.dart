@@ -51,7 +51,11 @@ void main() {
       tester.takeException();
     }
 
-    for (final size in const [Size(414, 896), Size(820, 1180)]) {
+    for (final size in const [
+      Size(414, 896),
+      Size(590, 768),
+      Size(820, 1180),
+    ]) {
       tester.view.physicalSize = size;
       for (final page in [106, 589, 604]) {
         await show(page);

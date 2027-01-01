@@ -165,7 +165,7 @@ class AudioSurahNameWidget extends StatelessWidget {
           letterSpacing: 0,
           fontSize: size.height * 0.1,
           package: "quran_library",
-        ),
+        ).withFontShapes,
         textAlign: TextAlign.center,
       ),
     );

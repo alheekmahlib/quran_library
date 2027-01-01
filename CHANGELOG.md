@@ -1,3 +1,9 @@
+## 6.0.3
+
+* **FIX:**
+  * Hafs and Warsh: the text stayed small on portrait windows and tablets. The page now grows to fill the width or the height, on the Mushaf pages and the surah screen.
+  * macOS: parts of the surah names, and of some words in Warsh, looked thin or transparent. They are now drawn with the exact shapes of their fonts. The font files are unchanged.
+
 ## 6.0.2
 
 * **CHANGED:**
